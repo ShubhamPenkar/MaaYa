@@ -1,3 +1,4 @@
+import { viewer } from "@/lib/supabase/viewer";
 import { cookies } from "next/headers";
 import { path } from "@/i18n/routes";
 import { getTranslations } from "next-intl/server";
@@ -40,23 +41,25 @@ export default async function Page({
   searchParams: Promise<{ state?: string; lang?: string }>;
 }) {
   const { state, lang } = await searchParams;
-  const db = await client();
-  const user = db ? (await db.auth.getUser()).data.user : null;
-  const profile =
-    db && user
-      ? (
-          await db
-            .from("profiles")
-            .select("display_name,locale,stages")
-            .eq("user_id", user.id)
-            .maybeSingle()
-        ).data
-      : null;
-  const locale = isLocale(lang) ? lang : "en";
+  const member = await viewer();
+  const profile = member?.profile;
+  const user = member?.user;
+  const locale = isLocale(lang)
+    ? lang
+    : isLocale(profile?.locale)
+      ? profile.locale
+      : "en";
   const t = await getTranslations({ locale });
+  if (member?.failed)
+    return (
+      <main>
+        <p role="alert">{t("loadError")}</p>
+        <Link href={path(locale, 0)}>{t("back")}</Link>
+      </main>
+    );
   return (
     <main>
-      <h1>{t("profileTitle")}</h1>
+      <h1>{t(profile ? "edit" : user ? "profile" : "profileTitle")}</h1>
       <p>{t(user ? "select" : "preview")}</p>
       {state === "error" && <p role="alert">{t("saveError")}</p>}
       {state === "invalid" && <p role="alert">{t("invalid")}</p>}
@@ -69,7 +72,7 @@ export default async function Page({
               required
               name="name"
               maxLength={80}
-              defaultValue={profile?.display_name}
+              defaultValue={profile?.display_name ?? ""}
             />
           </label>
           <label>
@@ -96,7 +99,14 @@ export default async function Page({
           </fieldset>
         </fieldset>
         {user ? (
-          <button>{t("save")}</button>
+          <>
+            <button>{t(profile ? "changes" : "continue")}</button>
+            {profile && (
+              <Link className="text-center underline" href={path(locale, 0)}>
+                {t("cancel")}
+              </Link>
+            )}
+          </>
         ) : (
           <Link className="primary" href={"/sign-in?lang=" + locale}>
             {t("signSave")}

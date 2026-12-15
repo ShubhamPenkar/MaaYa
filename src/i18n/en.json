@@ -83,5 +83,8 @@
   "evening": "Good evening",
   "planningCard": "List your questions for a planning visit",
   "pregnantCard": "Pack your pregnancy appointment notes",
-  "parentCard": "Read a story together"
+  "parentCard": "Read a story together",
+  "changes": "Save changes",
+  "continue": "Continue",
+  "cancel": "Cancel"
 }
