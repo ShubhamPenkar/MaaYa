@@ -413,3 +413,76 @@ header {
     right: 14px;
   }
 }
+
+.records {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.records h2 {
+  font-size: 1.65rem;
+}
+.records h3,
+.records summary {
+  font-size: 1.08rem;
+  font-weight: 650;
+  cursor: default;
+}
+.records summary {
+  cursor: pointer;
+}
+.entry,
+.records form {
+  background: #fff;
+  padding: 16px;
+  border: 1px solid #eaded6;
+  border-radius: 20px;
+  margin: 8px 0;
+}
+.records button {
+  padding: 10px 14px;
+  border-radius: 22px;
+  min-height: 44px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.records button:not(.primary) {
+  color: var(--wine);
+  background: #f9ece6;
+  margin: 6px 5px 0 0;
+}
+.records button:hover {
+  filter: brightness(0.95);
+}
+.undo {
+  position: fixed;
+  z-index: 9;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96%;
+  background: #28564f;
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+.undo button {
+  margin-left: 10px !important;
+}
+.records [role="alert"] {
+  color: #962f43;
+}
+.records :is(input, h2, button) {
+  scroll-margin: 25vh;
+}
+.records input {
+  margin-top: 4px;
+  min-width: 0;
+}
+.records form {
+  min-width: 0;
+}
+.records label {
+  min-width: 0;
+}
