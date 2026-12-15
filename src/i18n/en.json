@@ -121,5 +121,19 @@
   "failed": "Couldn’t save. Please try again.",
   "retry": "Try again",
   "listError": "Couldn’t load this list.",
-  "saveItem": "Save"
+  "saveItem": "Save",
+  "addChild": "Add a child",
+  "kids": "Children",
+  "kidName": "Child’s name",
+  "born": "Date of birth (optional)",
+  "emptyKids": "Add a child when you’re ready. You can leave the birth date blank.",
+  "badKid": "Enter a name of up to 120 characters.",
+  "badBirth": "Choose a valid date no later than today.",
+  "confirmKid": "Delete this child’s record? This cannot be undone.",
+  "deleteKid": "Yes, delete",
+  "year": "year",
+  "years": "years",
+  "month": "month",
+  "months": "months",
+  "babyAge": "Under 1 month"
 }
