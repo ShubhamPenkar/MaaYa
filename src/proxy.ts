@@ -6,10 +6,9 @@ export async function proxy(request: NextRequest) {
   const lang = request.nextUrl.searchParams.get("lang");
   headers.set("x-maaya-lang", lang === "hi" || lang === "mr" ? lang : "en");
   headers.set("x-maaya-screen", request.nextUrl.pathname);
-  if (
-    ["/preferences", "/sign-in", "/sign-up"].includes(request.nextUrl.pathname)
-  )
-    return NextResponse.next({ request: { headers } });
+  const guarded = ["/account", "/onboarding"].includes(
+    request.nextUrl.pathname.split("/").slice(0, 2).join("/"),
+  );
   const deny = () =>
     NextResponse.redirect(
       new URL(
@@ -19,7 +18,8 @@ export async function proxy(request: NextRequest) {
       303,
     );
   const settings = settingsForLocal();
-  if (!settings) return deny();
+  if (!settings)
+    return guarded ? deny() : NextResponse.next({ request: { headers } });
   let response = NextResponse.next({ request: { headers } });
   const supabase = createServerClient(settings.url, settings.key, {
     cookies: {
@@ -35,15 +35,23 @@ export async function proxy(request: NextRequest) {
   });
   try {
     const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) return deny();
+    if (guarded && (error || !data.user)) return deny();
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   } catch {
-    return deny();
+    return guarded ? deny() : response;
   }
 }
 export const config = {
   matcher: [
+    "/",
+    "/today",
+    "/for-me",
+    "/my-little-one",
+    "/little-rewind",
+    "/my-village",
+    "/hi/:path*",
+    "/mr/:path*",
     "/sign-up",
     "/sign-in",
     "/preferences",

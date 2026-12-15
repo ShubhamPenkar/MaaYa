@@ -1,3 +1,4 @@
+import { viewer } from "@/lib/supabase/viewer";
 import Toast from "./Toast";
 import Header from "./Header";
 import { getTranslations } from "next-intl/server";
@@ -19,10 +20,16 @@ export default async function Shell({
   i: number;
   lang: (typeof locales)[number];
 }) {
+  const member = await viewer();
   const t = await getTranslations({ locale: lang });
   return (
     <div className="wrap">
-      <Header lang={lang} i={i} />
+      <Header
+        first={member?.first}
+        hasProfile={!!member?.profile}
+        lang={lang}
+        i={i}
+      />
       <main>
         {i === 0 && <Toast text={t("saved")} />}
         {i === 0 && (
@@ -145,13 +152,14 @@ export default async function Shell({
             </>
           )}
         </article>
-        <div className="actions">
-          <Link className="primary" href={"/sign-up?lang=" + lang}>
-            {t("signup")} →
-          </Link>
-          <a href={"/preferences?lang=" + lang}>{t("profile")} →</a>
-          <Link href={"/sign-in?lang=" + lang}>{t("login")}</Link>
-        </div>
+        {!member && (
+          <div className="actions">
+            <Link className="primary" href={"/sign-up?lang=" + lang}>
+              {t("signup")} →
+            </Link>
+            <Link href={"/sign-in?lang=" + lang}>{t("login")}</Link>
+          </div>
+        )}
       </main>
       <nav>
         {paths.map((_, j) => (

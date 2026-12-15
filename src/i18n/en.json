@@ -52,7 +52,7 @@
   "signSave": "Sign in to set up your profile",
   "offline": "Sign-in is unavailable.",
   "error": "Check your email address and account option, or try again later.",
-  "sent": "Check your inbox for your code.",
+  "sent": "If that email can be used, we've sent a code",
   "hint": "Use your registered email.",
   "email": "Email",
   "send": "Send code",
@@ -65,16 +65,8 @@
   "mental": "Mental health support",
   "call": "You don't need to explain anything to call.",
   "back": "Back to MaaYa",
-  "names": {
-    "en": "English",
-    "hi": "हिन्दी",
-    "mr": "मराठी"
-  },
-  "labels": {
-    "en": "EN",
-    "hi": "हिं",
-    "mr": "मरा"
-  },
+  "names": { "en": "English", "hi": "हिन्दी", "mr": "मराठी" },
+  "labels": { "en": "EN", "hi": "हिं", "mr": "मरा" },
   "brand": "MaaYa",
   "service": "Tele-MANAS",
   "signup": "Create account",
@@ -82,5 +74,8 @@
   "existing": "Already registered?",
   "joinHint": "Enter your email to create a password-free account.",
   "invalidCode": "Invalid or expired code. Please try again.",
-  "reset": "Start again"
+  "reset": "Start again",
+  "account": "My account",
+  "edit": "Edit profile",
+  "loadError": "We couldn’t load your profile. Please try again."
 }

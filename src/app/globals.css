@@ -354,3 +354,62 @@ select:disabled {
   opacity: 0.65;
   background: #f3ede9;
 }
+header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.member {
+  position: relative;
+}
+.member summary,
+.login {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--wine);
+  padding: 10px 4px;
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member summary:after {
+  content: " ⌄";
+}
+.member > div {
+  position: absolute;
+  right: 0;
+  min-width: 200px;
+  border: 1px solid #eadbd2;
+  z-index: 5;
+  background: white;
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: 0 10px 38px #432b3b20;
+}
+.member a {
+  padding: 10px;
+  display: block;
+}
+.member form {
+  margin: 4px 0;
+}
+.member button {
+  padding: 9px;
+}
+@media (max-width: 480px) {
+  header b {
+    font-size: 25px;
+  }
+  .langs a {
+    padding: 10px 9px;
+  }
+  .member summary {
+    max-width: 82px;
+  }
+  .member > div {
+    position: fixed;
+    top: 76px;
+    right: 14px;
+  }
+}

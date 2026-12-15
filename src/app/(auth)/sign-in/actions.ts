@@ -23,11 +23,11 @@ export async function submit(
   let destination = "/preferences?lang=" + lang;
   try {
     if (!prev.email) {
-      const { error } = await db.auth.signInWithOtp({
+      await db.auth.signInWithOtp({
         email,
         options: { shouldCreateUser: signup === true },
       });
-      return error ? failure : { email, error: false };
+      return { email, error: false };
     }
     const { data, error } = await db.auth.verifyOtp({
       email,
@@ -43,12 +43,12 @@ export async function submit(
     if (profile.error) destination = "/account?lang=" + lang;
     else if (profile.data) destination = path(language(profile.data.locale), 0);
   } catch {
-    return failure;
+    return prev.email ? failure : { email, error: false };
   }
   redirect(destination);
 }
 export async function logout(form: FormData) {
   const supabase = await client(true);
   if (supabase) await supabase.auth.signOut({ scope: "local" });
-  redirect("/sign-in?lang=" + language(form.get("lang")));
+  redirect(path(language(form.get("lang")), 0));
 }

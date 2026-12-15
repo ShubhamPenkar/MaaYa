@@ -29,7 +29,10 @@ test("new users can choose sign-up before returning to sign-in", async ({
     page.getByRole("heading", { name: "Create account" }),
   ).toBeVisible();
   await expect(page.locator("input[name=token]")).toHaveCount(0);
-  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Sign in", exact: true })
+    .click();
   await expect(page).toHaveURL(/sign-in/);
   await page.getByRole("link", { name: "Create account" }).click();
   await page.getByRole("link", { name: "मराठी" }).click();

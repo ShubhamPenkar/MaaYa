@@ -1,4 +1,5 @@
 "use client";
+import { logout } from "@/app/(auth)/sign-in/actions";
 import { usePathname } from "next/navigation";
 import { locales, messages, type Locale } from "@/i18n/locales";
 import { path } from "@/i18n/routes";
@@ -7,10 +8,14 @@ export default function Header({
   lang,
   i = 0,
   screen,
+  first,
+  hasProfile,
 }: {
   lang: Locale;
   i?: number;
   screen?: string;
+  first?: string;
+  hasProfile?: boolean;
 }) {
   const m = messages[lang];
   const pathname = usePathname();
@@ -35,6 +40,25 @@ export default function Header({
           </a>
         ))}
       </div>
+      {first !== undefined ? (
+        <details key={pathname} className="member">
+          <summary>{first || m.account}</summary>
+          <div>
+            <a href={"/account?lang=" + lang}>{m.account}</a>
+            <a href={"/preferences?lang=" + lang}>
+              {hasProfile ? m.edit : m.profile}
+            </a>
+            <form action={logout}>
+              <input type="hidden" name="lang" value={lang} />
+              <button>{m.logout}</button>
+            </form>
+          </div>
+        </details>
+      ) : (
+        <a className="login" href={"/sign-in?lang=" + lang}>
+          {m.login}
+        </a>
+      )}
     </header>
   );
 }

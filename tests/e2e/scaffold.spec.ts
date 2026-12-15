@@ -106,10 +106,10 @@ test("review demo path", async ({ page }) => {
   await page.getByRole("link", { name: "हिन्दी", exact: true }).click();
   await page.getByRole("link", { name: "मराठी", exact: true }).click();
   await page.getByRole("link", { name: "English", exact: true }).click();
-  await page.getByText(/Set up your profile/).click();
-  await expect(page.getByLabel("Name")).toBeDisabled();
-  await expect(page.getByLabel("Planning")).toBeDisabled();
-  await page.getByText("Sign in to set up your profile").click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Sign in", exact: true })
+    .click();
   await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
   await expect(page.locator("[name=token]")).toHaveCount(0);
   await page.locator(".help").click();

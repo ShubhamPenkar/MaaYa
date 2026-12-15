@@ -53,3 +53,14 @@ for (const signup of [true, false]) {
     },
   );
 }
+it("does not expose email eligibility on either form", async () => {
+  for (const mode of [true, false]) {
+    const form = new FormData();
+    form.set("email", "test@example.invalid");
+    send.mockResolvedValueOnce({ error: { message: "denied" } });
+    expect(await submit(mode, { email: "", error: false }, form)).toEqual({
+      email: "test@example.invalid",
+      error: false,
+    });
+  }
+});
