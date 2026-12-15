@@ -1,4 +1,5 @@
 "use client";
+import RecordStatus from "@/components/RecordStatus";
 import { useEffect, useRef, useState } from "react";
 import { messages, type Locale } from "@/i18n/locales";
 import { group, india } from "@/validation/reminders";
@@ -51,7 +52,11 @@ export default function Reminders({
         if (cmd.op === "save") edit(undefined);
         if (cmd.op === "delete" || cmd.op === "restore")
           offer(result.receipt || "");
-        focus();
+        if (cmd.op === "delete")
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLButtonElement>(".undo button")?.focus(),
+          );
+        else focus();
       }
       tick(Date.now());
     } catch {
@@ -70,7 +75,10 @@ export default function Reminders({
   }, []);
   useEffect(() => {
     if (!receipt) return;
-    const timer = setTimeout(() => offer(""), 5000);
+    const timer = setTimeout(() => {
+      if (document.activeElement?.closest(".undo")) heading.current?.focus();
+      offer("");
+    }, 5000);
     return () => clearTimeout(timer);
   }, [receipt]);
   function open(title = "", r?: Reminder) {
@@ -87,19 +95,17 @@ export default function Reminders({
     timeStyle: "short",
   });
   return (
-    <div className="records">
+    <div className="records" aria-busy={busy}>
       <h2 ref={heading} tabIndex={-1}>
         {t.reminders}
       </h2>
-      {busy && <p role="status">{t.working}</p>}
-      {error === "failed" && (
-        <p role="alert">
-          {rows ? t.failed : t.listError}{" "}
-          {!rows && (
-            <button onClick={() => run({ op: "list" })}>{t.retry}</button>
-          )}
-        </p>
-      )}
+      <RecordStatus
+        lang={lang}
+        busy={busy}
+        error={error}
+        loaded={!!rows}
+        retry={() => run({ op: "list" })}
+      />
       {rows && !draft && (
         <>
           {!rows.length && <p>{t.noReminder}</p>}
@@ -183,7 +189,7 @@ export default function Reminders({
           .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
         if (!list?.length) return null;
         const content = list.map((r) => (
-          <div className="entry" key={r.id}>
+          <div role="group" aria-label={r.title} className="entry" key={r.id}>
             <strong>{r.title}</strong>
             <p>
               <time dateTime={r.due_at}>{fmt.format(new Date(r.due_at))}</time>
@@ -227,7 +233,10 @@ export default function Reminders({
           <div className="entry" key={title}>
             {title}
             <div>
-              <button disabled={busy || !rows} onClick={() => open(title)}>
+              <button
+                disabled={busy || !rows || !!draft}
+                onClick={() => open(title)}
+              >
                 {t.suggest}
               </button>
             </div>

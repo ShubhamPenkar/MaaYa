@@ -1,4 +1,5 @@
 "use client";
+import RecordStatus from "@/components/RecordStatus";
 import { useState, useEffect, useRef } from "react";
 import { type Locale, messages } from "@/i18n/locales";
 import { age } from "@/validation/children";
@@ -59,19 +60,17 @@ export default function Children({ lang }: { lang: Locale }) {
     focus("display_name");
   }
   return (
-    <div className="records">
+    <div className="records" aria-busy={busy}>
       <h2 ref={heading} tabIndex={-1}>
         {t.kids}
       </h2>
-      {busy && <p role="status">{t.working}</p>}
-      {error === "failed" && (
-        <p role="alert">
-          {rows ? t.failed : t.listError}{" "}
-          {!rows && (
-            <button onClick={() => run({ op: "list" })}>{t.retry}</button>
-          )}
-        </p>
-      )}
+      <RecordStatus
+        lang={lang}
+        busy={busy}
+        error={error}
+        loaded={!!rows}
+        retry={() => run({ op: "list" })}
+      />
       {draft ? (
         <form
           noValidate
@@ -144,7 +143,12 @@ export default function Children({ lang }: { lang: Locale }) {
               {t.addChild}
             </button>
             {rows.map((k) => (
-              <div className="entry" key={k.id}>
+              <div
+                role="group"
+                aria-label={k.display_name}
+                className="entry"
+                key={k.id}
+              >
                 <strong>{k.display_name}</strong>
                 <p>{age(k.born_on, lang)}</p>
                 <button disabled={busy} onClick={() => open(k)}>
