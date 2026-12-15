@@ -64,11 +64,11 @@ test("review demo path", async ({ page }) => {
   await page.getByRole("link", { name: "मराठी", exact: true }).click();
   await page.getByRole("link", { name: "English", exact: true }).click();
   await page.getByText(/Set up your profile/).click();
-  await page.getByLabel("Name").fill("Demo");
-  await page.getByLabel("Planning").check();
-  await page.getByLabel("Parent", { exact: true }).check();
+  await expect(page.getByLabel("Name")).toBeDisabled();
+  await expect(page.getByLabel("Planning")).toBeDisabled();
   await page.getByText("Sign in to set up your profile").click();
   await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+  await expect(page.locator("[name=token]")).toHaveCount(0);
   await page.locator(".help").click();
   await expect(page.locator('a[href="tel:112"]')).toBeVisible();
   await page.getByText("← MaaYa").click();

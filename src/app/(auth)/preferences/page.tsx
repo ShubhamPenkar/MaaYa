@@ -60,36 +60,38 @@ export default async function Page({
         <p role="status">{t("saved")}</p>
       )}
       <form action={save}>
-        <label>
-          {t("name")}
-          <input
-            required
-            name="name"
-            maxLength={80}
-            defaultValue={profile?.display_name}
-          />
-        </label>
-        <label>
-          {t("language")}
-          <select name="lang" defaultValue={locale}>
-            <option value="en">{t("names.en")}</option>
-            <option value="hi">{t("names.hi")}</option>
-            <option value="mr">{t("names.mr")}</option>
-          </select>
-        </label>
-        <fieldset>
-          <legend>{t("stages")}</legend>
-          {["planning", "pregnant", "parent"].map((s) => (
-            <label key={s}>
-              <input
-                type="checkbox"
-                name="stage"
-                value={s}
-                defaultChecked={profile?.stages?.includes(s)}
-              />
-              {t(s)}
-            </label>
-          ))}
+        <fieldset disabled={!user} className="grid gap-4">
+          <label>
+            {t("name")}
+            <input
+              required
+              name="name"
+              maxLength={80}
+              defaultValue={profile?.display_name}
+            />
+          </label>
+          <label>
+            {t("language")}
+            <select name="lang" defaultValue={locale}>
+              <option value="en">{t("names.en")}</option>
+              <option value="hi">{t("names.hi")}</option>
+              <option value="mr">{t("names.mr")}</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>{t("stages")}</legend>
+            {["planning", "pregnant", "parent"].map((s) => (
+              <label key={s}>
+                <input
+                  type="checkbox"
+                  name="stage"
+                  value={s}
+                  defaultChecked={profile?.stages?.includes(s)}
+                />
+                {t(s)}
+              </label>
+            ))}
+          </fieldset>
         </fieldset>
         {user ? (
           <button>{t("save")}</button>

@@ -2,28 +2,33 @@
 import { language } from "@/i18n/locales";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/supabase/server";
-export async function submit(form: FormData) {
+export async function submit(
+  prev: { email: string; error: boolean },
+  form: FormData,
+) {
   const lang = language(form.get("lang"));
-  const sign = "/sign-in?lang=" + lang + "&state=";
-  const supabase = await client(true);
-  if (!supabase) redirect(sign + "offline");
-  const email = String(form.get("email") || "").trim();
+  const db = await client(true);
+  const email = prev.email || String(form.get("email") || "").trim();
   const token = String(form.get("token") || "").trim();
-  const verify = form.get("action") === "verify";
-  if (!email || email.length > 254 || (verify && !/^\d{6,10}$/.test(token)))
-    redirect(sign + "error");
-  let ok: boolean;
+  const failure = { email: prev.email, error: true };
+  if (
+    !db ||
+    !email ||
+    email.length > 254 ||
+    (prev.email && !/^\d{6,10}$/.test(token))
+  )
+    return failure;
   try {
-    const result = verify
-      ? await supabase.auth.verifyOtp({ email, token, type: "email" })
-      : await supabase.auth.signInWithOtp({ email });
-    ok = !result.error;
+    if (!prev.email) {
+      const { error } = await db.auth.signInWithOtp({ email });
+      return error ? failure : { email, error: false };
+    }
+    const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
+    if (error) return failure;
   } catch {
-    ok = false;
+    return failure;
   }
-  redirect(
-    !ok ? sign + "error" : verify ? "/account?lang=" + lang : sign + "sent",
-  );
+  redirect("/account?lang=" + lang);
 }
 export async function logout(form: FormData) {
   const supabase = await client(true);
