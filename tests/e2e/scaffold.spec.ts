@@ -44,6 +44,23 @@ test("signed-out help survives offline reload", async ({ page, context }) => {
   await page.reload();
   for (const n of ["112", "14416"])
     await expect(page.locator('a[href="tel:' + n + '"]')).toBeVisible();
+  for (const [name, lang] of [
+    ["हिन्दी", "hi"],
+    ["मराठी", "mr"],
+    ["English", "en"],
+  ]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("main a").first()).toHaveAttribute(
+      "href",
+      "tel:112",
+    );
+    await expect(page.locator("main a").last()).toHaveAttribute(
+      "href",
+      lang === "en" ? "/today" : "/" + lang + "/today",
+    );
+  }
   await context.setOffline(false);
 });
 test("review demo path", async ({ page }) => {
@@ -71,6 +88,6 @@ test("review demo path", async ({ page }) => {
   await expect(page.locator("[name=token]")).toHaveCount(0);
   await page.locator(".help").click();
   await expect(page.locator('a[href="tel:112"]')).toBeVisible();
-  await page.getByText("← MaaYa").click();
+  await page.getByText("← Back to MaaYa").click();
   await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 });

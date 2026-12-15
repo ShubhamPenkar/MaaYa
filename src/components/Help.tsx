@@ -7,7 +7,16 @@ export default function Help({ lang = "en" }: { lang?: string }) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
   return (
-    <a className="help" href="/help.html">
+    <a
+      className="help"
+      href={
+        lang === "hi"
+          ? "/help-hi.html"
+          : lang === "mr"
+            ? "/help-mr.html"
+            : "/help.html"
+      }
+    >
       {messages[language(lang)].help} ↗
     </a>
   );
