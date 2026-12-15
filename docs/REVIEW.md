@@ -9,7 +9,7 @@ Browser → Next.js App Router + TypeScript + Tailwind
           ├─ Public preview (English, Hindi, Marathi)
           ├─ Service worker → three public emergency documents only
           ├─ Proxy + server actions → Supabase Auth → Postgres + RLS
-          │                         Mumbai dev target, link unverified
+          │                         Mumbai dev database, SQL checks reported
           └─ Planned → Maya safety routing → model adapter
                      → server-side voice proxy with reconnects
 Tests   → PGlite + simulated auth.uid() → both SQL migrations
@@ -17,12 +17,16 @@ Tests   → PGlite + simulated auth.uid() → both SQL migrations
 
 ## Evidence
 
-| Built & verified                                                                                                                                                                                         | Built, partially verified                                                               | Planned                                   |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Fictional cards only. No editable mood, journal, child, video or shared task features.  | Real user journeys with opt-in data.      |
-| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                  | Profile upsert, email OTP and sign-out need hosted testing.                             | Two independent hosted test sessions.     |
-| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                         | Native language and accessibility review. |
-| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Simulated auth.uid() only. Mumbai link, database state and real JWTs remain unverified. | Live JWT isolation checks.                |
+**2026-12-15 · Mumbai.** Project owner reported 9/9 checks passed as the authenticated role with JWT claims and a full rollback, with no leftovers. Status — verified at the SQL level on the hosted DB; API-level JWT test (tests/integration/hosted.test.ts) pending admin key.
+
+The repeatable check in `supabase/tests/hosted_rls_check.sql` uses synthetic users and simulated claims. Run the entire statement in the SQL editor. The intentional final exception reports success and rolls back the fixtures. Earlier exceptions indicate failure. This is a separate check from the original nine results.
+
+| Built & verified                                                                                                                                                                                         | Built, partially verified                                                              | Planned                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Fictional cards only. No editable mood, journal, child, video or shared task features. | Real user journeys with opt-in data.      |
+| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                  | Profile upsert, email OTP and sign-out need hosted testing.                            | Two independent hosted test sessions.     |
+| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                        | Native language and accessibility review. |
+| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Hosted SQL verified separately. API-level JWT test pending.                            | Live JWT isolation checks.                |
 
 ## Safety and limits
 
