@@ -6,7 +6,9 @@ export async function proxy(request: NextRequest) {
   const lang = request.nextUrl.searchParams.get("lang");
   headers.set("x-maaya-lang", lang === "hi" || lang === "mr" ? lang : "en");
   headers.set("x-maaya-screen", request.nextUrl.pathname);
-  if (["/preferences", "/sign-in"].includes(request.nextUrl.pathname))
+  if (
+    ["/preferences", "/sign-in", "/sign-up"].includes(request.nextUrl.pathname)
+  )
     return NextResponse.next({ request: { headers } });
   const deny = () =>
     NextResponse.redirect(
@@ -42,6 +44,7 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
+    "/sign-up",
     "/sign-in",
     "/preferences",
     "/account/:path*",

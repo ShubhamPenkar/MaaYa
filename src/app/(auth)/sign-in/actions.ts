@@ -3,6 +3,7 @@ import { language } from "@/i18n/locales";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/supabase/server";
 export async function submit(
+  signup: boolean,
   prev: { email: string; error: boolean },
   form: FormData,
 ) {
@@ -20,7 +21,10 @@ export async function submit(
     return failure;
   try {
     if (!prev.email) {
-      const { error } = await db.auth.signInWithOtp({ email });
+      const { error } = await db.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: signup === true },
+      });
       return error ? failure : { email, error: false };
     }
     const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
@@ -28,7 +32,7 @@ export async function submit(
   } catch {
     return failure;
   }
-  redirect("/account?lang=" + lang);
+  redirect((signup ? "/preferences" : "/account") + "?lang=" + lang);
 }
 export async function logout(form: FormData) {
   const supabase = await client(true);

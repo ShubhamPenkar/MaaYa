@@ -144,9 +144,10 @@ export default async function Shell({
           )}
         </article>
         <div className="actions">
-          <a className="primary" href={"/preferences?lang=" + lang}>
-            {t("profile")} →
-          </a>
+          <Link className="primary" href={"/sign-up?lang=" + lang}>
+            {t("signup")} →
+          </Link>
+          <a href={"/preferences?lang=" + lang}>{t("profile")} →</a>
           <Link href={"/sign-in?lang=" + lang}>{t("login")}</Link>
         </div>
       </main>

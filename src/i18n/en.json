@@ -51,9 +51,9 @@
   "save": "Save profile",
   "signSave": "Sign in to set up your profile",
   "offline": "Sign-in is unavailable.",
-  "error": "Unable to sign in. Check your details and connection.",
+  "error": "Check your email address and account option, or try again later.",
   "sent": "Check your inbox for your code.",
-  "hint": "Use an email you can access.",
+  "hint": "Use your registered email.",
   "email": "Email",
   "send": "Send code",
   "code": "Email code",
@@ -76,5 +76,11 @@
     "mr": "मरा"
   },
   "brand": "MaaYa",
-  "service": "Tele-MANAS"
+  "service": "Tele-MANAS",
+  "signup": "Create account",
+  "newHere": "New to MaaYa?",
+  "existing": "Already registered?",
+  "joinHint": "Enter your email to create a password-free account.",
+  "invalidCode": "Invalid or expired code. Please try again.",
+  "reset": "Start again"
 }

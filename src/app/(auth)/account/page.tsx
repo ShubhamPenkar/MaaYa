@@ -17,6 +17,7 @@ export default async function Account({
   return (
     <main>
       <h1>{t("signed")}</h1>
+      <a href={"/preferences?lang=" + locale}>{t("profile")} →</a>
       <form action={logout}>
         <input type="hidden" name="lang" value={locale} />
         <button>{t("logout")}</button>

@@ -57,7 +57,7 @@ If the network fails, use the local server and the already cached help pages. If
 
 Authenticate and link in a private terminal. Confirm the intended development project and review `npx supabase db push --dry-run` before applying migrations. In hosted Auth, check both signup confirmation and magic-link templates include the numeric token field `{{ .Token }}`. Local template files do not configure hosted email.
 
-In a private browser, open /sign-in, enter a controlled test address, click Send code, enter the received code after a successful request, then Verify code. Confirm /account, visit /preferences, save a synthetic profile and reload. Return to /account, sign out and revisit /account to check the redirect. Repeat with an independent synthetic user in a separate browser session. Verify cross-user access with the users’ own authenticated API sessions before claiming hosted isolation. Never show passwords, tokens or real records during review.
+For a fresh test address use /sign-up first. Verification opens /preferences. For a returning user, open /sign-in, enter a controlled test address, click Send code, enter the received code after a successful request, then Verify code. Confirm /account, visit /preferences, save a synthetic profile and reload. Return to /account, sign out and revisit /account to check the redirect. Repeat with an independent synthetic user in a separate browser session. Verify cross-user access with the users’ own authenticated API sessions before claiming hosted isolation. Never show passwords, tokens or real records during review.
 
 ## Data science and next six weeks
 
