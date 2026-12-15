@@ -77,5 +77,11 @@
   "reset": "Start again",
   "account": "My account",
   "edit": "Edit profile",
-  "loadError": "We couldn’t load your profile. Please try again."
+  "loadError": "We couldn’t load your profile. Please try again.",
+  "morning": "Good morning",
+  "afternoon": "Good afternoon",
+  "evening": "Good evening",
+  "planningCard": "List your questions for a planning visit",
+  "pregnantCard": "Pack your pregnancy appointment notes",
+  "parentCard": "Read a story together"
 }

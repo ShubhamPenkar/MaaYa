@@ -1,3 +1,4 @@
+import { cards, greeting } from "@/modules/personalisation/today";
 import { viewer } from "@/lib/supabase/viewer";
 import Toast from "./Toast";
 import Header from "./Header";
@@ -22,6 +23,13 @@ export default async function Shell({
 }) {
   const member = await viewer();
   const t = await getTranslations({ locale: lang });
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date()),
+  );
   return (
     <div className="wrap">
       <Header
@@ -32,7 +40,13 @@ export default async function Shell({
       />
       <main>
         {i === 0 && <Toast text={t("saved")} />}
-        {i === 0 && (
+        {i === 0 && member && (
+          <h2 className="mt-4">
+            {t(greeting(hour))}
+            {member.first ? ", " + member.first : ""}
+          </h2>
+        )}
+        {i === 0 && !member && (
           <div className="land">
             <div>
               <small>{t("hello")}</small>
@@ -48,7 +62,10 @@ export default async function Shell({
         <article className="sample">
           <strong className="badge">{t("sample")}</strong>
           {i === 0 &&
-            [t("visit"), t("water"), t("time")].map((title, k) => (
+            (member
+              ? cards(member.profile?.stages).map((k) => t(k))
+              : [t("visit"), t("water"), t("time")]
+            ).map((title, k) => (
               <div className="card" key={title}>
                 <i aria-hidden>{["✚", "◒", "✳"][k]}</i>
                 {title}
