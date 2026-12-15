@@ -26,6 +26,13 @@ grant usage on schema auth to authenticated;`);
         "-- pgTAP",
       )[0] + "rollback;",
     );
+    await db.exec(
+      `create or replace function auth.uid() returns uuid language sql stable as $$select (current_setting('request.jwt.claims',true)::jsonb->>'sub')::uuid$$;grant usage on schema auth to anon;`,
+    );
+    await expect(
+      db.exec(readFileSync("supabase/tests/hosted_rls_check.sql", "utf8")),
+    ).rejects.toThrow("PASS 32/32");
+    expect((await db.query("select id from auth.users")).rows).toEqual([]);
   } finally {
     await db.close();
   }

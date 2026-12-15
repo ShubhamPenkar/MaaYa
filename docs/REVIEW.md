@@ -21,12 +21,19 @@ Tests   → PGlite + simulated auth.uid() → both SQL migrations
 
 The repeatable check in `supabase/tests/hosted_rls_check.sql` uses synthetic users and simulated claims. Run the entire statement in the SQL editor. The intentional final exception reports success and rolls back the fixtures. Earlier exceptions indicate failure. This is a separate check from the original nine results.
 
-| Built & verified                                                                                                                                                                                         | Built, partially verified                                                              | Planned                                   |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Fictional cards only. No editable mood, journal, child, video or shared task features. | Real user journeys with opt-in data.      |
-| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                  | Profile upsert, email OTP and sign-out need hosted testing.                            | Two independent hosted test sessions.     |
-| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                        | Native language and accessibility review. |
-| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Hosted SQL verified separately. API-level JWT test pending.                            | Live JWT isolation checks.                |
+| Built & verified                                                                                                                                                                                         | Built, partially verified                                                                                                                      | Planned                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Signed-out screens use fictional cards. Signed-in reminder and child changes use the session client. Live writes have not been exercised here. | Real user journeys with opt-in data.      |
+| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                  | Profile upsert, email OTP and sign-out need hosted testing.                                                                                    | Two independent hosted test sessions.     |
+| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                                                                                | Native language and accessibility review. |
+| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Hosted SQL verified separately. API-level JWT test pending.                                                                                    | Live JWT isolation checks.                |
+
+## Round 2
+
+- Signed in, open Today. Add a reminder or prefill it from Suggestions. Dates and groups use Asia/Kolkata. Past calendar dates are rejected. Earlier today is allowed with a warning. Done starts collapsed. Deletion offers five seconds to restore the row with a signed receipt held in memory. Remain on Today for undo. A server restart or change of instance can invalidate the receipt.
+- Open My Little One. Save a fictional name with or without a birth date. Edit the record or choose Delete and explicitly confirm.
+- `npm test -- tests/unit` checks Zod, calendar ages and India date boundaries. `npm test -- tests/integration` exercises the rollback script in embedded PostgreSQL and checks no synthetic users remain. The separate hosted API test is opt-in.
+- No schema changes, push notifications, AI-generated suggestions or clinical interpretations in this round.
 
 ## Safety and limits
 
@@ -49,7 +56,7 @@ If the network fails, use the local server and the already cached help pages. If
 
 ## Signed-in test evidence
 
-Run `npm run test:e2e` with ports 3197 and 54321 free and MAAYA_REUSE unset. The isolated server targets a loopback Supabase fixture. The session test covers OTP verification, first-time setup, mixed-stage Today cards, a one-time toast, editing and cancellation, signing out and returning to the saved language. It does not prove hosted email delivery or RLS. Signed-out screenshots below predate the account menu update.
+Run `npm run test:e2e` with ports 3197 and 54321 free and MAAYA_REUSE unset. The isolated server targets a loopback Supabase fixture. The session test covers OTP verification, first-time setup, mixed-stage suggestions, reminder and child creation, editing and removal, completion, both undo flows, localized navigation, a one-time toast, editing and cancellation, signing out and returning to the saved language. It does not prove hosted email delivery or RLS. Signed-out screenshots below predate the account menu update.
 
 ## Section screenshots
 

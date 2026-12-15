@@ -5,9 +5,10 @@ test.skip(
   process.env.MAAYA_REUSE === "1",
   "Only exercise mocked OTP against the isolated test app",
 );
-test("mock OTP → onboarding → mixed Today → edit → sign out → returning user", async ({
+test("mock OTP → reminder and child CRUD → onboarding → mixed Today → edit → sign out → returning user", async ({
   page,
 }) => {
+  test.setTimeout(140000);
   const email = "review@example.invalid";
   const user = {
     id: "c120be9a-98da-4497-a7cd-31269c69d00f",
@@ -20,6 +21,11 @@ test("mock OTP → onboarding → mixed Today → edit → sign out → returnin
   };
   let profile: Record<string, unknown> | null = null;
   let sent = false;
+  const tables: Record<string, Record<string, unknown>[]> = {
+    reminders: [],
+    children: [],
+  };
+  let simulateFailure = true;
   const jwt = [
     "mock",
     Buffer.from(
@@ -63,6 +69,31 @@ test("mock OTP → onboarding → mixed Today → edit → sign out → returnin
     if (req.headers.authorization !== "Bearer " + jwt) return reply({}, 401);
     if (url.pathname === "/auth/v1/user") return reply(user);
     if (url.pathname === "/auth/v1/logout") return reply({}, 204);
+    const table = tables[url.pathname.split("/").pop() || ""];
+    if (table) {
+      const owner = url.searchParams.get("user_id") === "eq." + user.id;
+      if (req.method === "POST") {
+        if (input.user_id !== user.id) return reply({}, 403);
+        if (simulateFailure) {
+          simulateFailure = false;
+          return reply({ message: "offline" }, 400);
+        }
+        const item = { id: crypto.randomUUID(), completed_at: null, ...input };
+        table.push(item);
+        return reply(item, 201);
+      }
+      if (!owner) return reply({}, 403);
+      if (req.method === "GET") return reply(table);
+      const idx = table.findIndex(
+        (r) => "eq." + r.id === url.searchParams.get("id"),
+      );
+      if (idx < 0) return reply({}, 404);
+      if (req.method === "PATCH") {
+        Object.assign(table[idx], input);
+        return reply(table[idx]);
+      }
+      if (req.method === "DELETE") return reply(table.splice(idx, 1)[0]);
+    }
     if (url.pathname === "/rest/v1/profiles") {
       if (req.method === "POST" && input.user_id === user.id) {
         profile = input;
@@ -83,7 +114,7 @@ test("mock OTP → onboarding → mixed Today → edit → sign out → returnin
       await page.goto(path);
       await page.getByLabel("Email", { exact: true }).fill(email);
       await page.getByRole("button", { name: "Send code" }).click();
-      await expect(page.getByRole("status")).toContainText(
+      await expect(page.locator("main > [role=status]")).toContainText(
         "If that email can be used",
       );
       expect(sent).toBeTruthy();
@@ -99,7 +130,9 @@ test("mock OTP → onboarding → mixed Today → edit → sign out → returnin
     await page.getByLabel("Parent", { exact: true }).check();
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL("/today");
-    await expect(page.getByRole("status")).toContainText("Profile saved");
+    await expect(page.locator("main > [role=status]")).toContainText(
+      "Profile saved",
+    );
     await expect(page.getByRole("heading", { name: /Asha/ })).toBeVisible();
     await expect(page.locator(".sample")).toContainText("planning visit");
     await expect(page.locator(".sample")).toContainText(
@@ -108,27 +141,98 @@ test("mock OTP → onboarding → mixed Today → edit → sign out → returnin
     await expect(page.locator(".actions")).toHaveCount(0);
     await page.reload();
     await expect(page.getByText("Profile saved.")).not.toBeVisible();
-    await page.locator("summary").click();
+    const records = page.locator(".records");
+    const press = async (name: string) =>
+      records.getByRole("button", { name, exact: true }).click();
+    await records
+      .getByRole("button", { name: "Add as reminder" })
+      .first()
+      .click();
+    await expect(records.getByLabel("Title")).toHaveValue(/planning visit/);
+    await press("Cancel");
+    await press("Add your first reminder");
+    await press("Save");
+    await expect(records.getByLabel("Title")).toBeFocused();
+    await records.getByLabel("Title").fill("Fictional garden walk");
+    await records.locator("input[type=date]").fill("2099-01-15");
+    await records.locator("input[type=time]").fill("10:30");
+    await press("Save");
+    await expect(records.getByRole("alert")).toContainText("try again");
+    await press("Save");
+    await expect(
+      records.getByRole("group", { name: "Fictional garden walk" }),
+    ).toBeVisible();
+    await press("Mark done");
+    await records.locator("summary").click();
+    await press("Undo");
+    await press("Edit");
+    await records.getByLabel("Title").fill("Fictional garden picnic");
+    await press("Save");
+    await expect(records.getByText("Fictional garden picnic")).toBeVisible();
+    await press("Delete");
+    await records.locator(".undo button").click();
+    await expect(records.getByText("Fictional garden picnic")).toBeVisible();
+    await page.reload();
+    await press("Delete");
+    await expect(records.locator(".undo")).toBeVisible();
+    await expect(records.locator(".undo")).toHaveCount(0);
+    await expect(records.getByText("Fictional garden picnic")).toHaveCount(0);
+    await page.goto("/my-little-one");
+    await press("Add a child");
+    await records.locator("#display_name").fill("Fictional Tara");
+    await records.locator("#born_on").fill("2099-01-01");
+    await press("Save");
+    await expect(records.locator("#born_on")).toBeFocused();
+    await records.locator("#born_on").fill("2021-03-01");
+    await press("Save");
+    await press("Edit");
+    await records.locator("#display_name").fill("Fictional Ira");
+    await records.locator("#born_on").fill("");
+    await press("Save");
+    await expect(records.getByText("Fictional Ira")).toBeVisible();
+    await page.goto("/hi/my-little-one");
+    await expect(records.getByText("बच्चा जोड़ें")).toBeVisible();
+    await expect(records.getByText("Fictional Ira")).toBeVisible();
+    await page.goto("/mr/my-little-one");
+    await expect(records.getByText("मूल जोडा")).toBeVisible();
+    await page.goto("/my-little-one");
+    await press("Delete");
+    await press("Cancel");
+    await press("Delete");
+    await press("Yes, delete");
+    await expect(records.getByText("Fictional Ira")).toHaveCount(0);
+    for (const [route, label] of [
+      ["hi", "पहला रिमाइंडर"],
+      ["mr", "पहिला रिमाइंडर"],
+    ]) {
+      await page.goto("/" + route + "/today");
+      await expect(records.getByText(label, { exact: false })).toBeVisible();
+    }
+    await page.goto("/today");
+    await expect(records.getByText("Add your first reminder")).toBeVisible();
+    await page.locator("header summary").click();
     await page.getByRole("link", { name: "Edit profile" }).click();
     await expect(
       page.getByRole("button", { name: "Save changes" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Cancel" }).click();
     await expect(page).toHaveURL("/today");
-    await page.locator("summary").click();
+    await page.locator("header summary").click();
     await page.getByRole("link", { name: "Edit profile" }).click();
     await page.locator("select").selectOption("mr");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page).toHaveURL("/mr/today");
-    await expect(page.getByRole("status")).toContainText("प्रोफाइल जतन");
-    await page.locator("summary").click();
+    await expect(page.locator("main > [role=status]")).toContainText(
+      "प्रोफाइल जतन",
+    );
+    await page.locator("header summary").click();
     await page.locator("header form button").click();
     await expect(page.locator(".actions")).toBeVisible();
     await expect(page).toHaveURL("/mr/today");
-    await expect(page.locator("summary")).toHaveCount(0);
+    await expect(page.locator("header summary")).toHaveCount(0);
     await login("/sign-in");
     await expect(page).toHaveURL("/mr/today");
-    await expect(page.locator("summary")).toHaveText("Asha");
+    await expect(page.locator("header summary")).toHaveText("Asha");
   } finally {
     server.closeAllConnections();
     server.close();
