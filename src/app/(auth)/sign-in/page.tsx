@@ -12,12 +12,12 @@ export default async function Page({
       <h1>MaaYa · Sign in</h1>
       <p role="status">
         {!ready || state === "offline"
-          ? "Local Supabase is not configured."
+          ? "Supabase is not configured."
           : state === "error"
-            ? "Unable to sign in. Check your details and local service."
+            ? "Unable to sign in. Check your details and connection."
             : state === "sent"
-              ? "Check the local inbox for your code."
-              : "Use a local test email."}
+              ? "Check your inbox for your code."
+              : "Use an email you can access."}
       </p>
       <form action={submit} className="grid gap-4">
         <label>
