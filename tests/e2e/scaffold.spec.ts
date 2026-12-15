@@ -4,8 +4,11 @@ for (const [lang, labels] of Object.entries({
   hi: ["आज", "मेरे लिए", "मेरा बच्चा", "बचपन की यादें", "मेरे अपने"],
   mr: ["आज", "माझ्यासाठी", "माझं बाळ", "बालपणाच्या आठवणी", "माझी माणसं"],
 })) {
-  test("navigate all five sections in " + lang, async ({ page }) => {
+  test("navigate all five sections in " + lang, async ({ page }, info) => {
+    if (process.env.REVIEW_SHOTS === "1" && info.project.name === "Edge")
+      await page.setViewportSize({ width: 1280, height: 1080 });
     await page.goto("/");
+    await expect(page).toHaveURL("/today");
     await page
       .getByRole("link", {
         name: (
@@ -28,6 +31,29 @@ for (const [lang, labels] of Object.entries({
       await expect(
         page.getByRole("heading", { name, exact: true }),
       ).toBeVisible();
+      await expect(page.locator(".badge")).toHaveText(
+        (
+          { en: "Sample preview", hi: "नमूना झलक", mr: "नमुना झलक" } as Record<
+            string,
+            string
+          >
+        )[lang],
+      );
+      await expect(page.locator(".land")).toHaveCount(i === 0 ? 1 : 0);
+      if (lang === "en" && process.env.REVIEW_SHOTS === "1") {
+        const device = info.project.name === "Edge" ? "desktop" : "pixel";
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({
+          path:
+            "docs/screenshots/" +
+            device +
+            "-" +
+            new URL(page.url()).pathname.slice(1) +
+            ".png",
+          scale: "css",
+          animations: "disabled",
+        });
+      }
     }
     await page.reload();
     await expect(page.locator("nav [aria-current]")).toHaveText(labels[4]);

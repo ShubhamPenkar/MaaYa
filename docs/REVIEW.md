@@ -7,7 +7,7 @@ MaaYa is a multilingual companion for mothers in India, from planning a family t
 ```text
 Browser → Next.js App Router + TypeScript + Tailwind
           ├─ Public preview (English, Hindi, Marathi)
-          ├─ Service worker → public emergency HTML only
+          ├─ Service worker → three public emergency documents only
           ├─ Proxy + server actions → Supabase Auth → Postgres + RLS
           │                         Mumbai dev target, link unverified
           └─ Planned → Maya safety routing → model adapter
@@ -17,38 +17,47 @@ Tests   → PGlite + simulated auth.uid() → both SQL migrations
 
 ## Evidence
 
-| Built & verified                                                                                                                                                                                                                                    | Built, partially verified                                                                    | Planned                                                                           |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Five preview tabs in three languages. `npm run test:e2e`, “navigate all five sections” on Edge and Pixel 7 emulation                                                                                                                                | Profile form and authenticated upsert. “review demo path” checks the signed-out preview only | Daily plan, maternal care, child observations, approved shows and private circles |
-| Public phone links after an online visit. “signed-out help survives offline reload” checks both tel links on both browser projects                                                                                                                  | Phone service and physical devices untested                                                  | Accessibility audit and medically reviewed translations                           |
-| Anonymous redirect. “anonymous account access redirects to sign-in”. Exact origin guard tested by `npm test -- tests/unit`                                                                                                                          | Email OTP and protected account implemented. Hosted send, verification and sign-out pending  | Hosted session regression tests                                                   |
-| `npm test -- tests/integration` runs both migrations and “applies all policies and isolates two authenticated users in embedded PostgreSQL”. Ten RLS tables. Simulated identities, including cross-user checks for journals, reminders and children | Mumbai database migrations and real JWT enforcement unverified                               | Two independent hosted test sessions and profile read-back                        |
+| Built & verified                                                                                                                                                                                         | Built, partially verified                                                               | Planned                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Fictional cards only. No editable mood, journal, child, video or shared task features.  | Real user journeys with opt-in data.      |
+| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, disabled fields and the email-only initial screen.                   | Profile upsert, email OTP and sign-out need hosted testing.                             | Two independent hosted test sessions.     |
+| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                         | Native language and accessibility review. |
+| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Simulated auth.uid() only. Mumbai link, database state and real JWTs remain unverified. | Live JWT isolation checks.                |
 
 ## Safety and limits
 
-- Profile saves require an authenticated session. Database policies restrict records to their owner. The synthetic SQL tests set the authenticated role and a simulated subject. They cannot establish real token validity.
-- Sensitive data stays online. The service worker caches only the public help document. Initial offline access before caching is unavailable. Calling requires phone service.
-- Emergency access bypasses AI and login. Little Check will support observations and general wellness education only. No diagnosis, scoring or triage.
-- Navigation and descriptions are placeholders. English-only onboarding and auth, no clinical validation, no live AI, no trained model, no working appointments or reminders. No hosted launch is implied by a Git push.
+Only public emergency HTML is intentionally cached. Never put private profiles, journals or health records in the offline cache. Profile writes require authentication and RLS. Emergency access bypasses login and AI. A first online visit is needed to cache help. Calls require phone service. Little Check is scoped to observations and general wellness education with no diagnosis or triage. No working AI, clinical validation or production deployment is claimed.
+
+Marathi TODO-native-review — confirm रिमाइंडर for reminders, keeping आठवणी for childhood memories.
 
 ## Five-minute walkthrough
 
-Before presenting, run `npm run dev` from the project root. Open http://localhost:3000/ in Edge and load http://localhost:3000/help.html once. Keep the test output open separately. Use synthetic details only.
+Use the running preview on port 3000. If stopped, run `npm run start` after `npm run build` in the project folder. Open http://localhost:3000/ in Edge and wait for the online page to load. Keep the screenshots below available for fallback. The signed-out path uses no emails, OTP or personal information.
 
-1. **0:00–0:40** Open http://localhost:3000/ and introduce the product. Point out Today and its phase label.
-2. **0:40–1:40** Click For Me → My Little One → Little Rewind → My Village → Today. Read one description and explain why these are previews.
-3. **1:40–2:30** Click HI → MR → EN. The heading returns to Today in each language. Show the Marathi labels before switching back.
-4. **2:30–3:25** Click Set up your profile. At /preferences?lang=en enter Demo, tick Planning and Parent. Point out the preview notice. Click Sign in to save. Stop at /sign-in without submitting. This does not persist the example.
-5. **3:25–4:10** Click Emergency help. Show 112 and 14416 without placing calls. Click ← MaaYa. The automated offline reload test demonstrates cached access.
-6. **4:10–5:00** Show the test summary and the SQL checks in supabase/tests/database/isolation.test.sql. Explain the difference between simulated identities and hosted JWTs. Close with the next research question.
+1. **0:00–0:45** Show the redirect to /today. Point out “Sample preview” and “In progress”. The visit at 11:00 is a fictional example.
+2. **0:45–2:05** Click For Me → My Little One → Little Rewind → My Village. Point out the mood row, fictional Aarav, the four original illustrations and the example grocery task. These sections say “Planned”. Refresh My Village and press Back to show Little Rewind. Click Today.
+3. **2:05–2:55** Choose हिं → मरा → EN. Show /hi/today and /mr/today. Regional routes use the same five English slugs.
+4. **2:55–3:45** Click Set up your profile. Show disabled inputs. Click Sign in to set up your profile. Show the email field and stop before submitting. No live sign-in is needed.
+5. **3:45–4:30** Click Emergency help. Show 112 first and 14416 second. Do not call. Select हिं → मरा → EN, then Back to MaaYa. Explain the offline reload test.
+6. **4:30–5:00** Show the test results and explain the difference between embedded SQL checks and real JWT validation. Close with the multilingual research plan.
 
-If email or internet fails, skip sign-in. A running localhost server still serves the preview. Use the already opened help tab or saved test transcript if the server fails. Show `npm test -- tests/integration` as local evidence only.
+If the network fails, use the local server and the already cached help pages. If the server fails, open the local screenshots in docs/screenshots and show the saved verification output. Reproduce the walkthrough using `npm run test:e2e` with other dev servers stopped, or set `$env:MAAYA_REUSE='1'` to target a running server on 127.0.0.1:3000.
+
+## Section screenshots
+
+| Section       | Edge                                             | Pixel 7 emulation                             |
+| ------------- | ------------------------------------------------ | --------------------------------------------- |
+| Today         | [Desktop](screenshots/desktop-today.png)         | [Mobile](screenshots/pixel-today.png)         |
+| For Me        | [Desktop](screenshots/desktop-for-me.png)        | [Mobile](screenshots/pixel-for-me.png)        |
+| My Little One | [Desktop](screenshots/desktop-my-little-one.png) | [Mobile](screenshots/pixel-my-little-one.png) |
+| Little Rewind | [Desktop](screenshots/desktop-little-rewind.png) | [Mobile](screenshots/pixel-little-rewind.png) |
+| My Village    | [Desktop](screenshots/desktop-my-village.png)    | [Mobile](screenshots/pixel-my-village.png)    |
 
 ## Hosted verification still required
 
 Authenticate and link in a private terminal. Confirm the intended development project and review `npx supabase db push --dry-run` before applying migrations. In hosted Auth, check both signup confirmation and magic-link templates include the numeric token field `{{ .Token }}`. Local template files do not configure hosted email.
 
-In a private browser, open /sign-in, enter a controlled test address, click Send code, re-enter the same email and received code, then Verify code. Confirm /account, visit /preferences, save a synthetic profile and reload. Return to /account, sign out and revisit /account to check the redirect. Repeat with an independent synthetic user in a separate browser session. Verify cross-user access with the users’ own authenticated API sessions before claiming hosted isolation. Never show passwords, tokens or real records during review.
+In a private browser, open /sign-in, enter a controlled test address, click Send code, enter the received code after a successful request, then Verify code. Confirm /account, visit /preferences, save a synthetic profile and reload. Return to /account, sign out and revisit /account to check the redirect. Repeat with an independent synthetic user in a separate browser session. Verify cross-user access with the users’ own authenticated API sessions before claiming hosted isolation. Never show passwords, tokens or real records during review.
 
 ## Data science and next six weeks
 
