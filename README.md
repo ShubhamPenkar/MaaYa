@@ -14,3 +14,11 @@ Run `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test`, `np
 - Reminders appear on Today in Phase 1. Phase 2 may add push, with iOS web push limited to installed Home Screen web apps.
 - The future speech proxy must reconnect before Edge Function wall-clock expiry and recover from unexpected disconnects.
 - Empty module folders reserve names only. No product features implemented.
+
+## Step 2 · Local Supabase
+
+Requires a running Docker-compatible container runtime with space for the Supabase images. Do not link a remote project.
+Run `npx supabase start`, then `npx supabase migration up --local` and `npx supabase test db`. Copy .env.example to .env.local and set the publishable key from `npx supabase status`. Never use a privileged key.
+Run `npm run dev`. Visit /sign-in, request a code for a synthetic email address, and read the code at http://127.0.0.1:54324. Enter the same address and code to reach /account. Sign out and verify /account redirects again.
+
+`npm test` separately runs embedded PostgreSQL with a stand-in auth.users and auth.uid(). It exercises the migration and the same SQL assertions but does not test GoTrue, PostgREST or Docker. Private membership, sharing and moderation rows are read-only for owners. Confirmations and safety events deny client access. No circle sharing is enabled.
