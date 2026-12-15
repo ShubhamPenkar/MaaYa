@@ -11,6 +11,12 @@ grant usage on schema auth to authenticated;`);
     await db.exec(
       readFileSync("supabase/migrations/20261214000100_foundation.sql", "utf8"),
     );
+    await db.exec(
+      readFileSync(
+        "supabase/migrations/20261215000100_profile_stages.sql",
+        "utf8",
+      ),
+    );
     const r = await db.query(
       "select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and relrowsecurity",
     );

@@ -1,2 +1,2 @@
 import createNextIntlPlugin from "next-intl/plugin";
-export default createNextIntlPlugin()({});
+export default createNextIntlPlugin()({ devIndicators: false });

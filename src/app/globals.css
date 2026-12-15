@@ -1,1 +1,220 @@
 @import "tailwindcss";
+:root {
+  --ink: #432b3b;
+  --wine: #71354b;
+  --paper: #fffaf5;
+  --gap: clamp(18px, 4vw, 32px);
+  --display: clamp(32px, 5vw, 48px);
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.wrap {
+  max-width: 800px;
+  margin: auto;
+  padding: 0 var(--gap) 205px;
+}
+header,
+.actions,
+.langs,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  padding: 18px 0;
+}
+header b,
+h1,
+h2 {
+  font-family: Georgia, serif;
+  font-size: var(--display);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+header b {
+  font-size: 32px;
+}
+header span {
+  color: #b94f37;
+}
+.langs {
+  background: #f1e7e2;
+  padding: 4px;
+  border-radius: 30px;
+}
+.langs a {
+  font-weight: 650;
+  font-size: 13px;
+  padding: 10px 12px;
+  border-radius: 22px;
+}
+[aria-current],
+.primary,
+form button {
+  background: var(--wine);
+  color: white;
+}
+.land {
+  border-radius: 28px;
+  background: #f5dcd1 url(/hills.svg) right bottom / auto 100% no-repeat;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.land div {
+  padding: var(--gap);
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #f5dcd1 5%,
+    #f5dcd1df 40%,
+    transparent 85%
+  );
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+}
+.land h2 {
+  width: 67%;
+  font-size: clamp(26px, 5vw, 42px);
+  margin-top: 10px;
+  text-wrap: balance;
+}
+small {
+  font-size: 13px;
+  font-weight: 650;
+  color: #753647;
+}
+section {
+  margin: 26px 0 18px;
+}
+section small {
+  display: inline-block;
+  background: #e1ebde;
+  color: #365640;
+  padding: 5px 13px;
+  border-radius: 24px;
+}
+h1 {
+  margin: 12px 0;
+}
+p {
+  color: #675662;
+  max-width: 54ch;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 20px;
+  color: var(--wine);
+  font-size: 15px;
+  font-weight: 650;
+}
+.primary,
+form button {
+  padding: 13px 18px;
+  border-radius: 28px;
+}
+aside {
+  margin-top: 24px;
+  border-top: 1px solid #e7d9d2;
+  padding-top: 16px;
+  font-size: 14px;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 800px);
+  border: 1px solid #ecded5;
+  background: white;
+  border-radius: 24px 24px 0 0;
+  padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 32px #5332370a;
+  align-items: stretch;
+}
+nav button {
+  width: 20%;
+  font-size: clamp(11px, 2.7vw, 14px);
+  line-height: 1.35;
+  border-radius: 17px;
+  padding: 9px 2px;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+}
+nav svg {
+  width: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[aria-pressed="true"] {
+  color: var(--wine);
+  background: #fae8e2;
+  font-weight: 700;
+}
+.help {
+  position: fixed;
+  right: max(16px, calc(50vw - 370px));
+  bottom: calc(116px + env(safe-area-inset-bottom));
+  background: white;
+  color: #8b2b36;
+  border: 1px solid #d6a3a0;
+  padding: 10px 15px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 650;
+}
+body:not(:has(nav)) .help {
+  bottom: 16px;
+}
+body:not(:has(nav)) main {
+  max-width: 520px;
+  margin: 4vh auto;
+  padding: 24px 24px 110px;
+}
+form {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0;
+}
+input:not([type="checkbox"]),
+select {
+  display: block;
+  padding: 11px;
+  border: 1px solid #b49da4;
+  border-radius: 12px;
+  background: white;
+  width: 100%;
+}
+fieldset label {
+  display: block;
+  padding: 9px;
+}
+input[type="checkbox"] {
+  accent-color: var(--wine);
+  margin-right: 10px;
+}
+:focus-visible {
+  outline: 3px solid #256456;
+  outline-offset: 3px;
+}

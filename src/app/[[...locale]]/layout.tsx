@@ -1,3 +1,4 @@
+import Help from "@/components/Help";
 import "../globals.css";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/locales";
@@ -15,7 +16,10 @@ export default async function Layout({
   setRequestLocale(locale);
   return (
     <html lang={locale}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Help lang={locale} />
+      </body>
     </html>
   );
 }

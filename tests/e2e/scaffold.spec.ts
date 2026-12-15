@@ -1,14 +1,48 @@
 import { test, expect } from "@playwright/test";
-for (const [path, lang, status] of [
-  ["/", "en", "Project scaffold"],
-  ["/hi", "hi", "परियोजना का ढाँचा"],
-  ["/mr", "mr", "प्रकल्पाचा आराखडा"],
-]) {
-  test("renders " + lang, async ({ page }) => {
-    await page.goto(path);
+for (const [lang, labels] of Object.entries({
+  en: ["Today", "For Me", "My Little One", "Little Rewind", "My Village"],
+  hi: ["आज", "मेरे लिए", "मेरा बच्चा", "बचपन की यादें", "मेरे अपने"],
+  mr: ["आज", "माझ्यासाठी", "माझं बाळ", "बालपणाच्या आठवणी", "माझी माणसं"],
+})) {
+  test("navigate all five sections in " + lang, async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("link", { name: lang.toUpperCase(), exact: true })
+      .click();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    await expect(page.getByRole("heading", { name: "MaaYa" })).toBeVisible();
-    await expect(page.getByRole("separator")).toHaveCSS("height", "1px");
-    await expect(page.getByText(status)).toBeVisible();
+    for (const name of labels) {
+      await page.getByRole("button", { name, exact: true }).click();
+      await expect(
+        page.getByRole("heading", { name, exact: true }),
+      ).toBeVisible();
+    }
+    await expect(page.locator(".help")).toBeVisible();
   });
 }
+test("signed-out help survives offline reload", async ({ page, context }) => {
+  await page.goto("/sign-in");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  await context.setOffline(true);
+  await page.locator(".help").click();
+  await page.reload();
+  for (const n of ["112", "14416"])
+    await expect(page.locator('a[href="tel:' + n + '"]')).toBeVisible();
+  await context.setOffline(false);
+});
+test("review demo path", async ({ page }) => {
+  await page.goto("/");
+  await page.getByText("For Me", { exact: true }).click();
+  await page.getByRole("link", { name: "HI", exact: true }).click();
+  await page.getByRole("link", { name: "MR", exact: true }).click();
+  await page.getByRole("link", { name: "EN", exact: true }).click();
+  await page.getByText(/Set up your profile/).click();
+  await page.getByLabel("Name").fill("Demo");
+  await page.getByLabel("Planning").check();
+  await page.getByLabel("Parent", { exact: true }).check();
+  await page.getByText("Sign in to save").click();
+  await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
+  await page.locator(".help").click();
+  await expect(page.locator('a[href="tel:112"]')).toBeVisible();
+  await page.getByText("← MaaYa").click();
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+});
