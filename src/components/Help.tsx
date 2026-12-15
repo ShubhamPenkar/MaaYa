@@ -1,4 +1,5 @@
 "use client";
+import { messages, language } from "@/i18n/locales";
 import { useEffect } from "react";
 export default function Help({ lang = "en" }: { lang?: string }) {
   useEffect(() => {
@@ -7,12 +8,7 @@ export default function Help({ lang = "en" }: { lang?: string }) {
   }, []);
   return (
     <a className="help" href="/help.html">
-      {lang === "hi"
-        ? "आपातकालीन मदद"
-        : lang === "mr"
-          ? "तातडीची मदत"
-          : "Emergency help"}{" "}
-      ↗
+      {messages[language(lang)].help} ↗
     </a>
   );
 }

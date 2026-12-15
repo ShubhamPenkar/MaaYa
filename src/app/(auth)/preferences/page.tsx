@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { client } from "@/lib/supabase/server";
 import { isLocale } from "@/i18n/locales";
@@ -14,7 +15,9 @@ async function save(form: FormData) {
     form.getAll("stage").includes(s),
   );
   if (!isLocale(locale) || !name || name.length > 80 || !stages.length)
-    redirect("/preferences?state=invalid");
+    redirect(
+      "/preferences?state=invalid&lang=" + (isLocale(locale) ? locale : "en"),
+    );
   const { error } = await db
     .from("profiles")
     .upsert(
@@ -23,7 +26,7 @@ async function save(form: FormData) {
     );
   redirect(
     error
-      ? "/preferences?state=error"
+      ? "/preferences?state=error&lang=" + locale
       : "/preferences?state=saved&lang=" + locale,
   );
 }
@@ -45,30 +48,20 @@ export default async function Page({
             .maybeSingle()
         ).data
       : null;
-  const locale = isLocale(lang) ? lang : profile?.locale || "en";
+  const locale = isLocale(lang) ? lang : "en";
+  const t = await getTranslations({ locale });
   return (
     <main>
-      <a href={"/" + locale}>← MaaYa</a>
-      <h1>Your profile</h1>
-      <p>
-        {user
-          ? "Select all stages that apply."
-          : "Preview only. Sign in before entering personal details to save."}
-      </p>
-      {state === "error" && (
-        <p role="alert">
-          Could not save. Check your connection or database setup.
-        </p>
-      )}
-      {state === "invalid" && (
-        <p role="alert">Enter a name and select at least one stage.</p>
-      )}
+      <h1>{t("profileTitle")}</h1>
+      <p>{t(user ? "select" : "preview")}</p>
+      {state === "error" && <p role="alert">{t("saveError")}</p>}
+      {state === "invalid" && <p role="alert">{t("invalid")}</p>}
       {user && profile && state === "saved" && (
-        <p role="status">Profile saved.</p>
+        <p role="status">{t("saved")}</p>
       )}
       <form action={save}>
         <label>
-          Name
+          {t("name")}
           <input
             required
             name="name"
@@ -77,15 +70,15 @@ export default async function Page({
           />
         </label>
         <label>
-          Language
+          {t("language")}
           <select name="lang" defaultValue={locale}>
-            <option value="en">English</option>
-            <option value="hi">हिन्दी</option>
-            <option value="mr">मराठी</option>
+            <option value="en">{t("names.en")}</option>
+            <option value="hi">{t("names.hi")}</option>
+            <option value="mr">{t("names.mr")}</option>
           </select>
         </label>
         <fieldset>
-          <legend>Motherhood stage · select all that apply</legend>
+          <legend>{t("stages")}</legend>
           {["planning", "pregnant", "parent"].map((s) => (
             <label key={s}>
               <input
@@ -94,15 +87,15 @@ export default async function Page({
                 value={s}
                 defaultChecked={profile?.stages?.includes(s)}
               />
-              {s[0].toUpperCase() + s.slice(1)}
+              {t(s)}
             </label>
           ))}
         </fieldset>
         {user ? (
-          <button>Save profile</button>
+          <button>{t("save")}</button>
         ) : (
-          <Link className="primary" href="/sign-in">
-            Sign in to save
+          <Link className="primary" href={"/sign-in?lang=" + locale}>
+            {t("signSave")}
           </Link>
         )}
       </form>

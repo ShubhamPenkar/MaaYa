@@ -1,9 +1,13 @@
+import en from "./en.json";
+import hi from "./hi.json";
+import mr from "./mr.json";
+// TODO-native-review: रिमाइंडर for reminders, distinct from childhood आठवणी.
+export const messages = { en, hi, mr };
 export const locales = ["en", "hi", "mr"] as const;
-export function isLocale(value: unknown): value is (typeof locales)[number] {
-  return locales.some((locale) => locale === value);
+export type Locale = (typeof locales)[number];
+export function isLocale(s: unknown): s is Locale {
+  return locales.some((l) => l === s);
 }
-export const messages = {
-  en: { status: "Project scaffold" },
-  hi: { status: "परियोजना का ढाँचा" },
-  mr: { status: "प्रकल्पाचा आराखडा" },
-} satisfies Record<(typeof locales)[number], { status: string }>;
+export function language(s: unknown): Locale {
+  return isLocale(s) ? s : "en";
+}

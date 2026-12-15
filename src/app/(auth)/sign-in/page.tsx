@@ -1,42 +1,49 @@
+import { getTranslations } from "next-intl/server";
+import { language } from "@/i18n/locales";
 import { submit } from "./actions";
 import { config } from "@/lib/supabase/config";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string }>;
+  searchParams: Promise<{ lang?: string; state?: string }>;
 }) {
-  const { state } = await searchParams;
+  const { lang, state } = await searchParams;
+  const locale = language(lang);
+  const t = await getTranslations({ locale });
   const ready = !!config();
   return (
-    <main className="mx-auto max-w-md p-8">
-      <h1>MaaYa · Sign in</h1>
+    <main>
+      <h1>{t("login")}</h1>
       <p role="status">
-        {!ready || state === "offline"
-          ? "Supabase is not configured."
-          : state === "error"
-            ? "Unable to sign in. Check your details and connection."
-            : state === "sent"
-              ? "Check your inbox for your code."
-              : "Use an email you can access."}
+        {t(
+          !ready || state === "offline"
+            ? "offline"
+            : state === "error"
+              ? "error"
+              : state === "sent"
+                ? "sent"
+                : "hint",
+        )}
       </p>
-      <form action={submit} className="grid gap-4">
+      <form action={submit}>
+        <input type="hidden" name="lang" value={locale} />
         <label>
-          Email{" "}
-          <input name="email" type="email" required autoComplete="email" />
+          {t("email")}
+          <input required name="email" type="email" autoComplete="email" />
         </label>
-        <button disabled={!ready} name="action" value="send">
-          Send code
+        <button name="action" value="send" disabled={!ready}>
+          {t("send")}
         </button>
         <label>
-          Email code{" "}
+          {t("code")}
           <input
             name="token"
             autoComplete="one-time-code"
             inputMode="numeric"
           />
         </label>
-        <button disabled={!ready} name="action" value="verify">
-          Verify code
+        <button name="action" value="verify" disabled={!ready}>
+          {t("verify")}
         </button>
       </form>
     </main>

@@ -7,7 +7,12 @@ for (const [lang, labels] of Object.entries({
   test("navigate all five sections in " + lang, async ({ page }) => {
     await page.goto("/");
     await page
-      .getByRole("link", { name: lang.toUpperCase(), exact: true })
+      .getByRole("link", {
+        name: (
+          { en: "English", hi: "हिन्दी", mr: "मराठी" } as Record<string, string>
+        )[lang],
+        exact: true,
+      })
       .click();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     for (const [i, name] of labels.entries()) {
@@ -55,14 +60,14 @@ test("review demo path", async ({ page }) => {
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
   }
-  await page.getByRole("link", { name: "HI", exact: true }).click();
-  await page.getByRole("link", { name: "MR", exact: true }).click();
-  await page.getByRole("link", { name: "EN", exact: true }).click();
+  await page.getByRole("link", { name: "हिन्दी", exact: true }).click();
+  await page.getByRole("link", { name: "मराठी", exact: true }).click();
+  await page.getByRole("link", { name: "English", exact: true }).click();
   await page.getByText(/Set up your profile/).click();
   await page.getByLabel("Name").fill("Demo");
   await page.getByLabel("Planning").check();
   await page.getByLabel("Parent", { exact: true }).check();
-  await page.getByText("Sign in to save").click();
+  await page.getByText("Sign in to set up your profile").click();
   await expect(page.getByRole("button", { name: "Send code" })).toBeVisible();
   await page.locator(".help").click();
   await expect(page.locator('a[href="tel:112"]')).toBeVisible();
