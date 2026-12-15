@@ -20,7 +20,7 @@ Tests   → PGlite + simulated auth.uid() → both SQL migrations
 | Built & verified                                                                                                                                                                                         | Built, partially verified                                                               | Planned                                   |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
 | Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                             | Fictional cards only. No editable mood, journal, child, video or shared task features.  | Real user journeys with opt-in data.      |
-| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, disabled fields and the email-only initial screen.                   | Profile upsert, email OTP and sign-out need hosted testing.                             | Two independent hosted test sessions.     |
+| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                  | Profile upsert, email OTP and sign-out need hosted testing.                             | Two independent hosted test sessions.     |
 | “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                 | No physical phone calls tested.                                                         | Native language and accessibility review. |
 | `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies both migrations with ten RLS tables in PGlite and tests isolation on journals, children and reminders. | Simulated auth.uid() only. Mumbai link, database state and real JWTs remain unverified. | Live JWT isolation checks.                |
 
@@ -37,11 +37,15 @@ Use the running preview on port 3000. If stopped, run `npm run start` after `npm
 1. **0:00–0:45** Show the redirect to /today. Point out “Sample preview” and “In progress”. The visit at 11:00 is a fictional example.
 2. **0:45–2:05** Click For Me → My Little One → Little Rewind → My Village. Point out the mood row, fictional Aarav, the four original illustrations and the example grocery task. These sections say “Planned”. Refresh My Village and press Back to show Little Rewind. Click Today.
 3. **2:05–2:55** Choose हिं → मरा → EN. Show /hi/today and /mr/today. Regional routes use the same five English slugs.
-4. **2:55–3:45** Click Set up your profile. Show disabled inputs. Click Sign in to set up your profile. Show the email field and stop before submitting. No live sign-in is needed.
+4. **2:55–3:45** Show the Create account and Sign in options. Choose Sign in. Show the email field and stop before submitting. No live sign-in is needed.
 5. **3:45–4:30** Click Emergency help. Show 112 first and 14416 second. Do not call. Select हिं → मरा → EN, then Back to MaaYa. Explain the offline reload test.
 6. **4:30–5:00** Show the test results and explain the difference between embedded SQL checks and real JWT validation. Close with the multilingual research plan.
 
 If the network fails, use the local server and the already cached help pages. If the server fails, open the local screenshots in docs/screenshots and show the saved verification output. Reproduce the walkthrough using `npm run test:e2e` with other dev servers stopped, or set `$env:MAAYA_REUSE='1'` to target a running server on 127.0.0.1:3000.
+
+## Signed-in test evidence
+
+Run `npm run test:e2e` with ports 3197 and 54321 free and MAAYA_REUSE unset. The isolated server targets a loopback Supabase fixture. The session test covers OTP verification, first-time setup, mixed-stage Today cards, a one-time toast, editing and cancellation, signing out and returning to the saved language. It does not prove hosted email delivery or RLS. Signed-out screenshots below predate the account menu update.
 
 ## Section screenshots
 
@@ -57,7 +61,7 @@ If the network fails, use the local server and the already cached help pages. If
 
 Authenticate and link in a private terminal. Confirm the intended development project and review `npx supabase db push --dry-run` before applying migrations. In hosted Auth, check both signup confirmation and magic-link templates include the numeric token field `{{ .Token }}`. Local template files do not configure hosted email.
 
-For a fresh test address use /sign-up first. Verification opens /preferences. For a returning user, open /sign-in, enter a controlled test address, click Send code, enter the received code after a successful request, then Verify code. Confirm /account, visit /preferences, save a synthetic profile and reload. Return to /account, sign out and revisit /account to check the redirect. Repeat with an independent synthetic user in a separate browser session. Verify cross-user access with the users’ own authenticated API sessions before claiming hosted isolation. Never show passwords, tokens or real records during review.
+Use a controlled address on /sign-up and verify the email code. With no profile, expect /preferences. Choose one or more stages and save. Confirm Today opens in the selected language, the toast disappears on refresh, and the account menu shows the first name. Sign out and return through /sign-in. An existing profile opens Today directly. Use two controlled identities for live isolation checks. Never display private codes or JWTs.
 
 ## Data science and next six weeks
 
