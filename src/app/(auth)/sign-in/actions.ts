@@ -1,4 +1,5 @@
 "use server";
+import { path } from "@/i18n/routes";
 import { language } from "@/i18n/locales";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/supabase/server";
@@ -19,6 +20,7 @@ export async function submit(
     (prev.email && !/^\d{6,10}$/.test(token))
   )
     return failure;
+  let destination = "/preferences?lang=" + lang;
   try {
     if (!prev.email) {
       const { error } = await db.auth.signInWithOtp({
@@ -27,12 +29,23 @@ export async function submit(
       });
       return error ? failure : { email, error: false };
     }
-    const { error } = await db.auth.verifyOtp({ email, token, type: "email" });
-    if (error) return failure;
+    const { data, error } = await db.auth.verifyOtp({
+      email,
+      token,
+      type: "email",
+    });
+    if (error || !data.user) return failure;
+    const profile = await db
+      .from("profiles")
+      .select("locale")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+    if (profile.error) destination = "/account?lang=" + lang;
+    else if (profile.data) destination = path(language(profile.data.locale), 0);
   } catch {
     return failure;
   }
-  redirect((signup ? "/preferences" : "/account") + "?lang=" + lang);
+  redirect(destination);
 }
 export async function logout(form: FormData) {
   const supabase = await client(true);

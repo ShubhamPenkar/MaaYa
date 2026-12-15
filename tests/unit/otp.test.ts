@@ -1,9 +1,19 @@
 import { expect, it, vi } from "vitest";
-const { send, verify } = vi.hoisted(() => ({ send: vi.fn(), verify: vi.fn() }));
-vi.mock("@/lib/supabase/server", () => ({
-  client: async () => ({ auth: { signInWithOtp: send, verifyOtp: verify } }),
+const { send, verify, lookup } = vi.hoisted(() => ({
+  lookup: vi.fn(),
+  send: vi.fn(),
+  verify: vi.fn(),
 }));
-vi.mock("@/i18n/locales", () => ({ language: () => "en" }));
+vi.mock("@/lib/supabase/server", () => ({
+  client: async () => ({
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: lookup }) }) }),
+    auth: { signInWithOtp: send, verifyOtp: verify },
+  }),
+}));
+vi.mock("@/i18n/locales", () => ({ language: (v: string) => v || "en" }));
+vi.mock("@/i18n/routes", () => ({
+  path: (lang: string) => "/" + lang + "/today",
+}));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     throw Error(url);
@@ -27,9 +37,13 @@ for (const signup of [true, false]) {
       });
       expect(result).toEqual({ email, error: false });
       form.set("token", "123456");
-      verify.mockResolvedValueOnce({ error: null });
+      verify.mockResolvedValueOnce({
+        data: { user: { id: "demo" } },
+        error: null,
+      });
+      lookup.mockResolvedValueOnce({ data: signup ? null : { locale: "mr" } });
       await expect(submit(signup, result, form)).rejects.toThrow(
-        signup ? "/preferences?lang=en" : "/account?lang=en",
+        signup ? "/preferences?lang=en" : "/mr/today",
       );
       expect(verify).toHaveBeenLastCalledWith({
         email,

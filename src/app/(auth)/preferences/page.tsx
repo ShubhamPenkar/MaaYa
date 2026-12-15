@@ -1,3 +1,5 @@
+import { cookies } from "next/headers";
+import { path } from "@/i18n/routes";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { client } from "@/lib/supabase/server";
@@ -24,11 +26,13 @@ async function save(form: FormData) {
       { user_id: user.id, display_name: name, locale, stages },
       { onConflict: "user_id" },
     );
-  redirect(
-    error
-      ? "/preferences?state=error&lang=" + locale
-      : "/preferences?state=saved&lang=" + locale,
-  );
+  if (error) redirect("/preferences?state=error&lang=" + locale);
+  (await cookies()).set("maaya_saved", "1", {
+    path: "/",
+    sameSite: "lax",
+    maxAge: 45,
+  });
+  redirect(path(locale, 0));
 }
 export default async function Page({
   searchParams,
@@ -56,9 +60,7 @@ export default async function Page({
       <p>{t(user ? "select" : "preview")}</p>
       {state === "error" && <p role="alert">{t("saveError")}</p>}
       {state === "invalid" && <p role="alert">{t("invalid")}</p>}
-      {user && profile && state === "saved" && (
-        <p role="status">{t("saved")}</p>
-      )}
+
       <form action={save}>
         <fieldset disabled={!user} className="grid gap-4">
           <label>

@@ -1,3 +1,4 @@
+import Toast from "./Toast";
 import Header from "./Header";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -23,6 +24,7 @@ export default async function Shell({
     <div className="wrap">
       <Header lang={lang} i={i} />
       <main>
+        {i === 0 && <Toast text={t("saved")} />}
         {i === 0 && (
           <div className="land">
             <div>
