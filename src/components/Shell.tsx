@@ -12,13 +12,29 @@ const copy = {
       "Share the shows you grew up with, one story at a time.",
       "Invite people you trust to share everyday responsibilities.",
     ],
-    phase: "Coming in Phase",
     hello: "Welcome to MaaYa",
     title: "Motherhood, made a little lighter.",
     profile: "Set up your profile",
     login: "Sign in",
-    note: "Explore the preview",
-    explain: "Use the five tabs below to see what’s planned.",
+    sample: "Sample preview",
+    progress: "In progress",
+    planned: "Planned",
+    visit: "Doctor visit · 11:00",
+    water: "Drink water",
+    time: "15 minutes for you",
+    mood: "How are you feeling?",
+    prompt: "Journal prompt",
+    question: "What made you feel supported today?",
+    child: "Aarav · 18 months",
+    fictional: "Fictional child",
+    next: "Next milestone",
+    milestone: "Putting two words together",
+    sun: "Sunbeam Bay",
+    pebble: "Pebble Parade",
+    moon: "Meadow Moon",
+    arc: "The Little Arc",
+    circle: "Your circle",
+    task: "Dad picks up groceries today",
   },
   hi: {
     nav: ["आज", "मेरे लिए", "मेरा बच्चा", "बचपन की यादें", "मेरे अपने"],
@@ -29,13 +45,29 @@ const copy = {
       "अपने बचपन के पसंदीदा कार्यक्रम बच्चों के साथ देखें।",
       "भरोसेमंद लोगों के साथ रोज़ की ज़िम्मेदारियाँ बाँटें।",
     ],
-    phase: "जल्द आएगा · चरण",
     hello: "MaaYa में आपका स्वागत है",
     title: "माँ का सफ़र, थोड़ा और आसान।",
     profile: "प्रोफ़ाइल बनाएँ",
     login: "साइन इन करें",
-    note: "एक झलक देखें",
-    explain: "नीचे दिए गए पाँच विकल्पों से जानें कि आगे क्या आने वाला है।",
+    sample: "नमूना झलक",
+    progress: "काम जारी है",
+    planned: "प्रस्तावित",
+    visit: "डॉक्टर से मुलाकात · 11:00",
+    water: "पानी पिएँ",
+    time: "अपने लिए 15 मिनट",
+    mood: "आज आप कैसा महसूस कर रही हैं?",
+    prompt: "डायरी का सवाल",
+    question: "आज आपको किस बात से सहारा मिला?",
+    child: "आरव · 18 महीने",
+    fictional: "काल्पनिक बच्चा",
+    next: "अगला पड़ाव",
+    milestone: "दो शब्द जोड़कर बोलना",
+    sun: "धूप की खाड़ी",
+    pebble: "कंकड़ों की सैर",
+    moon: "मैदान का चाँद",
+    arc: "नन्हा इंद्रधनुष",
+    circle: "आपके अपने",
+    task: "आज पापा किराना लाएँगे",
   },
   mr: {
     nav: ["आज", "माझ्यासाठी", "माझं बाळ", "बालपणाच्या आठवणी", "माझी माणसं"],
@@ -46,13 +78,29 @@ const copy = {
       "तुमच्या लहानपणीचे आवडते कार्यक्रम बाळासोबत पाहा.",
       "विश्वासू माणसांसोबत रोजच्या जबाबदाऱ्या वाटून घ्या.",
     ],
-    phase: "लवकरच · टप्पा",
     hello: "MaaYa मध्ये स्वागत आहे",
     title: "आईपणाचा प्रवास, थोडा सोपा.",
     profile: "प्रोफाइल तयार करा",
     login: "साइन इन करा",
-    note: "एक झलक पाहा",
-    explain: "खालील पाच पर्यायांमधून पुढे काय येणार आहे ते पाहा.",
+    sample: "नमुना झलक",
+    progress: "काम सुरू आहे",
+    planned: "नियोजित",
+    visit: "डॉक्टरांची भेट · 11:00",
+    water: "पाणी प्या",
+    time: "स्वतःसाठी 15 मिनिटे",
+    mood: "आज तुम्हाला कसं वाटतंय?",
+    prompt: "रोजनिशीसाठी प्रश्न",
+    question: "आज तुम्हाला कशामुळे आधार वाटला?",
+    child: "आरव · 18 महिने",
+    fictional: "काल्पनिक मूल",
+    next: "पुढचा टप्पा",
+    milestone: "दोन शब्द जोडून बोलणे",
+    sun: "उन्हाची खाडी",
+    pebble: "खड्यांची सफर",
+    moon: "माळावरचा चंद्र",
+    arc: "छोटं इंद्रधनुष्य",
+    circle: "तुमची माणसं",
+    task: "आज बाबा किराणा आणतील",
   },
 };
 const paths = [
@@ -89,29 +137,132 @@ export default function Shell({
         </div>
       </header>
       <main>
-        <div className="land">
-          <div>
-            <small>{t.hello}</small>
-            <h2>{t.title}</h2>
+        {i === 0 && (
+          <div className="land">
+            <div>
+              <small>{t.hello}</small>
+              <h2>{t.title}</h2>
+            </div>
           </div>
-        </div>
+        )}
         <section aria-live="polite">
-          <small>
-            {t.phase} {i === 0 ? 1 : 2}
-          </small>
+          <small>{i === 0 ? t.progress : t.planned}</small>
           <h1>{t.nav[i]}</h1>
           <p>{t.desc[i]}</p>
         </section>
+        <article className="sample">
+          <strong className="badge">{t.sample}</strong>
+          {i === 0 &&
+            [t.visit, t.water, t.time].map((title, k) => (
+              <div className="card" key={title}>
+                <i aria-hidden>{["✚", "◒", "✳"][k]}</i>
+                {title}
+              </div>
+            ))}
+          {i === 1 && (
+            <>
+              <div className="card stack">
+                {t.mood}
+                <div className="faces" aria-hidden>
+                  {[0, 1, 2, 3, 4].map((k) => (
+                    <svg key={k} viewBox="0 0 40 40">
+                      <circle
+                        cx="20"
+                        cy="20"
+                        r="20"
+                        fill={
+                          [
+                            "#ebbdaf",
+                            "#f2d6b2",
+                            "#ebe1ba",
+                            "#c4dec9",
+                            "#b7d9d7",
+                          ][k]
+                        }
+                      />
+                      <path
+                        d={
+                          "M14 16v2M26 16v2M13 26Q20 " + (18 + k * 4) + " 27 26"
+                        }
+                        stroke="#51373b"
+                        fill="none"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  ))}
+                </div>
+              </div>
+              <div className="card stack">
+                <small>{t.prompt}</small>
+                {t.question}
+              </div>
+            </>
+          )}
+          {i === 2 && (
+            <>
+              <div className="card">
+                <i aria-hidden>☼</i>
+                <div>
+                  {t.child}
+                  <br />
+                  <small>{t.fictional}</small>
+                </div>
+              </div>
+              <div className="card stack">
+                <small>{t.next}</small>
+                {t.milestone}
+              </div>
+            </>
+          )}
+          {i === 3 && (
+            <div className="tiles">
+              {[t.sun, t.pebble, t.moon, t.arc].map((title, k) => (
+                <figure key={title}>
+                  <svg viewBox="0 0 160 72" aria-hidden>
+                    <rect
+                      width="160"
+                      height="72"
+                      fill={["#f6c68f", "#c7dadb", "#69648a", "#ecd3ce"][k]}
+                    />
+                    <circle cx={42 + k * 22} cy="32" r="21" fill="#fff2c5" />
+                    <path
+                      d={
+                        [
+                          "M0 38Q60 28 90 50T180 30V80H0",
+                          "M15 75Q10 5 62 48T140 15L170 80",
+                          "M0 65Q58 20 92 55T162 37V80H0",
+                          "M35 80a48 48 0 0 1 96 0h-15a33 33 0 0 0-66 0",
+                        ][k]
+                      }
+                      fill={["#ca6950", "#56807f", "#a8bdbc", "#b25856"][k]}
+                    />
+                  </svg>
+                  <figcaption>{title}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          {i === 4 && (
+            <>
+              <div className="card">
+                <div className="people" aria-hidden>
+                  {[0, 1, 2].map((n) => (
+                    <i key={n} />
+                  ))}
+                </div>
+                {t.circle}
+              </div>
+              <div className="card">{t.task}</div>
+            </>
+          )}
+        </article>
         <div className="actions">
           <a className="primary" href={"/preferences?lang=" + lang}>
             {t.profile} →
           </a>
           <Link href="/sign-in">{t.login}</Link>
         </div>
-        <aside>
-          <strong>{t.note}</strong>
-          <p>{t.explain}</p>
-        </aside>
       </main>
       <nav>
         {t.nav.map((label, j) => (

@@ -218,3 +218,122 @@ input[type="checkbox"] {
   outline: 3px solid #256456;
   outline-offset: 3px;
 }
+
+.sample {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.badge {
+  color: var(--wine);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+.card,
+figure {
+  border-radius: 18px;
+  background: white;
+  border: 1px solid #ede0d6;
+  font-weight: 550;
+  overflow: hidden;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+}
+.card i {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fae2d6;
+  color: var(--wine);
+  width: 34px;
+  height: 34px;
+  font-style: normal;
+}
+.card:nth-child(3) i {
+  background: #dcecec;
+}
+.card:nth-child(4) i {
+  background: #f9edc9;
+}
+.stack {
+  display: grid;
+  gap: 6px;
+}
+.faces,
+.people {
+  display: flex;
+  gap: 10px;
+}
+.faces svg {
+  width: min(12vw, 44px);
+}
+.people {
+  gap: 0;
+}
+.people i {
+  background:
+    radial-gradient(circle at 50% 36%, #af684b 19%, transparent 21%),
+    radial-gradient(circle at 50% 99%, #86546b 35%, transparent 37%), #ffe3b5;
+  border: 2px solid white;
+  width: 44px;
+  height: 44px;
+}
+.people i + i {
+  margin-left: -9px;
+  filter: hue-rotate(120deg);
+}
+.people i:last-child {
+  filter: hue-rotate(240deg);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+figure svg {
+  width: 100%;
+}
+figcaption {
+  padding: 9px 12px;
+}
+.land {
+  min-height: 158px;
+}
+.help {
+  box-shadow: 0 3px 9px #45232912;
+}
+@media (max-width: 560px) {
+  .land {
+    min-height: 128px;
+    background-size: auto 100%;
+  }
+  .land h2 {
+    font-size: 24px;
+  }
+  .land div {
+    padding: 14px;
+  }
+  .card {
+    padding: 10px 12px;
+  }
+  .sample {
+    margin: 15px 0;
+    gap: 8px;
+  }
+  section {
+    margin: 18px 0 14px;
+  }
+  h1 {
+    margin: 7px 0;
+  }
+  .actions {
+    gap: 12px;
+  }
+  .primary {
+    padding: 11px 14px;
+  }
+}
