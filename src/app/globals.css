@@ -54,7 +54,7 @@ header span {
   padding: 10px 12px;
   border-radius: 22px;
 }
-[aria-current],
+.langs [aria-current],
 .primary,
 form button {
   background: var(--wine);
@@ -141,7 +141,7 @@ nav {
   box-shadow: 0 -8px 32px #5332370a;
   align-items: stretch;
 }
-nav button {
+nav a {
   width: 20%;
   font-size: clamp(11px, 2.7vw, 14px);
   line-height: 1.35;
@@ -167,7 +167,7 @@ nav svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-[aria-pressed="true"] {
+nav [aria-current] {
   color: var(--wine);
   background: #fae8e2;
   font-weight: 700;

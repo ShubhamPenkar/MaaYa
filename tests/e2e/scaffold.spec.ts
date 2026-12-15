@@ -10,12 +10,24 @@ for (const [lang, labels] of Object.entries({
       .getByRole("link", { name: lang.toUpperCase(), exact: true })
       .click();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
-    for (const name of labels) {
-      await page.getByRole("button", { name, exact: true }).click();
+    for (const [i, name] of labels.entries()) {
+      await page.getByRole("link", { name, exact: true }).click();
+      await expect(page).toHaveURL(
+        (lang === "en" ? "" : "/" + lang) +
+          "/" +
+          ["today", "for-me", "my-little-one", "little-rewind", "my-village"][
+            i
+          ],
+      );
+      await expect(page.locator("nav [aria-current]")).toHaveText(name);
       await expect(
         page.getByRole("heading", { name, exact: true }),
       ).toBeVisible();
     }
+    await page.reload();
+    await expect(page.locator("nav [aria-current]")).toHaveText(labels[4]);
+    await page.goBack();
+    await expect(page.locator("nav [aria-current]")).toHaveText(labels[3]);
     await expect(page.locator(".help")).toBeVisible();
   });
 }
@@ -38,7 +50,7 @@ test("review demo path", async ({ page }) => {
     "My Village",
     "Today",
   ]) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await page.getByRole("link", { name, exact: true }).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();

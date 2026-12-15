@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { path } from "@/i18n/routes";
 import type { locales } from "@/i18n/locales";
 const copy = {
   en: {
@@ -62,8 +62,13 @@ const paths = [
   "M3 7h18v13H3ZM8 3l4 4 4-4M10 11l4 2.5-4 2.5Z",
   "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 21v-2a7 6 0 0 1 14 0v2M4 8q-5 2 0 6m16-6q5 2 0 6",
 ];
-export default function Shell({ lang }: { lang: (typeof locales)[number] }) {
-  const [i, set] = useState(0);
+export default function Shell({
+  lang,
+  i,
+}: {
+  i: number;
+  lang: (typeof locales)[number];
+}) {
   const t = copy[lang];
   return (
     <div className="wrap">
@@ -76,7 +81,7 @@ export default function Shell({ lang }: { lang: (typeof locales)[number] }) {
             <a
               key={l}
               aria-current={lang === l ? "page" : undefined}
-              href={"/" + l}
+              href={path(l, i)}
             >
               {l.toUpperCase()}
             </a>
@@ -110,12 +115,16 @@ export default function Shell({ lang }: { lang: (typeof locales)[number] }) {
       </main>
       <nav>
         {t.nav.map((label, j) => (
-          <button key={label} aria-pressed={j === i} onClick={() => set(j)}>
+          <Link
+            key={label}
+            href={path(lang, j)}
+            aria-current={i === j ? "page" : undefined}
+          >
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d={paths[j]} />
             </svg>
             {label}
-          </button>
+          </Link>
         ))}
       </nav>
     </div>

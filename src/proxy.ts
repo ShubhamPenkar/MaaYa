@@ -28,13 +28,5 @@ export async function proxy(request: NextRequest) {
   }
 }
 export const config = {
-  matcher: [
-    "/account/:path*",
-    "/today/:path*",
-    "/for-me/:path*",
-    "/my-little-one/:path*",
-    "/little-rewind/:path*",
-    "/my-village/:path*",
-    "/onboarding/:path*",
-  ],
+  matcher: ["/account/:path*", "/onboarding/:path*"],
 };

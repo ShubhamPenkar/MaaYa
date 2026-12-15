@@ -1,12 +1,15 @@
-import { notFound } from "next/navigation";
-import { isLocale } from "@/i18n/locales";
+import { redirect, notFound } from "next/navigation";
+import { path, route } from "@/i18n/routes";
 import Shell from "@/components/Shell";
 export default async function Page({
   params,
 }: {
   params: Promise<{ locale?: string[] }>;
 }) {
-  const locale = (await params).locale?.[0] ?? "en";
-  if (!isLocale(locale)) notFound();
-  return <Shell lang={locale} />;
+  const parts = (await params).locale;
+  const { lang, i, rest } = route(parts);
+  if (!rest.length) redirect(path(lang, 0));
+  if (i < 0 || rest.length > 1) notFound();
+  if (parts?.[0] === "en") redirect(path(lang, i));
+  return <Shell lang={lang} i={i} />;
 }
