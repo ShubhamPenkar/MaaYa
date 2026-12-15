@@ -31,7 +31,18 @@ test("signed-out help survives offline reload", async ({ page, context }) => {
 });
 test("review demo path", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("For Me", { exact: true }).click();
+  for (const name of [
+    "For Me",
+    "My Little One",
+    "Little Rewind",
+    "My Village",
+    "Today",
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name, exact: true }),
+    ).toBeVisible();
+  }
   await page.getByRole("link", { name: "HI", exact: true }).click();
   await page.getByRole("link", { name: "MR", exact: true }).click();
   await page.getByRole("link", { name: "EN", exact: true }).click();
