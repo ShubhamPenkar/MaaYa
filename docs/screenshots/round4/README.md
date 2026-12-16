@@ -1,0 +1,27 @@
+# MaaYa screen comparison
+
+Each pair shows the same route or task with fictional data. Desktop uses 1280 CSS pixels. Mobile uses 375 CSS pixels. Full-page capture extends the image height beyond the viewport on long screens. The home page previously redirected to Today.
+
+| Screen              | Mobile before                                    | Mobile after                                   | Desktop before                                     | Desktop after                                    |
+| ------------------- | ------------------------------------------------ | ---------------------------------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| home                | [375 before](before/375-home.png)                | [375 after](after/375-home.png)                | [1280 before](before/1280-home.png)                | [1280 after](after/1280-home.png)                |
+| sign-in             | [375 before](before/375-sign-in.png)             | [375 after](after/375-sign-in.png)             | [1280 before](before/1280-sign-in.png)             | [1280 after](after/1280-sign-in.png)             |
+| sign-up             | [375 before](before/375-sign-up.png)             | [375 after](after/375-sign-up.png)             | [1280 before](before/1280-sign-up.png)             | [1280 after](after/1280-sign-up.png)             |
+| code                | [375 before](before/375-code.png)                | [375 after](after/375-code.png)                | [1280 before](before/1280-code.png)                | [1280 after](after/1280-code.png)                |
+| onboarding          | [375 before](before/375-onboarding.png)          | [375 after](after/375-onboarding.png)          | [1280 before](before/1280-onboarding.png)          | [1280 after](after/1280-onboarding.png)          |
+| preferences         | [375 before](before/375-preferences.png)         | [375 after](after/375-preferences.png)         | [1280 before](before/1280-preferences.png)         | [1280 after](after/1280-preferences.png)         |
+| account             | [375 before](before/375-account.png)             | [375 after](after/375-account.png)             | [1280 before](before/1280-account.png)             | [1280 after](after/1280-account.png)             |
+| today               | [375 before](before/375-today.png)               | [375 after](after/375-today.png)               | [1280 before](before/1280-today.png)               | [1280 after](after/1280-today.png)               |
+| today-empty         | [375 before](before/375-today-empty.png)         | [375 after](after/375-today-empty.png)         | [1280 before](before/1280-today-empty.png)         | [1280 after](after/1280-today-empty.png)         |
+| today-edit          | [375 before](before/375-today-edit.png)          | [375 after](after/375-today-edit.png)          | [1280 before](before/1280-today-edit.png)          | [1280 after](after/1280-today-edit.png)          |
+| for-me              | [375 before](before/375-for-me.png)              | [375 after](after/375-for-me.png)              | [1280 before](before/1280-for-me.png)              | [1280 after](after/1280-for-me.png)              |
+| for-me-empty        | [375 before](before/375-for-me-empty.png)        | [375 after](after/375-for-me-empty.png)        | [1280 before](before/1280-for-me-empty.png)        | [1280 after](after/1280-for-me-empty.png)        |
+| support             | [375 before](before/375-support.png)             | [375 after](after/375-support.png)             | [1280 before](before/1280-support.png)             | [1280 after](after/1280-support.png)             |
+| journal-write       | [375 before](before/375-journal-write.png)       | [375 after](after/375-journal-write.png)       | [1280 before](before/1280-journal-write.png)       | [1280 after](after/1280-journal-write.png)       |
+| journal-read        | [375 before](before/375-journal-read.png)        | [375 after](after/375-journal-read.png)        | [1280 before](before/1280-journal-read.png)        | [1280 after](after/1280-journal-read.png)        |
+| my-little-one       | [375 before](before/375-my-little-one.png)       | [375 after](after/375-my-little-one.png)       | [1280 before](before/1280-my-little-one.png)       | [1280 after](after/1280-my-little-one.png)       |
+| my-little-one-empty | [375 before](before/375-my-little-one-empty.png) | [375 after](after/375-my-little-one-empty.png) | [1280 before](before/1280-my-little-one-empty.png) | [1280 after](after/1280-my-little-one-empty.png) |
+| my-little-one-edit  | [375 before](before/375-my-little-one-edit.png)  | [375 after](after/375-my-little-one-edit.png)  | [1280 before](before/1280-my-little-one-edit.png)  | [1280 after](after/1280-my-little-one-edit.png)  |
+| little-rewind       | [375 before](before/375-little-rewind.png)       | [375 after](after/375-little-rewind.png)       | [1280 before](before/1280-little-rewind.png)       | [1280 after](after/1280-little-rewind.png)       |
+| my-village          | [375 before](before/375-my-village.png)          | [375 after](after/375-my-village.png)          | [1280 before](before/1280-my-village.png)          | [1280 after](after/1280-my-village.png)          |
+| help.html           | [375 before](before/375-help.html.png)           | [375 after](after/375-help.html.png)           | [1280 before](before/1280-help.html.png)           | [1280 after](after/1280-help.html.png)           |

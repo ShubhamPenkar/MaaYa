@@ -34,6 +34,12 @@ export default async function Shell({
     const m = messages[lang];
     return (
       <>
+        <link
+          rel="preload"
+          href="/embrace.svg"
+          as="image"
+          fetchPriority="high"
+        />
         <Header lang={lang} landing />
         <main className="landing">
           <section className="hero">
@@ -132,7 +138,11 @@ export default async function Shell({
         {icons.map((Icon, j) => (
           <Link
             key={j}
-            aria-label={t("nav." + j)}
+            aria-label={
+              t("nav." + j).includes(t("short." + j))
+                ? t("nav." + j)
+                : t("short." + j) + " · " + t("nav." + j)
+            }
             href={path(lang, j)}
             aria-current={i === j ? "page" : undefined}
           >

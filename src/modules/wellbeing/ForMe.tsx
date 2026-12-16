@@ -292,7 +292,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
           )}
           {notice && <Notice text={notice} reset={() => announce("")} />}
           <div className="entry">
-            <h3>{m.history}</h3>
+            <h2>{m.history}</h2>
             <ol className="strip" aria-label={m.history}>
               {days.map(({ date: d, entry }) => {
                 const label =

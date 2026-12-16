@@ -1,18 +1,18 @@
 # MaaYa | Project review
 
-MaaYa is a multilingual companion for mothers in India, from planning a family through raising children. Its goal is to make everyday responsibilities easier to manage while leaving control of personal information with the mother. The capstone is an early milestone. This review demonstrates a working public preview, emergency access and early engineering work on private profiles.
+MaaYa is a multilingual companion for mothers in India, from planning a family through raising children. Its goal is to make everyday responsibilities easier to manage while leaving control of personal information with the mother. The capstone is an early milestone. This review demonstrates the public landing page, emergency access, profiles, reminders, children, journals and mood check-ins.
 
 ## What runs where
 
 ```text
 Browser → Next.js App Router + TypeScript + Tailwind
-          ├─ Public preview (English, Hindi, Marathi)
+          ├─ Public landing (English, Hindi, Marathi)
           ├─ Service worker → three public emergency documents only
           ├─ Proxy + server actions → Supabase Auth → Postgres + RLS
           │                         Mumbai dev database, SQL checks reported
           └─ Planned → Maya safety routing → model adapter
                      → server-side voice proxy with reconnects
-Tests   → PGlite + simulated auth.uid() → both SQL migrations
+Tests   → PGlite + simulated auth.uid() → three SQL migrations
 ```
 
 ## Evidence
@@ -21,12 +21,12 @@ Tests   → PGlite + simulated auth.uid() → both SQL migrations
 
 The repeatable check in `supabase/tests/hosted_rls_check.sql` uses synthetic users and simulated claims. Run the entire statement in the SQL editor. The intentional final exception reports success and rolls back the fixtures. Earlier exceptions indicate failure. This is a separate check from the original nine results.
 
-| Built & verified                                                                                                                                                                                                                     | Built, partially verified                                                                                                                      | Planned                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Five routed previews, active links, locale prefixes, refresh and Back. See “navigate all five sections” in `npm run test:e2e` on Edge and Pixel 7 emulation.                                                                         | Signed-out screens use fictional cards. Signed-in reminder and child changes use the session client. Live writes have not been exercised here. | Real user journeys with opt-in data.      |
-| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                                              | Profile upsert, email OTP and sign-out need hosted testing.                                                                                    | Two independent hosted test sessions.     |
-| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                                             | No physical phone calls tested.                                                                                                                | Native language and accessibility review. |
-| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies three migrations with eleven RLS tables in PGlite and tests isolation on journals, children, profiles, mood entries and reminders. | Hosted SQL verified separately. API-level JWT test pending.                                                                                    | Live JWT isolation checks.                |
+| Built & verified                                                                                                                                                                                                                     | Built, partially verified                                   | Planned                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------- |
+| `tests/e2e/session.spec.ts` exercises authenticated tabs, edits, keyboard actions and mock sign-out. `scaffold.spec.ts` checks private route redirects.                                                                              | Account sessions are mocked during automated UI tests.      | Physical device coverage.                 |
+| “localized profile and sign-in”, “anonymous account access redirects to sign-in” and “review demo path” check localized navigation, localized fields and the email-only initial screen.                                              | Profile upsert, email OTP and sign-out need hosted testing. | Two independent hosted test sessions.     |
+| “signed-out help survives offline reload” checks dial links and cached language changes.                                                                                                                                             | No physical phone calls tested.                             | Native language and accessibility review. |
+| `npm test -- tests/unit` covers locale and origin guards. `npm test -- tests/integration` applies three migrations with eleven RLS tables in PGlite and tests isolation on journals, children, profiles, mood entries and reminders. | Hosted SQL verified separately. API-level JWT test pending. | Live JWT isolation checks.                |
 
 ## Round 2
 
@@ -37,7 +37,7 @@ The repeatable check in `supabase/tests/hosted_rls_check.sql` uses synthetic use
 
 ## Round 3
 
-- Sign in and open For Me. Save a mood and change it. The strip covers 14 India calendar dates, with a dash for each missing day. Very low shows an optional support card. No event is recorded for displaying it.
+- Sign in and open For Me. Save a mood and change it. The strip covers 14 India calendar dates, with an empty dot for each missing day. Very low shows an optional support card. No event is recorded for displaying it.
 - Write two lines with fictional text. Save, open the first-line preview, edit, then delete with confirmation. Journal and check-in data require a connection. The app keeps drafts in memory while the screen is open.
 - The project owner reported migration `20261216000100` already applied in Mumbai. Run `npm test -- tests/integration` for local mood uniqueness, upsert and the expanded 40-operation rollback check. Earlier hosted evidence does not cover the new mood policies. Use `npm run test:e2e` for simulated sessions.
 
@@ -47,32 +47,49 @@ Only public emergency HTML is intentionally cached. Never put private profiles, 
 
 Marathi TODO-native-review — confirm रिमाइंडर for reminders, keeping आठवणी for childhood memories.
 
-## Five-minute walkthrough
+## Round 4
 
-Use the running preview on port 3000. If stopped, run `npm run start` after `npm run build` in the project folder. Open http://localhost:3000/ in Edge and wait for the online page to load. Keep the screenshots below available for fallback. The signed-out path uses no emails, OTP or personal information.
+On the previous production build, a person entered their own OTP for a hosted test account. The browser saved an Okay check-in and a fictional journal entry on /for-me. After reloading the page, the entry was still present and one mood was checked. The script removed the test entry and left the mood. No failing response was observed. Zero rows alone do not identify the cause. Server-side failures now emit only a fixed operation label and a restricted code. No database schema changes were made.
 
-1. **0:00–0:45** Show the redirect to /today. Point out “Sample preview” and “In progress”. The visit at 11:00 is a fictional example.
-2. **0:45–2:05** Click For Me → My Little One → Little Rewind → My Village. Point out the mood row, fictional Aarav, the four original illustrations and the example grocery task. These sections say “Planned”. Refresh My Village and press Back to show Little Rewind. Click Today.
-3. **2:05–2:55** Choose हिं → मरा → EN. Show /hi/today and /mr/today. Regional routes use the same five English slugs.
-4. **2:55–3:45** Show the Create account and Sign in options. Choose Sign in. Show the email field and stop before submitting. No live sign-in is needed.
-5. **3:45–4:30** Click Emergency help. Show 112 first and 14416 second. Do not call. Select हिं → मरा → EN, then Back to MaaYa. Explain the offline reload test.
-6. **4:30–5:00** Show the test results and explain the difference between embedded SQL checks and real JWT validation. Close with the multilingual research plan.
+### Five-minute walkthrough
 
-If the network fails, use the local server and the already cached help pages. If the server fails, open the local screenshots in docs/screenshots and show the saved verification output. Reproduce the walkthrough using `npm run test:e2e` with other dev servers stopped, or set `$env:MAAYA_REUSE='1'` to target a running server on 127.0.0.1:3000.
+1. Open http://localhost:3000 and switch languages. Show the privacy information. Open Help and return.
+2. Use a test session. Show the Today timeline, open a suggestion and save a reminder. Demonstrate completion and Undo.
+3. Open For me. Show the check-in options and 14-day history. Use fictional text to demonstrate a private journal entry and its delete confirmation.
+4. Open My little one. Show the age calculation. Milestones, Rewind and Village are placeholders.
+5. If OTP or the network fails, use the [paired captures](screenshots/round4/README.md). They show an isolated local test account. Only the emergency documents are designed for offline use.
 
-## Signed-in test evidence
+### Design and verification
 
-Run `npm run test:e2e` with ports 3197 and 54321 free and MAAYA_REUSE unset. The isolated server targets a loopback Supabase fixture. The session test covers OTP verification, first-time setup, mixed-stage suggestions, reminder and child creation, editing and removal, completion, both undo flows, localized navigation, a one-time toast, editing and cancellation, signing out and returning to the saved language. It does not prove hosted email delivery or RLS. Signed-out screenshots below predate the account menu update.
+The navigation uses short visible labels with full accessible names. English shows Today, For me, Child, Rewind and Village. Hindi shows आज, मेरे लिए, बच्चा, रीवाइंड and अपने. Marathi shows आज, माझ्यासाठी, बाळ, रीवाइंड and आपले.
 
-## Section screenshots
+WCAG contrast ratios use sRGB relative luminance. A dash indicates a combination excluded from text use.
 
-| Section       | Edge                                             | Pixel 7 emulation                             |
-| ------------- | ------------------------------------------------ | --------------------------------------------- |
-| Today         | [Desktop](screenshots/desktop-today.png)         | [Mobile](screenshots/pixel-today.png)         |
-| For Me        | [Desktop](screenshots/desktop-for-me.png)        | [Mobile](screenshots/pixel-for-me.png)        |
-| My Little One | [Desktop](screenshots/desktop-my-little-one.png) | [Mobile](screenshots/pixel-my-little-one.png) |
-| Little Rewind | [Desktop](screenshots/desktop-little-rewind.png) | [Mobile](screenshots/pixel-little-rewind.png) |
-| My Village    | [Desktop](screenshots/desktop-my-village.png)    | [Mobile](screenshots/pixel-my-village.png)    |
+| Text   | White | Cotton | Indigo soft | Haldi |
+| ------ | ----: | -----: | ----------: | ----: |
+| Ink    | 16.11 |  14.64 |       13.29 |  7.54 |
+| Indigo | 12.65 |  11.50 |       10.44 |  5.93 |
+| Muted  |  6.57 |   5.97 |        5.42 |     — |
+
+White on indigo measures 12.65, white on neem 4.89 and white on sindoor 5.88. Haldi on white measures 2.14 and is decorative only. Neem on cotton measures 4.45 and is excluded for small text.
+
+### Mobile Lighthouse
+
+The production build ran on loopback with the default mobile simulation in Lighthouse 12.8.2. The two private routes used an isolated mock session. Each audit reached the requested URL. Scores reflect a single lab run and may vary with machine load.
+
+| Route   | Performance | Accessibility | Best Practices |
+| ------- | ----------: | ------------: | -------------: |
+| /       |          71 |           100 |            100 |
+| /today  |          85 |           100 |            100 |
+| /for-me |          92 |           100 |            100 |
+
+The landing page recorded 4.9 seconds for largest contentful paint. That remains an optimization opportunity. An automated accessibility score does not replace screen reader testing.
+
+### Repeat the checks
+
+Use `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test -- tests/unit`, `npm test -- tests/integration` and `npm run build`. Keep ports 3197 and 54321 free. Set `MAAYA_BUILD_TEST=1` for production Playwright runs with isolated mock authentication. Use `npm run test:e2e` for the browser suite. Set `REVIEW_PHASE=after` and run `npm run test:e2e -- capture.spec.ts --project=Edge` to repeat the paired-width screenshots and public layout checks.
+
+The keyboard checks use Playwright to focus fields and invoke controls with Enter, Space, Shift+Tab and Escape. They cover the forms and a focus trap. They do not simulate every assistive technology, physical keyboard or device. The emergency HTML uses system fonts to stay independent of network fonts.
 
 ## Hosted verification still required
 

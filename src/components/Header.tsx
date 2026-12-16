@@ -49,7 +49,7 @@ export default function Header({
                   : path(l, i)
             }
           >
-            {m.labels[l]}
+            {m.names[l]}
           </a>
         ))}
       </div>

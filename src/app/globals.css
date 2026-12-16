@@ -901,3 +901,37 @@ header .login {
     gap: 14px;
   }
 }
+
+.langs a {
+  min-width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+@media (max-width: 440px) {
+  .langs a {
+    font-size: 14px;
+    padding: 8px 4px;
+  }
+  .member summary span {
+    max-width: 42px;
+  }
+  header b {
+    font-size: 22px;
+  }
+  header b svg {
+    width: 18px;
+  }
+}
+@media (max-width: 365px) {
+  header b svg {
+    display: none;
+  }
+  .langs a {
+    padding-inline: 3px;
+  }
+  .member summary span {
+    max-width: 36px;
+  }
+}
