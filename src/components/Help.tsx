@@ -1,4 +1,5 @@
 "use client";
+import { Phone } from "lucide-react";
 import { messages, language } from "@/i18n/locales";
 import { useEffect } from "react";
 export default function Help({ lang = "en" }: { lang?: string }) {
@@ -17,7 +18,8 @@ export default function Help({ lang = "en" }: { lang?: string }) {
             : "/help.html"
       }
     >
-      {messages[language(lang)].help} ↗
+      <Phone aria-hidden size={16} />
+      {messages[language(lang)].quick}
     </a>
   );
 }

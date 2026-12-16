@@ -1,4 +1,5 @@
-import Help from "@/components/Help";
+import { fonts } from "@/design-system/fonts";
+
 import "../globals.css";
 import { notFound } from "next/navigation";
 import { route } from "@/i18n/routes";
@@ -16,10 +17,7 @@ export default async function Layout({
   setRequestLocale(locale);
   return (
     <html lang={locale}>
-      <body>
-        {children}
-        <Help lang={locale} />
-      </body>
+      <body className={fonts}>{children}</body>
     </html>
   );
 }

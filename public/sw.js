@@ -1,5 +1,5 @@
 /* global self, caches, URL, fetch */
-const name = "maaya-help-v2";
+const name = "maaya-help-v4";
 const pages = ["/help.html", "/help-hi.html", "/help-mr.html"];
 self.addEventListener("install", (event) =>
   event.waitUntil(
@@ -13,7 +13,7 @@ self.addEventListener("install", (event) =>
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
-      await caches.delete("maaya-help-v1");
+      await caches.delete("maaya-help-v2");
       await self.clients.claim();
     })(),
   ),

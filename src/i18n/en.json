@@ -1,10 +1,10 @@
 {
   "nav": {
     "0": "Today",
-    "1": "For Me",
-    "2": "My Little One",
-    "3": "Little Rewind",
-    "4": "My Village"
+    "1": "For me",
+    "2": "My little one",
+    "3": "Little rewind",
+    "4": "My village"
   },
   "desc": {
     "0": "A daily plan for your appointments, reminders and time for yourself.",
@@ -66,7 +66,7 @@
   "call": "You don't need to explain anything to call.",
   "back": "Back to MaaYa",
   "names": { "en": "English", "hi": "हिन्दी", "mr": "मराठी" },
-  "labels": { "en": "EN", "hi": "हिं", "mr": "मरा" },
+  "labels": { "en": "En", "hi": "हिं", "mr": "मरा" },
   "brand": "MaaYa",
   "service": "Tele-MANAS",
   "signup": "Create account",
@@ -97,9 +97,9 @@
   "modify": "Edit",
   "remove": "Delete",
   "deleted": "Reminder deleted",
-  "newReminder": "Add reminder",
+  "newReminder": "Add a reminder",
   "firstReminder": "Add your first reminder",
-  "noReminder": "A little room to breathe. Your list is clear.",
+  "noReminder": "Your list is clear. Add a reminder or choose a suggestion.",
   "suggestions": "Suggestions",
   "suggest": "Add as reminder",
   "subject": "Title",
@@ -152,5 +152,22 @@
     "removed": "Entry deleted",
     "midnight": "A new day has started. Reload before checking in.",
     "offline": "Reconnect to view your check-ins and journal."
-  }
+  },
+  "quick": "Help",
+  "short": {
+    "0": "Today",
+    "1": "For me",
+    "2": "Child",
+    "3": "Rewind",
+    "4": "Village"
+  },
+  "saveReminder": "Save reminder",
+  "savedReminder": "Reminder saved",
+  "addKid": "Add child",
+  "savedKid": "Child saved",
+  "removedKid": "Child deleted",
+  "words": "words",
+  "saveEntry": "Save entry",
+  "noEntries": "Write a few lines about your day.",
+  "soon": "Coming soon"
 }

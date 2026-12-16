@@ -1,3 +1,13 @@
+import {
+  CalendarDays,
+  Heart,
+  Baby,
+  Clapperboard,
+  Users,
+  GlassWater,
+  Clock,
+  Stethoscope,
+} from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
 import Reminders from "@/modules/planner/Reminders";
@@ -10,13 +20,7 @@ import Link from "next/link";
 
 import { path } from "@/i18n/routes";
 import type { locales } from "@/i18n/locales";
-const paths = [
-  "M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
-  "M12 21 3 12C-2 4 7 0 12 7 17 0 26 4 21 12Z",
-  "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 11h.2m5.6 0h.2M9 15q3 3 6 0M12 3q4 5-1 4",
-  "M3 7h18v13H3ZM8 3l4 4 4-4M10 11l4 2.5-4 2.5Z",
-  "M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 21v-2a7 6 0 0 1 14 0v2M4 8q-5 2 0 6m16-6q5 2 0 6",
-];
+const icons = [CalendarDays, Heart, Baby, Clapperboard, Users];
 export default async function Shell({
   lang,
   i,
@@ -58,9 +62,7 @@ export default async function Shell({
           </div>
         )}
         <section aria-live="polite">
-          {(!member || i > 2) && (
-            <small>{i === 0 ? t("progress") : t("planned")}</small>
-          )}
+          {!member && <small>{i === 0 ? t("progress") : t("planned")}</small>}
           <h1>{t("nav." + i)}</h1>
           <p>{t("desc." + i)}</p>
         </section>
@@ -75,11 +77,23 @@ export default async function Shell({
           />
         ) : (
           <article className="sample">
-            <strong className="badge">{t("sample")}</strong>
+            {!member ? (
+              <strong className="badge">{t("sample")}</strong>
+            ) : (
+              <h2>{t("soon")}</h2>
+            )}
             {i === 0 &&
               [t("visit"), t("water"), t("time")].map((title, k) => (
                 <div className="card" key={title}>
-                  <i aria-hidden>{["✚", "◒", "✳"][k]}</i>
+                  <i aria-hidden>
+                    {
+                      [
+                        <Stethoscope key="s" />,
+                        <GlassWater key="g" />,
+                        <Clock key="c" />,
+                      ][k]
+                    }
+                  </i>
                   {title}
                 </div>
               ))}
@@ -141,7 +155,7 @@ export default async function Shell({
                 </div>
               </>
             )}
-            {i === 3 && (
+            {!member && i === 3 && (
               <div className="tiles">
                 {[t("sun"), t("pebble"), t("moon"), t("arc")].map(
                   (title, k) => (
@@ -176,7 +190,7 @@ export default async function Shell({
                 )}
               </div>
             )}
-            {i === 4 && (
+            {!member && i === 4 && (
               <>
                 <div className="card">
                   <div className="people" aria-hidden>
@@ -194,23 +208,22 @@ export default async function Shell({
         {!member && (
           <div className="actions">
             <Link className="primary" href={"/sign-up?lang=" + lang}>
-              {t("signup")} →
+              {t("signup")}
             </Link>
             <Link href={"/sign-in?lang=" + lang}>{t("login")}</Link>
           </div>
         )}
       </main>
       <nav>
-        {paths.map((_, j) => (
+        {icons.map((Icon, j) => (
           <Link
             key={j}
+            aria-label={t("nav." + j)}
             href={path(lang, j)}
             aria-current={i === j ? "page" : undefined}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d={paths[j]} />
-            </svg>
-            {t("nav." + j)}
+            <Icon aria-hidden size={22} />
+            {t("short." + j)}
           </Link>
         ))}
       </nav>

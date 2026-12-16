@@ -1,4 +1,6 @@
-"use client";
+import Help from "./Help";
+import { Flower2, ChevronDown } from "lucide-react";
+("use client");
 import { logout } from "@/app/(auth)/sign-in/actions";
 import { usePathname } from "next/navigation";
 import { locales, messages, type Locale } from "@/i18n/locales";
@@ -23,8 +25,8 @@ export default function Header({
     <header>
       <Link href={path(lang, 0)}>
         <b>
+          <Flower2 aria-hidden />
           {m.brand}
-          <span>.</span>
         </b>
       </Link>
       <div className="langs">
@@ -42,7 +44,10 @@ export default function Header({
       </div>
       {first !== undefined ? (
         <details key={pathname} className="member">
-          <summary>{first || m.account}</summary>
+          <summary>
+            <span>{first || m.account}</span>
+            <ChevronDown size={15} />
+          </summary>
           <div>
             <a href={"/account?lang=" + lang}>{m.account}</a>
             <a href={"/preferences?lang=" + lang}>
@@ -59,6 +64,7 @@ export default function Header({
           {m.login}
         </a>
       )}
+      <Help lang={lang} />
     </header>
   );
 }

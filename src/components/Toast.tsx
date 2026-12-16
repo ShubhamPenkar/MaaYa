@@ -15,12 +15,7 @@ export default function Toast({ text }: { text: string }) {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div
-      hidden
-      ref={ref}
-      role="status"
-      className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-full bg-emerald-900 px-5 py-3 text-white"
-    >
+    <div hidden ref={ref} role="status" className="notice">
       {text}
     </div>
   );
