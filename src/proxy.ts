@@ -36,11 +36,11 @@ export async function proxy(request: NextRequest) {
   try {
     const { data, error } = await supabase.auth.getUser();
     if (guarded && (error || !data.user)) return deny();
-    response.headers.set("Cache-Control", "private, no-store");
-    return response;
   } catch {
-    return guarded ? deny() : response;
+    if (guarded) return deny();
   }
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 export const config = {
   matcher: [

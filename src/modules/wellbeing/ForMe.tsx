@@ -18,6 +18,17 @@ function focus(id: string) {
 export default function ForMe({ lang }: { lang: Locale }) {
   const t = messages[lang],
     m = t.me;
+  const [offline, setOffline] = useState(false);
+  useEffect(() => {
+    const sync = () => setOffline(!navigator.onLine);
+    sync();
+    window.addEventListener("offline", sync);
+    window.addEventListener("online", sync);
+    return () => {
+      window.removeEventListener("offline", sync);
+      window.removeEventListener("online", sync);
+    };
+  }, []);
   const [moods, setMoods] = useState<Mood[]>(),
     [now, setNow] = useState(0);
   const [entries, setEntries] = useState<Journal[]>([]),
@@ -115,6 +126,12 @@ export default function ForMe({ lang }: { lang: Locale }) {
     return () => clearTimeout(start);
     // Only load on mount. Re-running on form edits would discard drafts.
   }, []);
+  if (offline)
+    return (
+      <div className="records">
+        <p role="alert">{t.offline}</p>
+      </div>
+    );
   return (
     <div className="records wellbeing" aria-busy={busy}>
       <RecordStatus
@@ -173,6 +190,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
               <label htmlFor="note">{m.note}</label>
               <textarea
                 id="note"
+                spellCheck={false}
                 rows={2}
                 value={note}
                 onChange={(e) => {
@@ -200,7 +218,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
           </form>
           <div className="entry">
             <h3>{m.history}</h3>
-            <ol className="strip">
+            <ol className="strip" aria-label={m.history}>
               {days.map(({ date: d, entry }) => {
                 const label =
                   date.format(new Date(d)) +
@@ -236,6 +254,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
                 <label htmlFor="body">{m.body}</label>
                 <textarea
                   id="body"
+                  spellCheck={false}
                   rows={7}
                   disabled={busy}
                   value={draft}
