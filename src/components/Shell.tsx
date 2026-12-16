@@ -1,3 +1,4 @@
+import Cloth from "./Cloth";
 import { CalendarDays, Heart, Baby, Clapperboard, Users } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
@@ -34,16 +35,11 @@ export default async function Shell({
     const m = messages[lang];
     return (
       <>
-        <link
-          rel="preload"
-          href="/embrace.svg"
-          as="image"
-          fetchPriority="high"
-        />
         <Header lang={lang} landing />
         <main className="landing">
           <section className="hero">
-            <div>
+            <Cloth lang={lang} />
+            <div className="copy">
               <h1>{m.title}</h1>
               {locales
                 .filter((l) => l !== lang)
@@ -54,13 +50,18 @@ export default async function Shell({
                 ))}
               <p className="promise">{m.intro}</p>
               <div className="actions">
-                <Link className="primary" href={"/sign-up?lang=" + lang}>
+                <Link
+                  prefetch={false}
+                  className="primary"
+                  href={"/sign-up?lang=" + lang}
+                >
                   {m.signup}
                 </Link>
-                <Link href={"/sign-in?lang=" + lang}>{m.login}</Link>
+                <Link prefetch={false} href={"/sign-in?lang=" + lang}>
+                  {m.login}
+                </Link>
               </div>
             </div>
-            <div className="portrait" aria-hidden="true" />
           </section>
           <h2>{m.helps}</h2>
           <div className="features">

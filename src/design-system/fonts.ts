@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 const heading = localFont({
   variable: "--heading",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   src: [
     {
@@ -14,6 +15,7 @@ const heading = localFont({
 const body = localFont({
   variable: "--body",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   src: [
     {
@@ -31,6 +33,7 @@ const body = localFont({
 const headingIndic = localFont({
   variable: "--headingIndic",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   src: [
     {
@@ -43,6 +46,7 @@ const headingIndic = localFont({
 const bodyIndic = localFont({
   variable: "--bodyIndic",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   src: [
     {

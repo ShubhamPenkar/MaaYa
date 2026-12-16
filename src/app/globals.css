@@ -410,12 +410,12 @@ nav [aria-current]:before {
   color: var(--i);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .thread line {
-    animation: sew 0.6s ease-out 1;
+  html[data-move] .thread line {
+    animation: sew 0.4s ease-out 1;
   }
   @keyframes sew {
     from {
-      stroke-dashoffset: 50;
+      stroke-dashoffset: 40;
       clip-path: inset(0 0 100% 0);
     }
     to {
@@ -752,10 +752,7 @@ summary {
   padding: 36px 4%;
   margin-bottom: 36px;
 }
-.portrait {
-  background: center/contain no-repeat url("/embrace.svg");
-  aspect-ratio: 420/380;
-}
+
 .hero h1 {
   font-size: clamp(36px, 4.1vw, 58px);
   line-height: 1.12;
@@ -839,10 +836,7 @@ footer a {
     padding: 20px;
     gap: 4px;
   }
-  .portrait {
-    width: 72%;
-    justify-self: center;
-  }
+
   .hero .translation {
     font-size: 18px;
   }
@@ -933,5 +927,91 @@ header .login {
   }
   .member summary span {
     max-width: 36px;
+  }
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--i);
+  display: flex;
+  padding: clamp(26px, 5vw, 64px) 5% 100px;
+  min-height: 440px;
+}
+.cloth,
+.cloth img,
+.cloth canvas,
+.cloth:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cloth {
+  z-index: -1;
+}
+.cloth img {
+  object-fit: fill;
+}
+.cloth canvas {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.cloth canvas[data-live] {
+  opacity: 1;
+}
+.cloth:after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    rgba(15, 23, 57, 0.9),
+    rgba(15, 23, 57, 0.78) 57%,
+    transparent 85%
+  );
+  mask-image: linear-gradient(black 0 77%, transparent 91%);
+}
+.hero .copy {
+  max-width: 57%;
+  color: white;
+}
+.hero h1,
+.hero .translation,
+.hero .promise,
+.hero .actions a {
+  color: white;
+}
+.hero .actions .primary {
+  background: var(--gold);
+  color: var(--color-ink);
+}
+.hero :focus-visible {
+  outline-color: white;
+}
+.tilt {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}
+@media (max-width: 650px) {
+  .hero {
+    padding: 28px 22px 125px;
+    min-height: 490px;
+  }
+  .hero .copy {
+    max-width: 100%;
+  }
+  .cloth:after {
+    background: rgba(15, 23, 57, 0.79);
+    mask-image: linear-gradient(
+      black calc(100% - 120px),
+      transparent calc(100% - 60px)
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloth canvas {
+    display: none;
   }
 }
