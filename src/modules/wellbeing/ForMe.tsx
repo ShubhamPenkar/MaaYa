@@ -129,7 +129,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
   if (offline)
     return (
       <div className="records">
-        <p role="alert">{t.offline}</p>
+        <p role="alert">{m.offline}</p>
       </div>
     );
   return (

@@ -150,6 +150,7 @@
     "close": "Close",
     "saved": "Entry saved",
     "removed": "Entry deleted",
-    "midnight": "A new day has started. Reload before checking in."
+    "midnight": "A new day has started. Reload before checking in.",
+    "offline": "Reconnect to view your check-ins and journal."
   }
 }

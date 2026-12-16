@@ -5,7 +5,7 @@ test.skip(
   process.env.MAAYA_REUSE === "1",
   "Only exercise mocked OTP against the isolated test app",
 );
-test("mock OTP → reminder and child CRUD → onboarding → mixed Today → edit → sign out → returning user", async ({
+test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onboarding → mixed Today → edit → sign out → returning user", async ({
   page,
 }) => {
   test.setTimeout(140000);
@@ -24,6 +24,8 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
   const tables: Record<string, Record<string, unknown>[]> = {
     reminders: [],
     children: [],
+    mood_entries: [],
+    journals: [],
   };
   let simulateFailure = true;
   const jwt = [
@@ -78,7 +80,21 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
           simulateFailure = false;
           return reply({ message: "offline" }, 400);
         }
-        const item = { id: crypto.randomUUID(), completed_at: null, ...input };
+        if (table === tables.mood_entries) {
+          if (
+            url.searchParams.get("on_conflict") !== "user_id,entry_date" ||
+            !req.headers.prefer?.includes("resolution=merge-duplicates")
+          )
+            return reply({}, 409);
+          const old = table.find((row) => row.entry_date === input.entry_date);
+          if (old) return reply(Object.assign(old, input));
+        }
+        const item = {
+          created_at: new Date().toISOString(),
+          id: crypto.randomUUID(),
+          completed_at: null,
+          ...input,
+        };
         table.push(item);
         return reply(item, 201);
       }
@@ -176,6 +192,7 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
     await press("Save");
     await expect(records.getByText("Fictional garden picnic")).toBeVisible();
     await press("Delete");
+    await expect(records.locator(".undo")).toBeVisible();
     expect(tables.reminders[0].deleted_at).toBeTruthy();
     const original = tables.reminders[0].id;
     await records.locator(".undo button").click();
@@ -204,6 +221,76 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
     expect(tables.reminders[1].due_at).toBe("2021-01-01T21:00:00Z");
     await press("Delete");
     await expect(records.locator(".undo")).toBeVisible();
+    const response = await page.goto("/for-me");
+    expect(response?.headers()["cache-control"]).toContain("no-store");
+    await records.getByRole("radio", { name: "Very low" }).check();
+    await expect(records.locator("aside a")).toHaveAttribute(
+      "href",
+      "tel:14416",
+    );
+    await records.locator("#note").fill("Fictional note");
+    await press("Save check-in");
+    await expect(records.getByText("Check-in saved")).toBeVisible();
+    expect(tables.mood_entries).toHaveLength(1);
+    expect(tables.mood_entries[0]).toMatchObject({
+      mood: 1,
+      note: "Fictional note",
+    });
+    await records.getByRole("radio", { name: "Good" }).check();
+    await expect(records.locator("aside")).toHaveCount(0);
+    await press("Update check-in");
+    await expect(records.getByText("Check-in saved")).toBeVisible();
+    expect(tables.mood_entries).toHaveLength(1);
+    expect(tables.mood_entries[0].mood).toBe(4);
+    await page.reload();
+    await expect(records.getByRole("radio", { name: "Good" })).toBeChecked();
+    await expect(records.locator(".strip li")).toHaveCount(14);
+    await press("Write an entry");
+    await press("Save");
+    await expect(records.locator("#body")).toBeFocused();
+    await records.locator("#body").fill("Fictional journal\nSecond line");
+    await press("Save");
+    await expect(records.locator(".journalRow")).toContainText(
+      "Fictional journal",
+    );
+    await expect(records.locator(".journalRow")).not.toContainText(
+      "Second line",
+    );
+    await page.reload();
+    await records.locator(".journalRow").click();
+    await expect(records.getByText(/Second line/)).toBeVisible();
+    await press("Edit");
+    await records.locator("#body").fill("Fictional revision");
+    await press("Save");
+    await expect(records.locator(".journalRow")).toContainText(
+      "Fictional revision",
+    );
+    expect(tables.journals[0].updated_at).toBeTruthy();
+    expect(
+      await page.evaluate(async () => {
+        if (JSON.stringify(localStorage).includes("Fictional")) return false;
+        if ((await indexedDB.databases()).length) return false;
+        for (const name of await caches.keys())
+          for (const req of await (await caches.open(name)).keys())
+            if (req.url.includes("/for-me")) return false;
+        return true;
+      }),
+    ).toBe(true);
+    await records.locator(".journalRow").click();
+    await press("Delete");
+    await press("Cancel");
+    await press("Delete");
+    await press("Yes, delete");
+    await expect(records.getByText("Entry deleted")).toBeVisible();
+    expect(tables.journals).toHaveLength(0);
+    for (const [locale, title] of [
+      ["hi", "मेरी डायरी"],
+      ["mr", "माझी डायरी"],
+    ]) {
+      await page.goto("/" + locale + "/for-me");
+      await expect(records.getByRole("heading", { name: title })).toBeVisible();
+      await expect(records.getByRole("radio")).toHaveCount(5);
+    }
     await page.goto("/my-little-one");
     await press("Add a child");
     await records.locator("#display_name").fill("Fictional Tara");
