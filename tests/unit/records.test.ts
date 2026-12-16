@@ -45,5 +45,15 @@ it("formats calendar ages with month-end, leap-day and localized singulars", () 
   expect(age("2025-03-30", "hi", "2025-04-30")).toContain("महीना");
   expect(age("2025-03-30", "mr", "2025-04-30")).toContain("महिना");
   expect(age(null, "en")).toBe("");
-  expect(age("2026-01-01", "en", "2026-01-02")).toBe("Under 1 month");
+  expect(age("2026-01-01", "en", "2026-01-02")).toBe("Newborn");
+});
+
+it("allows only the original past day on edit", () => {
+  const schema = reminderSchema(now, "2025-12-30");
+  expect(schema.safeParse({ ...reminder, date: "2025-12-30" }).success).toBe(
+    true,
+  );
+  expect(schema.safeParse({ ...reminder, date: "2025-12-31" }).success).toBe(
+    false,
+  );
 });

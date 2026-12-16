@@ -65,16 +65,8 @@
   "mental": "Mental health support",
   "call": "You don't need to explain anything to call.",
   "back": "Back to MaaYa",
-  "names": {
-    "en": "English",
-    "hi": "हिन्दी",
-    "mr": "मराठी"
-  },
-  "labels": {
-    "en": "EN",
-    "hi": "हिं",
-    "mr": "मरा"
-  },
+  "names": { "en": "English", "hi": "हिन्दी", "mr": "मराठी" },
+  "labels": { "en": "EN", "hi": "हिं", "mr": "मरा" },
   "brand": "MaaYa",
   "service": "Tele-MANAS",
   "signup": "Create account",
@@ -135,5 +127,5 @@
   "years": "years",
   "month": "month",
   "months": "months",
-  "babyAge": "Under 1 month"
+  "babyAge": "Newborn"
 }

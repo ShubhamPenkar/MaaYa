@@ -1,8 +1,8 @@
 "use server";
-import { createHmac, randomBytes } from "node:crypto";
+
 import { z } from "zod";
 import { client } from "@/lib/supabase/server";
-import { reminderSchema } from "@/validation/reminders";
+import { india, reminderSchema } from "@/validation/reminders";
 export type Reminder = {
   id: string;
   title: string;
@@ -12,15 +12,10 @@ export type Reminder = {
 export type Command =
   | { op: "list" }
   | { op: "save"; id?: string; title: string; date: string; time: string }
-  | { op: "done" | "undo" | "delete"; id: string }
-  | { op: "restore"; receipt: string };
-const secret = randomBytes(32);
-function sign(payload: string) {
-  return createHmac("sha256", secret).update(payload).digest("hex");
-}
+  | { op: "done" | "undo" | "delete" | "undelete"; id: string };
 export async function reminders(
   cmd: Command,
-): Promise<{ rows?: Reminder[]; receipt?: string; error?: string }> {
+): Promise<{ rows?: Reminder[]; error?: string }> {
   const fail = { error: "failed" };
   try {
     const db = await client(true);
@@ -35,38 +30,54 @@ export async function reminders(
       const { data, error } = await table
         .select("id,title,due_at,completed_at")
         .eq("user_id", owner)
+        .is("deleted_at", null)
         .order("due_at");
       return error ? fail : { rows: data };
     }
-    if (cmd.op === "delete" && id) {
-      const { data, error } = await table
-        .delete()
+    if ((cmd.op === "delete" || cmd.op === "undelete") && id) {
+      const deleting = cmd.op === "delete";
+      const q = table
+        .update({ deleted_at: deleting ? new Date().toISOString() : null })
         .eq("user_id", owner)
-        .eq("id", id)
-        .select()
+        .eq("id", id);
+      const { data, error } = await (
+        deleting ? q.is("deleted_at", null) : q.not("deleted_at", "is", null)
+      )
+        .select("id,title,due_at,completed_at")
         .single();
-      if (error || !data) return fail;
-      const payload = Buffer.from(
-        JSON.stringify({ row: data, until: Date.now() + 15000 }),
-      ).toString("base64url");
-      return { rows: [], receipt: payload + "." + sign(payload) };
-    }
-    if (cmd.op === "restore") {
-      const [payload, mac] = cmd.receipt.split(".");
-      if (sign(payload) !== mac) return fail;
-      const { row, until } = JSON.parse(
-        Buffer.from(payload, "base64url").toString(),
-      );
-      if (row.user_id !== owner || Date.now() > until) return fail;
-      const { error, data } = await table.insert(row).select().single();
-      return error || !data ? fail : { rows: [data] };
+      return error || !data ? fail : { rows: deleting ? [] : [data] };
     }
     if (cmd.op === "save") {
-      const parsed = reminderSchema().safeParse(cmd);
+      let previous: string | undefined;
+      if (id) {
+        const { data, error } = await db
+          .from("reminders")
+          .select("due_at")
+          .eq("user_id", owner)
+          .eq("id", id)
+          .is("deleted_at", null)
+          .single();
+        if (error || !data) return fail;
+        previous = data.due_at;
+      }
+      const parsed = reminderSchema(
+        Date.now(),
+        previous ? india(Date.parse(previous)).slice(0, 10) : undefined,
+      ).safeParse(cmd);
       if (!parsed.success)
         return { error: String(parsed.error.issues[0].path[0] || "failed") };
       const query = id
-        ? table.update(parsed.data).eq("user_id", owner).eq("id", id)
+        ? table
+            .update(
+              previous &&
+                india(Date.parse(previous)) === cmd.date + "T" + cmd.time
+                ? { title: parsed.data.title }
+                : parsed.data,
+            )
+            .eq("user_id", owner)
+            .eq("id", id)
+            .eq("due_at", previous!)
+            .is("deleted_at", null)
         : table.insert({ ...parsed.data, user_id: owner });
       const { data, error } = await query.select().single();
       return error || !data ? fail : { rows: [data] };
@@ -78,6 +89,7 @@ export async function reminders(
         })
         .eq("id", id)
         .eq("user_id", owner)
+        .is("deleted_at", null)
         .select()
         .single();
       return error || !data ? fail : { rows: [data] };

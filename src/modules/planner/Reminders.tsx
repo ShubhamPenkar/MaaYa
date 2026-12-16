@@ -17,7 +17,7 @@ export default function Reminders({
   const [busy, wait] = useState(true);
   const [error, report] = useState("");
   const [draft, edit] = useState<Draft>();
-  const [receipt, offer] = useState("");
+  const [deletedId, offer] = useState("");
   const [now, tick] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null),
     form = useRef<HTMLFormElement>(null);
@@ -50,8 +50,8 @@ export default function Reminders({
           ...items,
         ]);
         if (cmd.op === "save") edit(undefined);
-        if (cmd.op === "delete" || cmd.op === "restore")
-          offer(result.receipt || "");
+        if (cmd.op === "delete" || cmd.op === "undelete")
+          offer(cmd.op === "delete" ? cmd.id : "");
         if (cmd.op === "delete")
           requestAnimationFrame(() =>
             document.querySelector<HTMLButtonElement>(".undo button")?.focus(),
@@ -74,13 +74,13 @@ export default function Reminders({
     };
   }, []);
   useEffect(() => {
-    if (!receipt) return;
+    if (!deletedId) return;
     const timer = setTimeout(() => {
       if (document.activeElement?.closest(".undo")) heading.current?.focus();
       offer("");
     }, 5000);
     return () => clearTimeout(timer);
-  }, [receipt]);
+  }, [deletedId]);
   function open(title = "", r?: Reminder) {
     const [date, time] = india(
       r ? Date.parse(r.due_at) : Date.now() + 3600000,
@@ -131,7 +131,11 @@ export default function Reminders({
                 type={k === "title" ? "text" : k}
                 required
                 maxLength={k === "title" ? 120 : undefined}
-                min={k === "date" ? india(now).slice(0, 10) : undefined}
+                min={
+                  k === "date" && !draft.id
+                    ? india(now).slice(0, 10)
+                    : undefined
+                }
                 value={draft[k]}
                 onChange={(e) => {
                   report("");
@@ -172,12 +176,12 @@ export default function Reminders({
           </div>
         </form>
       )}
-      {receipt && (
+      {deletedId && (
         <div className="undo" role="status">
           {t.deleted}
           <button
             disabled={busy}
-            onClick={() => run({ op: "restore", receipt })}
+            onClick={() => run({ op: "undelete", id: deletedId })}
           >
             {t.undo}
           </button>
@@ -206,7 +210,7 @@ export default function Reminders({
               {t.modify}
             </button>
             <button
-              disabled={busy || !!receipt}
+              disabled={busy || !!deletedId}
               onClick={() => run({ op: "delete", id: r.id })}
             >
               {t.remove}
