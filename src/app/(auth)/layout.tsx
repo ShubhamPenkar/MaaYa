@@ -29,3 +29,10 @@ export default async function Layout({
     </html>
   );
 }
+
+export const metadata = {
+  title: "MaaYa",
+  manifest: "/manifest.json",
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+};
+export const viewport = { themeColor: "#24305E" };
