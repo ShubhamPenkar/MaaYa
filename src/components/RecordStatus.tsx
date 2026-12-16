@@ -15,7 +15,11 @@ export default function RecordStatus({
   const t = messages[lang];
   return (
     <>
-      {busy && <p role="status">{t.working}</p>}
+      {busy && (
+        <div role="status" className={loaded ? "sr-only" : "skeleton"}>
+          <span className="sr-only">{t.working}</span>
+        </div>
+      )}
       {error === "failed" && (
         <p
           ref={(node) => {

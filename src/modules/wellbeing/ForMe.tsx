@@ -10,7 +10,17 @@ import {
   type Mood,
 } from "@/validation/wellbeing";
 import { wellbeing, type Journal, type Request } from "./actions";
-const faces = ["😢", "🙁", "😐", "🙂", "😊"];
+import { Sheet, Notice } from "@/components/Sheet";
+import {
+  Frown,
+  Angry,
+  Meh,
+  Smile,
+  Laugh,
+  LockKeyhole,
+  NotebookPen,
+} from "lucide-react";
+const faces = [Angry, Frown, Meh, Smile, Laugh];
 function focus(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
 }
@@ -33,6 +43,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
     [now, setNow] = useState(0);
   const [entries, setEntries] = useState<Journal[]>([]),
     [more, setMore] = useState(false);
+  const [modal, open] = useState(false);
   const [choice, pick] = useState(0),
     [note, setNote] = useState("");
   const [busy, setBusy] = useState(true),
@@ -70,9 +81,32 @@ export default function ForMe({ lang }: { lang: Locale }) {
       return;
     }
     setBusy(true);
+    if (cmd.op === "mood")
+      setMoods([
+        ...(moods || []).filter((x) => x.entry_date !== cmd.date),
+        { entry_date: cmd.date, mood: cmd.mood, note: cmd.note },
+      ]);
+    if (cmd.op === "delete") setEntries(entries.filter((x) => x.id !== cmd.id));
+    if (cmd.op === "write") {
+      const row = {
+        id: cmd.id || "pending",
+        body: cmd.body,
+        created_at: new Date().toISOString(),
+      };
+      setEntries(
+        cmd.id
+          ? entries.map((x) => (x.id === cmd.id ? { ...x, body: cmd.body } : x))
+          : [row, ...entries],
+      );
+    }
+    function rollback() {
+      setMoods(moods);
+      setEntries(entries);
+    }
     try {
       const result = await wellbeing(cmd);
       if (!result) {
+        rollback();
         fail(
           cmd.op === "mood" && cmd.date !== india().slice(0, 10)
             ? "midnight"
@@ -98,6 +132,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
           ...(moods || []).filter((x) => x.entry_date !== cmd.date),
           ...result.moods!,
         ]);
+        open(false);
         announce(m.checked);
         focus("checked");
       } else {
@@ -116,6 +151,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
         close();
       }
     } catch {
+      rollback();
       fail("failed");
     } finally {
       setBusy(false);
@@ -137,7 +173,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
       <RecordStatus
         lang={lang}
         busy={busy}
-        error={error}
+        error={modal || draft !== undefined || selected ? "" : error}
         loaded={!!moods}
         retry={() => run({ op: "load" })}
       />
@@ -149,73 +185,112 @@ export default function ForMe({ lang }: { lang: Locale }) {
       )}
       {moods && (
         <>
-          <form
-            autoComplete="off"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run({ op: "mood", date: today.date, mood: choice, note });
-            }}
-          >
-            <fieldset disabled={busy}>
-              <legend id="checked" tabIndex={-1}>
-                {m.how}
-              </legend>
-              <div className="choices">
-                {m.labels.map((label, i) => (
+          <fieldset className="entry" disabled={busy}>
+            <legend id="checked" tabIndex={-1}>
+              {m.how}
+            </legend>
+            <div className="choices">
+              {m.labels.map((label, i) => {
+                const Face = faces[i];
+                return (
                   <label key={label}>
                     <input
                       type="radio"
                       name="feeling"
+                      onClick={() => {
+                        if (choice === i + 1) {
+                          clear();
+                          open(true);
+                        }
+                      }}
                       required
                       checked={choice === i + 1}
                       onChange={() => {
                         clear();
                         pick(i + 1);
+                        open(true);
                       }}
                     />
-                    <span aria-hidden>{faces[i]}</span>
+                    <Face aria-hidden size={30} strokeWidth={1.6} />
                     {label}
                   </label>
-                ))}
-              </div>
-              {choice === 1 && (
-                <aside role="status">
-                  <p>{m.support}</p>
-                  <a className="primary" href="tel:14416">
-                    14416
-                  </a>
-                  <p>{m.trust}</p>
-                </aside>
-              )}
-              <label htmlFor="note">{m.note}</label>
-              <textarea
-                id="note"
-                spellCheck={false}
-                rows={2}
-                value={note}
-                onChange={(e) => {
-                  clear();
-                  setNote(e.target.value);
+                );
+              })}
+            </div>
+          </fieldset>
+          {modal && (
+            <Sheet
+              title={m.labels[choice - 1]}
+              lang={lang}
+              busy={busy}
+              close={() => {
+                open(false);
+                clear();
+                pick(today.entry?.mood ?? 0);
+                setNote(today.entry?.note ?? "");
+                focus("checked");
+              }}
+              error={error}
+            >
+              <form
+                autoComplete="off"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void run({
+                    op: "mood",
+                    date: today.date,
+                    mood: choice,
+                    note,
+                  });
                 }}
-                aria-invalid={error === "note"}
-                aria-describedby="note-limit"
-              />
-              <small
-                id="note-limit"
-                role={error === "note" ? "alert" : undefined}
               >
-                {error === "note"
-                  ? m.noteError
-                  : Array.from(note).length + " / 280"}
-              </small>
-              <div>
-                <button className="primary" disabled={!choice}>
-                  {today.entry ? m.update : m.check}
-                </button>
-              </div>
-            </fieldset>
-            {notice === m.checked && <p role="status">{notice}</p>}
-          </form>
+                {error === "midnight" && (
+                  <p role="alert">
+                    {m.midnight}
+                    <button type="button" onClick={() => location.reload()}>
+                      {t.retry}
+                    </button>
+                  </p>
+                )}
+                {choice === 1 && (
+                  <aside role="status">
+                    <p>{m.support}</p>
+                    <a className="primary" href="tel:14416">
+                      14416
+                    </a>
+                    <p>{m.trust}</p>
+                  </aside>
+                )}
+                <label htmlFor="note">{m.note}</label>
+                <textarea
+                  id="note"
+                  spellCheck={false}
+                  rows={2}
+                  value={note}
+                  onChange={(e) => {
+                    clear();
+                    setNote(e.target.value);
+                  }}
+                  aria-invalid={error === "note"}
+                  aria-describedby="note-limit"
+                />
+                <small
+                  id="note-limit"
+                  role={error === "note" ? "alert" : undefined}
+                >
+                  {error === "note"
+                    ? m.noteError
+                    : Array.from(note).length + " / 280"}
+                </small>
+                <div>
+                  <button className="primary" disabled={!choice || busy}>
+                    {today.entry ? m.update : m.check}
+                  </button>
+                </div>
+              </form>
+            </Sheet>
+          )}
+          {notice && <Notice text={notice} reset={() => announce("")} />}
           <div className="entry">
             <h3>{m.history}</h3>
             <ol className="strip" aria-label={m.history}>
@@ -227,11 +302,11 @@ export default function ForMe({ lang }: { lang: Locale }) {
                 return (
                   <li key={d} title={label}>
                     <span className="sr-only">{label}</span>
-                    <span aria-hidden>
-                      {entry ? faces[entry.mood - 1] : "–"}
-                      <br />
-                      {Number(d.slice(-2))}
-                    </span>
+                    <span
+                      aria-hidden
+                      className={"dot d" + (entry?.mood || 0)}
+                    />
+                    <small aria-hidden>{Number(d.slice(-2))}</small>
                   </li>
                 );
               })}
@@ -241,119 +316,159 @@ export default function ForMe({ lang }: { lang: Locale }) {
             <h2 id="journal" tabIndex={-1}>
               {m.journal}
             </h2>
-            <p>{m.private}</p>
-            {notice && notice !== m.checked && <p role="status">{notice}</p>}
+            <p className="private">
+              <LockKeyhole size={16} />
+              {m.private}
+            </p>
+
             {draft !== undefined ? (
-              <form
-                autoComplete="off"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void run({ op: "write", id: selected?.id, body: draft });
+              <Sheet
+                title={m.journal}
+                lang={lang}
+                busy={busy}
+                error={error}
+                close={() => {
+                  clear();
+                  close();
                 }}
               >
-                <label htmlFor="body">{m.body}</label>
-                <textarea
-                  id="body"
-                  spellCheck={false}
-                  rows={7}
-                  disabled={busy}
-                  value={draft}
-                  onChange={(e) => {
-                    clear();
-                    edit(e.target.value);
+                <form
+                  autoComplete="off"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void run({ op: "write", id: selected?.id, body: draft });
                   }}
-                  aria-invalid={error === "body"}
-                  aria-describedby="body-limit"
-                />
-                <small
-                  id="body-limit"
-                  role={error === "body" ? "alert" : undefined}
                 >
-                  {error === "body"
-                    ? m.bodyError
-                    : Array.from(draft).length + " / 10000"}
-                </small>
-                <div>
-                  <button className="primary" disabled={busy}>
-                    {t.saveItem}
-                  </button>
-                  <button
+                  <p className="private">
+                    <LockKeyhole size={16} />
+                    {m.private}
+                  </p>
+                  <label htmlFor="body">{m.body}</label>
+                  <textarea
+                    id="body"
+                    spellCheck={false}
+                    rows={7}
                     disabled={busy}
-                    type="button"
-                    onClick={() => {
+                    value={draft}
+                    onChange={(e) => {
                       clear();
-                      edit(undefined);
-                      focus(selected ? "opened" : "journal");
+                      edit(e.target.value);
                     }}
+                    aria-invalid={error === "body"}
+                    aria-describedby="body-limit"
+                  />
+                  <small
+                    id="body-limit"
+                    role={error === "body" ? "alert" : undefined}
                   >
-                    {t.cancel}
-                  </button>
-                </div>
-              </form>
-            ) : selected ? (
-              <div className="entry">
-                <h3 id="opened" tabIndex={-1}>
-                  {date.format(new Date(selected.created_at))}
-                </h3>
-                <p className="whitespace-pre-wrap">{selected.body}</p>
-                {confirm ? (
-                  <div role="group" aria-labelledby="confirm">
-                    <p id="confirm" tabIndex={-1}>
-                      {m.confirm}
-                    </p>
+                    {error === "body"
+                      ? m.bodyError
+                      : (draft.trim() ? draft.trim().split(/\s+/).length : 0) +
+                        " " +
+                        t.words +
+                        " · " +
+                        Array.from(draft).length +
+                        " / 10000"}
+                  </small>
+                  <div>
+                    <button className="primary" disabled={busy}>
+                      {t.saveEntry}
+                    </button>
                     <button
                       disabled={busy}
+                      type="button"
                       onClick={() => {
                         clear();
-                        ask(false);
-                        focus("opened");
+                        edit(undefined);
+                        focus(selected ? "opened" : "journal");
                       }}
                     >
                       {t.cancel}
                     </button>
-                    <button
-                      disabled={busy}
-                      onClick={() => run({ op: "delete", id: selected.id })}
-                    >
-                      {t.deleteKid}
-                    </button>
                   </div>
-                ) : (
-                  <>
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        clear();
-                        edit(selected.body);
-                        focus("body");
-                      }}
-                    >
-                      {t.modify}
-                    </button>
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        clear();
-                        ask(true);
-                        focus("confirm");
-                      }}
-                    >
-                      {t.remove}
-                    </button>
-                    <button
-                      disabled={busy}
-                      onClick={() => {
-                        clear();
-                        close();
-                      }}
-                    >
-                      {m.close}
-                    </button>
-                  </>
-                )}
-              </div>
+                </form>
+              </Sheet>
+            ) : selected ? (
+              <Sheet
+                title={m.journal}
+                lang={lang}
+                busy={busy}
+                error={error}
+                close={() => {
+                  clear();
+                  close();
+                }}
+              >
+                <div className="entry">
+                  <h3 id="opened" tabIndex={-1}>
+                    {date.format(new Date(selected.created_at))}
+                  </h3>
+                  <p className="whitespace-pre-wrap">{selected.body}</p>
+                  {confirm ? (
+                    <div role="group" aria-labelledby="confirm">
+                      <p id="confirm" tabIndex={-1}>
+                        {m.confirm}
+                      </p>
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          clear();
+                          ask(false);
+                          focus("opened");
+                        }}
+                      >
+                        {t.cancel}
+                      </button>
+                      <button
+                        disabled={busy}
+                        onClick={() => run({ op: "delete", id: selected.id })}
+                      >
+                        {t.deleteKid}
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          clear();
+                          edit(selected.body);
+                          focus("body");
+                        }}
+                      >
+                        {t.modify}
+                      </button>
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          clear();
+                          ask(true);
+                          focus("confirm");
+                        }}
+                      >
+                        {t.remove}
+                      </button>
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          clear();
+                          close();
+                        }}
+                      >
+                        {m.close}
+                      </button>
+                    </>
+                  )}
+                </div>
+              </Sheet>
             ) : (
               <>
+                {!entries.length && (
+                  <div className="empty">
+                    <NotebookPen size={42} strokeWidth={1.4} />
+                    {t.noEntries}
+                  </div>
+                )}
                 <button
                   className="primary"
                   disabled={busy}

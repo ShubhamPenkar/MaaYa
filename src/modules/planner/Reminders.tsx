@@ -1,4 +1,5 @@
 "use client";
+import { Sheet, Notice } from "@/components/Sheet";
 import {
   Check,
   Plus,
@@ -22,6 +23,7 @@ export default function Reminders({
   suggestions: string[];
 }) {
   const t = messages[lang];
+  const [notice, show] = useState("");
   const [rows, set] = useState<Reminder[]>();
   const [busy, wait] = useState(true);
   const [error, report] = useState("");
@@ -41,10 +43,26 @@ export default function Reminders({
     });
   async function run(cmd: Command) {
     wait(true);
+    show("");
+    const previous = rows;
+    if (cmd.op === "delete") set(rows?.filter((x) => x.id !== cmd.id));
+    if (cmd.op === "done" || cmd.op === "undo")
+      set(
+        rows?.map((x) =>
+          x.id !== cmd.id
+            ? x
+            : {
+                ...x,
+                completed_at:
+                  cmd.op === "done" ? new Date().toISOString() : null,
+              },
+        ),
+      );
     report("");
     try {
       const result = await reminders(cmd);
       if (!result.rows) {
+        set(previous);
         report(result.error || "failed");
         if (result.error && result.error !== "failed") focus(result.error);
         return;
@@ -58,7 +76,10 @@ export default function Reminders({
           ),
           ...items,
         ]);
-        if (cmd.op === "save") edit(undefined);
+        if (cmd.op === "save") {
+          edit(undefined);
+          show(t.savedReminder);
+        }
         if (cmd.op === "delete" || cmd.op === "undelete")
           offer(cmd.op === "delete" ? cmd.id : "");
         if (cmd.op === "delete")
@@ -69,6 +90,7 @@ export default function Reminders({
       }
       tick(Date.now());
     } catch {
+      set(previous);
       report("failed");
     } finally {
       wait(false);
@@ -117,76 +139,89 @@ export default function Reminders({
       <h2 ref={heading} tabIndex={-1}>
         {t.reminders}
       </h2>
+      {notice && !deletedId && <Notice text={notice} reset={() => show("")} />}
       <RecordStatus
         lang={lang}
         busy={busy}
-        error={error}
+        error={draft ? "" : error}
         loaded={!!rows}
         retry={() => run({ op: "list" })}
       />
       {draft && (
-        <form
-          ref={form}
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run({ op: "save", ...draft });
+        <Sheet
+          lang={lang}
+          title={draft.id ? t.modify + " · " + t.reminders : t.newReminder}
+          busy={busy}
+          error={error}
+          close={() => {
+            edit(undefined);
+            report("");
+            focus();
           }}
         >
-          {(["title", "date", "time"] as const).map((k) => (
-            <label key={k}>
-              {k === "title" ? t.subject : k === "date" ? t.date : t.timeIST}
-              <input
-                name={k}
-                type={k === "title" ? "text" : k}
-                required
-                maxLength={k === "title" ? 120 : undefined}
-                min={
-                  k === "date" && !draft.id
-                    ? india(now).slice(0, 10)
-                    : undefined
-                }
-                value={draft[k]}
-                onChange={(e) => {
-                  report("");
-                  edit({ ...draft, [k]: e.target.value });
-                }}
-                aria-invalid={error === k}
-                aria-describedby={error === k ? "rem-error" : undefined}
-              />
-              {error === k && (
-                <span id="rem-error" role="alert">
-                  {k === "title"
-                    ? t.badTitle
-                    : k === "date"
-                      ? t.badDate
-                      : t.badTime}
-                </span>
+          <form
+            ref={form}
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void run({ op: "save", ...draft });
+            }}
+          >
+            {(["title", "date", "time"] as const).map((k) => (
+              <label key={k}>
+                {k === "title" ? t.subject : k === "date" ? t.date : t.timeIST}
+                <input
+                  name={k}
+                  type={k === "title" ? "text" : k}
+                  required
+                  maxLength={k === "title" ? 120 : undefined}
+                  min={
+                    k === "date" && !draft.id
+                      ? india(now).slice(0, 10)
+                      : undefined
+                  }
+                  value={draft[k]}
+                  onChange={(e) => {
+                    report("");
+                    edit({ ...draft, [k]: e.target.value });
+                  }}
+                  aria-invalid={error === k}
+                  aria-describedby={error === k ? "rem-error" : undefined}
+                />
+                {error === k && (
+                  <span id="rem-error" role="alert">
+                    {k === "title"
+                      ? t.badTitle
+                      : k === "date"
+                        ? t.badDate
+                        : t.badTime}
+                  </span>
+                )}
+              </label>
+            ))}
+            {draft.date === india(now).slice(0, 10) &&
+              draft.time &&
+              draft.time <= india(now).slice(11) && (
+                <p role="status">{t.pastWarning}</p>
               )}
-            </label>
-          ))}
-          {draft.date === india(now).slice(0, 10) &&
-            draft.time &&
-            draft.time <= india(now).slice(11) && (
-              <p role="status">{t.pastWarning}</p>
-            )}
-          <div>
-            <button className="primary" disabled={busy}>
-              {t.saveReminder}
-            </button>
-            <button
-              disabled={busy}
-              type="button"
-              onClick={() => {
-                report("");
-                edit(undefined);
-                focus();
-              }}
-            >
-              {t.cancel}
-            </button>
-          </div>
-        </form>
+            <div>
+              <button className="primary" disabled={busy}>
+                {t.saveReminder}
+              </button>
+              <button
+                disabled={busy}
+                type="button"
+                onClick={() => {
+                  report("");
+                  edit(undefined);
+                  focus();
+                }}
+              >
+                {t.cancel}
+              </button>
+            </div>
+          </form>
+        </Sheet>
       )}
       {deletedId && (
         <div className="undo" role="status">

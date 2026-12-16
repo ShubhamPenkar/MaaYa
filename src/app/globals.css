@@ -129,3 +129,213 @@ summary {
     width: 100%;
   }
 }
+
+.veil {
+  position: fixed;
+  inset: 0;
+  background: #1c20335c;
+  z-index: 40;
+}
+.sheet {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  border-radius: 24px;
+  width: min(550px, 96vw);
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 30px;
+  box-shadow: var(--shadow-sheet);
+  overflow-wrap: anywhere;
+}
+.sheet h2 {
+  padding-right: 46px;
+  margin-bottom: 20px;
+}
+.sheet .dismiss {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  padding: 12px;
+  min-width: 44px;
+}
+.sheet .entry {
+  padding: 0;
+  border: 0;
+}
+.sheet .entry p,
+.sheet aside,
+.sheet [role="alert"] {
+  margin-bottom: 14px;
+}
+.sheet aside {
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 16px;
+}
+.sheet aside a {
+  margin: 10px 0;
+}
+.sheet button + button {
+  margin-top: 6px;
+}
+.skeleton {
+  height: 156px;
+  border-radius: 16px;
+  background: repeating-linear-gradient(white 0 70px, transparent 70px 82px);
+}
+.kid,
+.milestone,
+.private {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kid span {
+  background: var(--soft);
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: var(--i);
+  flex: none;
+}
+.milestone,
+.private {
+  font-size: 16px;
+  margin: 12px 0 18px;
+}
+#body,
+.whitespace-pre-wrap {
+  font-size: 18px;
+  line-height: 1.85;
+}
+.journalRow {
+  background: white;
+  padding: 18px;
+  border: var(--edge);
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 12px 0 0;
+  border-radius: 16px;
+  font-size: 18px;
+}
+.wellbeing .empty {
+  margin-bottom: 16px;
+}
+.wellbeing fieldset {
+  min-width: 0;
+  margin: 0;
+}
+.wellbeing legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 16px;
+}
+.choices {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.choices label {
+  position: relative;
+  cursor: pointer;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 2px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 16px;
+  text-align: center;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices label:has(:checked) {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--i);
+}
+.choices label:focus-within {
+  outline: 2px solid var(--i);
+  outline-offset: 3px;
+}
+.strip {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  position: relative;
+  gap: 0;
+}
+.strip:before {
+  content: "";
+  position: absolute;
+  left: 3.5%;
+  right: 3.5%;
+  top: 7px;
+  border-top: 2px dashed var(--i);
+}
+.strip li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--i);
+}
+.d1 {
+  background: #beb3df;
+}
+.d2 {
+  background: #8996c6;
+}
+.d3 {
+  background: var(--soft);
+}
+.d4 {
+  background: #89c69d;
+}
+.d5 {
+  background: var(--gold);
+}
+@media (max-width: 650px) {
+  .sheet {
+    left: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    transform: none;
+    border-radius: 24px 24px 0 0;
+    padding: 22px 18px max(24px, env(safe-area-inset-bottom));
+  }
+  .choices {
+    gap: 4px;
+  }
+  .choices label {
+    font-size: 14px;
+  }
+  .wellbeing fieldset {
+    padding: 12px;
+  }
+  .wellbeing .entry {
+    padding: 14px 10px;
+  }
+}

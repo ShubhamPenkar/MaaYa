@@ -1,3 +1,4 @@
+"use client";
 import Help from "./Help";
 import { Flower2, ChevronDown } from "lucide-react";
 ("use client");
