@@ -1015,3 +1015,115 @@ header .login {
     display: none;
   }
 }
+
+.landing .hero {
+  margin-bottom: 0;
+}
+.journey {
+  position: relative;
+  padding-top: 48px;
+}
+.journey h2 {
+  max-width: 44%;
+  margin-bottom: 30px;
+}
+.features {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12%;
+  row-gap: 0;
+  margin: 0;
+}
+.features article {
+  background: transparent;
+  position: relative;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 4px 18px;
+  padding: 10px 0;
+  min-height: 136px;
+  align-content: center;
+}
+.features article:nth-of-type(even) {
+  grid-column: 2;
+}
+.features article:nth-of-type(odd) {
+  grid-column: 1;
+}
+.features article:nth-of-type(1) {
+  grid-row: 1;
+}
+.features article:nth-of-type(2) {
+  grid-row: 2;
+}
+.features article:nth-of-type(3) {
+  grid-row: 3;
+}
+.features article:nth-of-type(4) {
+  grid-row: 4;
+}
+.features .vignette {
+  position: relative;
+  grid-row: 1/3;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.2;
+}
+.vignette svg {
+  position: absolute;
+  margin: 0;
+  float: none;
+}
+.vignette svg:first-child {
+  width: 100%;
+}
+.features article p {
+  margin: 0;
+}
+.trace {
+  position: absolute;
+  left: 45%;
+  width: 10%;
+  top: -116px;
+  bottom: -26px;
+  color: var(--i);
+  pointer-events: none;
+}
+.trace svg {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 850px) {
+  .journey {
+    padding-top: 36px;
+  }
+  .journey h2 {
+    max-width: 100%;
+    margin-left: 14%;
+  }
+  .features {
+    display: flex;
+    flex-direction: column;
+    padding-left: 14%;
+  }
+  .features article {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 20px 0;
+  }
+  .features article:nth-of-type(even) {
+    grid-template-columns: minmax(0, 1fr) 68px;
+  }
+  .features article:nth-of-type(even) .vignette {
+    grid-column: 2;
+  }
+  .vignette .lucide {
+    width: 28px;
+  }
+  .trace {
+    left: 0;
+    top: -128px;
+  }
+}
