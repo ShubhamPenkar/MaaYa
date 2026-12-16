@@ -1,19 +1,21 @@
 "use client";
 import Help from "./Help";
 import { Flower2, ChevronDown } from "lucide-react";
-("use client");
+
 import { logout } from "@/app/(auth)/sign-in/actions";
 import { usePathname } from "next/navigation";
 import { locales, messages, type Locale } from "@/i18n/locales";
 import { path } from "@/i18n/routes";
 import Link from "next/link";
 export default function Header({
+  landing = false,
   lang,
   i = 0,
   screen,
   first,
   hasProfile,
 }: {
+  landing?: boolean;
   lang: Locale;
   i?: number;
   screen?: string;
@@ -37,7 +39,15 @@ export default function Header({
             lang={l}
             aria-label={m.names[l]}
             aria-current={lang === l ? "page" : undefined}
-            href={screen ? pathname + "?lang=" + l : path(l, i)}
+            href={
+              landing
+                ? l === "en"
+                  ? "/"
+                  : "/" + l
+                : screen
+                  ? pathname + "?lang=" + l
+                  : path(l, i)
+            }
           >
             {m.labels[l]}
           </a>
@@ -60,7 +70,7 @@ export default function Header({
             </form>
           </div>
         </details>
-      ) : (
+      ) : landing ? null : (
         <a className="login" href={"/sign-in?lang=" + lang}>
           {m.login}
         </a>

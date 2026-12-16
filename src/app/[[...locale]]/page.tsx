@@ -8,7 +8,7 @@ export default async function Page({
 }) {
   const parts = (await params).locale;
   const { lang, i, rest } = route(parts);
-  if (!rest.length) redirect(path(lang, 0));
+  if (!rest.length) return <Shell lang={lang} i={-1} />;
   if (i < 0 || rest.length > 1) notFound();
   if (parts?.[0] === "en") redirect(path(lang, i));
   return <Shell lang={lang} i={i} />;

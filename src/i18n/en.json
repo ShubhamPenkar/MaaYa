@@ -14,7 +14,7 @@
     "4": "Invite people you trust to share everyday responsibilities."
   },
   "hello": "Welcome to MaaYa",
-  "title": "Motherhood, made a little lighter.",
+  "title": "A little more room for you, every day.",
   "profile": "Set up your profile",
   "login": "Sign in",
   "sample": "Sample preview",
@@ -169,5 +169,21 @@
   "words": "words",
   "saveEntry": "Save entry",
   "noEntries": "Write a few lines about your day.",
-  "soon": "Coming soon"
+  "soon": "Coming soon",
+  "intro": "From planning a family to raising one, keep track of the little things and make time for yourself.",
+  "helps": "What MaaYa helps with",
+  "topics": [
+    "Your day",
+    "Your wellbeing",
+    "Your little one",
+    "Help when you need it"
+  ],
+  "info": [
+    "Set a reminder for a visit, a call or a moment to rest.",
+    "Check in with yourself and write a private journal.",
+    "Keep names and birthdays together and see each child’s age.",
+    "Open emergency contacts even when you’re signed out."
+  ],
+  "privacy": "Only you can open your journal and check-ins in MaaYa. Our database is in Mumbai, India. We don’t show ads or sell your data.",
+  "privacyTitle": "Your space stays private"
 }
