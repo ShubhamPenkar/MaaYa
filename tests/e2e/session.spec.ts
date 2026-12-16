@@ -83,11 +83,17 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
         return reply(item, 201);
       }
       if (!owner) return reply({}, 403);
-      if (req.method === "GET") return reply(table);
+      if (req.method === "GET" && !url.searchParams.has("id"))
+        return reply(
+          url.searchParams.get("deleted_at") === "is.null"
+            ? table.filter((r) => !r.deleted_at)
+            : table,
+        );
       const idx = table.findIndex(
         (r) => "eq." + r.id === url.searchParams.get("id"),
       );
       if (idx < 0) return reply({}, 404);
+      if (req.method === "GET") return reply(table[idx]);
       if (req.method === "PATCH") {
         Object.assign(table[idx], input);
         return reply(table[idx]);
@@ -170,13 +176,34 @@ test("mock OTP → reminder and child CRUD → onboarding → mixed Today → ed
     await press("Save");
     await expect(records.getByText("Fictional garden picnic")).toBeVisible();
     await press("Delete");
+    expect(tables.reminders[0].deleted_at).toBeTruthy();
+    const original = tables.reminders[0].id;
     await records.locator(".undo button").click();
     await expect(records.getByText("Fictional garden picnic")).toBeVisible();
+    expect(tables.reminders[0]).toMatchObject({
+      id: original,
+      deleted_at: null,
+    });
     await page.reload();
     await press("Delete");
     await expect(records.locator(".undo")).toBeVisible();
     await expect(records.locator(".undo")).toHaveCount(0);
     await expect(records.getByText("Fictional garden picnic")).toHaveCount(0);
+    tables.reminders.push({
+      id: crypto.randomUUID(),
+      title: "Old walk",
+      due_at: "2021-01-01T21:00:00Z",
+      completed_at: null,
+    });
+    await page.reload();
+    await press("Edit");
+    await expect(records.locator("input[type=date]")).toHaveValue("2021-01-02");
+    await records.getByLabel("Title").fill("Old picnic");
+    await press("Save");
+    await expect(records.getByText("Old picnic")).toBeVisible();
+    expect(tables.reminders[1].due_at).toBe("2021-01-01T21:00:00Z");
+    await press("Delete");
+    await expect(records.locator(".undo")).toBeVisible();
     await page.goto("/my-little-one");
     await press("Add a child");
     await records.locator("#display_name").fill("Fictional Tara");
