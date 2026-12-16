@@ -19,13 +19,23 @@ type Result = {
   entries?: Journal[];
   more?: boolean;
 };
+// Never include request data, PostgREST details, tokens or user identifiers.
+function unavailable(step: string, error?: { code?: string } | null) {
+  const code = error?.code;
+  console.error(
+    "For Me request failed",
+    step,
+    code && /^(?:[A-Z0-9]{5}|PGRST\d{3})$/.test(code) ? code : "unavailable",
+  );
+  return null;
+}
 const fields = "id,body,created_at";
 export async function wellbeing(cmd: Request): Promise<Result | null> {
   try {
     const db = await client(true);
-    if (!db) return null;
+    if (!db) return unavailable("configuration");
     const owner = (await db.auth.getUser()).data.user?.id;
-    if (!owner) return null;
+    if (!owner) return unavailable("session");
     const now = Date.now();
     const days = fortnight([], now);
     const today = days[13].date;
@@ -40,7 +50,7 @@ export async function wellbeing(cmd: Request): Promise<Result | null> {
         .order("created_at", { ascending: false })
         .order("id")
         .range(offset, offset + 20);
-      if (list.error) return null;
+      if (list.error) return unavailable("list", list.error);
       const page = {
         now,
         entries: list.data.slice(0, 20),
@@ -53,7 +63,9 @@ export async function wellbeing(cmd: Request): Promise<Result | null> {
         .eq("user_id", owner)
         .gte("entry_date", days[0].date)
         .lte("entry_date", today);
-      return moods.error ? null : { ...page, moods: moods.data };
+      return moods.error
+        ? unavailable("history", moods.error)
+        : { ...page, moods: moods.data };
     }
     if (cmd.op === "mood") {
       const parsed = moodSchema.safeParse(cmd);
@@ -71,7 +83,9 @@ export async function wellbeing(cmd: Request): Promise<Result | null> {
         )
         .select("entry_date,mood,note")
         .single();
-      return row.error || !row.data ? null : { now, moods: [row.data] };
+      return row.error || !row.data
+        ? unavailable("mutation", row.error)
+        : { now, moods: [row.data] };
     }
     if (cmd.id !== undefined && !z.uuid().safeParse(cmd.id).success)
       return null;
@@ -82,7 +96,9 @@ export async function wellbeing(cmd: Request): Promise<Result | null> {
         .eq("id", cmd.id)
         .select("id")
         .single();
-      return row.error || !row.data ? null : { now };
+      return row.error || !row.data
+        ? unavailable("mutation", row.error)
+        : { now };
     }
     if (cmd.op !== "write") return null;
     const parsed = journalSchema.safeParse(cmd);
@@ -94,8 +110,10 @@ export async function wellbeing(cmd: Request): Promise<Result | null> {
           .eq("id", cmd.id)
       : journals.insert({ user_id: owner, ...parsed.data });
     const row = await q.select(fields).single();
-    return row.error || !row.data ? null : { now, entries: [row.data] };
+    return row.error || !row.data
+      ? unavailable("mutation", row.error)
+      : { now, entries: [row.data] };
   } catch {
-    return null;
+    return unavailable("connection");
   }
 }
