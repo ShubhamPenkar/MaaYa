@@ -1,4 +1,13 @@
 "use client";
+import {
+  Check,
+  Plus,
+  Undo2,
+  Pencil,
+  Trash2,
+  CalendarHeart,
+} from "lucide-react";
+
 import RecordStatus from "@/components/RecordStatus";
 import { useEffect, useRef, useState } from "react";
 import { messages, type Locale } from "@/i18n/locales";
@@ -89,6 +98,15 @@ export default function Reminders({
     report("");
     focus("title");
   }
+  const clock = new Intl.DateTimeFormat(lang + "-IN", {
+      timeZone: "Asia/Kolkata",
+      timeStyle: "short",
+    }),
+    day = new Intl.DateTimeFormat(lang + "-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      month: "short",
+    });
   const fmt = new Intl.DateTimeFormat(lang + "-IN", {
     timeZone: "Asia/Kolkata",
     dateStyle: "medium",
@@ -106,14 +124,6 @@ export default function Reminders({
         loaded={!!rows}
         retry={() => run({ op: "list" })}
       />
-      {rows && !draft && (
-        <>
-          {!rows.length && <p>{t.noReminder}</p>}
-          <button disabled={busy} className="primary" onClick={() => open()}>
-            {rows.length ? t.newReminder : t.firstReminder}
-          </button>
-        </>
-      )}
       {draft && (
         <form
           ref={form}
@@ -161,7 +171,9 @@ export default function Reminders({
               <p role="status">{t.pastWarning}</p>
             )}
           <div>
-            <button disabled={busy}>{t.saveItem}</button>
+            <button className="primary" disabled={busy}>
+              {t.saveReminder}
+            </button>
             <button
               disabled={busy}
               type="button"
@@ -192,31 +204,72 @@ export default function Reminders({
           ?.filter((r) => group(r, now) === k)
           .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
         if (!list?.length) return null;
-        const content = list.map((r) => (
-          <div role="group" aria-label={r.title} className="entry" key={r.id}>
-            <strong>{r.title}</strong>
-            <p>
-              <time dateTime={r.due_at}>{fmt.format(new Date(r.due_at))}</time>
-            </p>
-            <button
-              disabled={busy}
-              onClick={() =>
-                run({ op: r.completed_at ? "undo" : "done", id: r.id })
-              }
-            >
-              {r.completed_at ? t.undo : t.complete}
-            </button>
-            <button disabled={busy} onClick={() => open(r.title, r)}>
-              {t.modify}
-            </button>
-            <button
-              disabled={busy || !!deletedId}
-              onClick={() => run({ op: "delete", id: r.id })}
-            >
-              {t.remove}
-            </button>
+        const content = (
+          <div className="timeline">
+            <svg className="thread" aria-hidden>
+              <line
+                x1="2"
+                x2="2"
+                y1="0"
+                y2="100%"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeDasharray="5 5"
+              />
+            </svg>
+            {list.map((r) => (
+              <div
+                role="group"
+                aria-label={r.title}
+                className={"stitch " + k}
+                key={r.id}
+              >
+                <time
+                  dateTime={r.due_at}
+                  title={fmt.format(new Date(r.due_at))}
+                >
+                  {k !== "today" && (
+                    <small>
+                      {day.format(new Date(r.due_at))}
+                      <br />
+                    </small>
+                  )}
+                  {clock.format(new Date(r.due_at))}
+                </time>
+                <span className="pin">
+                  {r.completed_at && <Check size={15} />}
+                </span>
+                <div className="threadCard">
+                  <strong>{r.title}</strong>
+                  <div>
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        run({ op: r.completed_at ? "undo" : "done", id: r.id })
+                      }
+                    >
+                      {r.completed_at ? <Undo2 /> : <Check />}
+                      <span className="sr-only">
+                        {r.completed_at ? t.undo : t.complete}
+                      </span>
+                    </button>
+                    <button disabled={busy} onClick={() => open(r.title, r)}>
+                      <Pencil />
+                      <span className="sr-only">{t.modify}</span>
+                    </button>
+                    <button
+                      disabled={busy || !!deletedId}
+                      onClick={() => run({ op: "delete", id: r.id })}
+                    >
+                      <Trash2 />
+                      <span className="sr-only">{t.remove}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
-        ));
+        );
         return k === "done" ? (
           <details key={k}>
             <summary>
@@ -231,20 +284,35 @@ export default function Reminders({
           </div>
         );
       })}
-      <div className="sample">
+      {rows && !draft && (
+        <>
+          {!rows.length && (
+            <div className="empty">
+              <CalendarHeart size={48} strokeWidth={1.3} />
+              <p>{t.noReminder}</p>
+            </div>
+          )}
+          <button
+            className="primary add"
+            disabled={busy}
+            onClick={() => open()}
+          >
+            <Plus size={20} />
+            {t.newReminder}
+          </button>
+        </>
+      )}
+      <div className="suggestions">
         <h3>{t.suggestions}</h3>
         {suggestions.map((title) => (
-          <div className="entry" key={title}>
+          <button
+            key={title}
+            disabled={busy || !rows || !!draft}
+            onClick={() => open(title)}
+          >
+            <Plus aria-hidden size={16} />
             {title}
-            <div>
-              <button
-                disabled={busy || !rows || !!draft}
-                onClick={() => open(title)}
-              >
-                {t.suggest}
-              </button>
-            </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>
