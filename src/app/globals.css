@@ -486,3 +486,87 @@ header {
 .records label {
   min-width: 0;
 }
+
+.wellbeing {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wellbeing legend {
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+.wellbeing textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #a68379;
+  border-radius: 12px;
+  scroll-margin: 20vh;
+}
+.wellbeing aside {
+  padding: 14px;
+  background: #edf6f1;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.wellbeing aside a {
+  display: inline-flex;
+  margin: 8px 0;
+}
+.choices,
+.strip {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.choices label {
+  display: block;
+  text-align: center;
+  position: relative;
+  font-size: 0.84rem;
+  border-radius: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+  background: #faf4ee;
+}
+.choices label:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--wine);
+  background: #fae8e1;
+}
+.choices label:focus-within {
+  outline: 3px solid #28564f;
+  outline-offset: 2px;
+}
+.choices input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.choices span {
+  font-size: 1.6rem;
+  display: block;
+}
+.strip {
+  grid-template-columns: repeat(14, 1fr);
+  text-align: center;
+}
+.strip li {
+  padding: 6px 0;
+  background: #f9f4ed;
+  border-radius: 10px;
+}
+.wellbeing button.journalRow {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 14px;
+}
+@media (max-width: 580px) {
+  .strip {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

@@ -127,5 +127,29 @@
   "years": "years",
   "month": "month",
   "months": "months",
-  "babyAge": "Newborn"
+  "babyAge": "Newborn",
+  "me": {
+    "how": "How are you today?",
+    "labels": ["Very low", "Low", "Okay", "Good", "Great"],
+    "note": "Note (optional)",
+    "check": "Save check-in",
+    "update": "Update check-in",
+    "checked": "Check-in saved",
+    "history": "Last 14 days",
+    "gap": "No check-in",
+    "support": "It's okay to have hard days. If you'd like to talk to someone, Tele-MANAS is free and available 24/7.",
+    "trust": "Talk to someone you trust.",
+    "journal": "My journal",
+    "private": "Only you can see this",
+    "write": "Write an entry",
+    "body": "Journal entry",
+    "confirm": "Delete this entry permanently?",
+    "more": "Show more",
+    "noteError": "Keep your note within 280 characters.",
+    "bodyError": "Write between 1 and 10,000 characters.",
+    "close": "Close",
+    "saved": "Entry saved",
+    "removed": "Entry deleted",
+    "midnight": "A new day has started. Reload before checking in."
+  }
 }

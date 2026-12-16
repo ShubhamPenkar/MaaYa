@@ -1,3 +1,4 @@
+import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
 import Reminders from "@/modules/planner/Reminders";
 import { cards, greeting } from "@/modules/personalisation/today";
@@ -57,13 +58,15 @@ export default async function Shell({
           </div>
         )}
         <section aria-live="polite">
-          {(!member || (i !== 0 && i !== 2)) && (
+          {(!member || i > 2) && (
             <small>{i === 0 ? t("progress") : t("planned")}</small>
           )}
           <h1>{t("nav." + i)}</h1>
           <p>{t("desc." + i)}</p>
         </section>
-        {member && i === 2 ? (
+        {member && i === 1 ? (
+          <ForMe lang={lang} key={lang} />
+        ) : member && i === 2 ? (
           <Children lang={lang} />
         ) : member && i === 0 ? (
           <Reminders
