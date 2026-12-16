@@ -10,7 +10,7 @@ declare
   operation text;
 begin
   insert into auth.users (id) values (a), (b);
-  foreach tbl in array array['children','journals','reminders','profiles'] loop
+  foreach tbl in array array['children','journals','reminders','profiles','mood_entries'] loop
     set local role authenticated;
     perform set_config('request.jwt.claims', json_build_object('sub',b,'role','authenticated')::text,true);
     if auth.uid() is distinct from b then raise exception 'B identity failed'; end if;
@@ -19,6 +19,7 @@ begin
       when 'children' then insert into public.children(user_id,display_name) values(b,'Fictional Robin');
       when 'journals' then insert into public.journals(user_id,body) values(b,'fixture');
       when 'reminders' then insert into public.reminders(user_id,title,due_at) values(b,'fixture',now());
+      when 'mood_entries' then insert into public.mood_entries(user_id,mood) values(b,3);
       when 'profiles' then insert into public.profiles(user_id,display_name) values(b,'Fixture') on conflict (user_id) do update set display_name=excluded.display_name;
     end case;
     execute format('select count(*) from public.%I where user_id=$1',tbl) into n using b;
@@ -43,6 +44,7 @@ begin
                 when 'children' then insert into public.children(user_id,display_name) values(b,'Fictional Robin');
                 when 'journals' then insert into public.journals(user_id,body) values(b,'fixture');
                 when 'reminders' then insert into public.reminders(user_id,title,due_at) values(b,'fixture',now());
+                when 'mood_entries' then insert into public.mood_entries(user_id,mood,entry_date) values(b,2,current_date-3);
                 when 'profiles' then insert into public.profiles(user_id) values(b);
               end case;
               n:=1;
@@ -55,6 +57,7 @@ begin
     end loop;
     reset role;
   end loop;
-  raise exception 'PASS %/32 denied operations (A and anon, four tables). Intentional rollback.', checks;
+  raise exception 'PASS %/40 denied operations (A and anon, five tables). Intentional rollback.', checks;
 end
 $check$;
+
