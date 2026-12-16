@@ -1,4 +1,401 @@
-undefined .timeline {
+@import "tailwindcss";
+@theme static {
+  --color-indigo: #24305e;
+  --color-indigo-soft: #e6e9f4;
+  --color-haldi: #e3a72f;
+  --color-cotton: #f3f4f6;
+  --color-ink: #1c2033;
+  --color-neem: #3f7d5a;
+  --color-sindoor: #c8102e;
+  --color-muted: #535d76;
+  --radius-sheet: 24px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-sheet: 0 6px 32px #24305e17;
+}
+:root {
+  --i: var(--color-indigo);
+  --soft: var(--color-indigo-soft);
+  --paper: var(--color-cotton);
+  --edge: 1px solid #d7dceb;
+  --muted: var(--color-muted);
+  --gold: var(--color-haldi);
+}
+body {
+  font:
+    400 18px/1.5 var(--body),
+    var(--bodyIndic),
+    sans-serif;
+  background: var(--paper);
+  color: var(--color-ink);
+  margin: 0;
+}
+h1,
+h2,
+h3,
+legend,
+.brand,
+header b {
+  font:
+    600 36px/1.2 var(--heading),
+    var(--headingIndic),
+    sans-serif;
+  color: var(--i);
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 28px;
+}
+h3,
+legend {
+  font-size: 22px;
+}
+:lang(hi):is(h1, h2, h3, legend),
+:lang(mr):is(h1, h2, h3, legend) {
+  line-height: 1.5;
+}
+a,
+button,
+summary {
+  color: var(--i);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button,
+.primary,
+.help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 12px;
+  background: var(--soft);
+  line-height: 1.5;
+  text-align: center;
+}
+.primary,
+.auth form button {
+  background: var(--i);
+  color: white;
+}
+button:disabled {
+  cursor: wait;
+}
+button:hover:not(:disabled),
+.primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+:focus-visible {
+  outline: 2px solid var(--i);
+  outline-offset: 3px;
+}
+small,
+.badge {
+  font-size: 14px;
+  color: var(--muted);
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 76px;
+  background: white;
+  border-bottom: var(--edge);
+  padding: 0 max(4vw, calc(50% - 550px));
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+header b svg {
+  color: var(--i);
+  fill: var(--gold);
+  width: 30px;
+  height: 30px;
+}
+.langs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  font-size: 16px;
+}
+.langs a {
+  padding: 9px 10px;
+  border-radius: 50px;
+  text-align: center;
+}
+.langs [aria-current] {
+  background: var(--soft);
+}
+.help {
+  background: var(--color-sindoor);
+  color: white;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.member {
+  position: relative;
+}
+.member summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.member summary span {
+  max-width: 110px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-block: 8px;
+}
+.member > div {
+  position: absolute;
+  right: 0;
+  border: var(--edge);
+  top: 100%;
+  border-radius: 16px;
+  background: white;
+  min-width: 190px;
+  padding: 12px;
+}
+.member a {
+  display: block;
+  padding: 8px;
+}
+.member form {
+  margin: 0;
+}
+main {
+  width: min(740px, 92vw);
+  margin: 36px auto 130px;
+}
+.auth main,
+.entry,
+.sample,
+.records form {
+  background: white;
+  border: var(--edge);
+  border-radius: 16px;
+  padding: 24px;
+}
+.auth main {
+  width: min(92vw, 510px);
+  margin-top: 6vh;
+  padding: clamp(20px, 4vw, 42px);
+}
+main > section {
+  margin: 8px 0 26px;
+}
+main > section p,
+.auth h1 + p,
+.records h2 + p,
+.entry p {
+  color: var(--muted);
+  margin-top: 6px;
+}
+form,
+.records {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.auth main form {
+  margin: 24px 0;
+}
+fieldset,
+label {
+  min-width: 0;
+}
+label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--i);
+}
+input:not([type="checkbox"], [type="radio"]),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #77809a;
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 400;
+  margin-top: 5px;
+  border-radius: 12px;
+  padding: 11px;
+}
+input[type="checkbox"] {
+  margin: 8px 10px 8px 0;
+  accent-color: var(--i);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+button + button {
+  margin-left: 8px;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 740px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: white;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--shadow-sheet);
+  z-index: 9;
+}
+nav a {
+  white-space: nowrap;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 0 10px;
+  font-size: 16px;
+  position: relative;
+  color: var(--muted);
+}
+nav [aria-current] {
+  color: var(--i);
+}
+nav [aria-current]:before {
+  content: "";
+  height: 4px;
+  background: var(--i);
+  width: 38%;
+  position: absolute;
+  top: 0;
+  border-radius: 0 0 8px 8px;
+}
+.actions,
+.card {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0;
+}
+.entry {
+  margin: 10px 0;
+}
+.choices,
+.strip {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.choices label {
+  text-align: center;
+}
+.choices span {
+  display: block;
+}
+.undo,
+.notice,
+.records [role="alert"],
+.sheet [role="alert"] {
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: var(--i);
+  color: white;
+  font-size: 16px;
+  display: block;
+}
+.undo,
+.notice {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  z-index: 25;
+}
+.notice {
+  background: var(--color-neem);
+}
+.undo button {
+  margin-left: 12px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  header {
+    gap: 6px;
+    height: 66px;
+    padding: 0 10px;
+  }
+  header b {
+    font-size: 22px;
+    gap: 2px;
+  }
+  header b svg {
+    width: 21px;
+  }
+  .langs a {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  .member summary span {
+    max-width: 48px;
+    font-size: 14px;
+  }
+  .member summary svg,
+  .help svg {
+    display: none;
+  }
+  .help {
+    font-size: 14px;
+    padding: 8px;
+  }
+  header .login {
+    display: none;
+  }
+  nav a {
+    font-size: 14px;
+  }
+  main {
+    margin-top: 22px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .entry,
+  .records form {
+    padding: 16px;
+  }
+  .member > div {
+    position: fixed;
+    right: 12px;
+    top: 60px;
+  }
+}
+.timeline {
   position: relative;
   margin: 10px 0 0;
   display: grid;
@@ -473,5 +870,34 @@ footer a {
   }
   .hero h1 {
     font-size: 36px;
+  }
+}
+
+header .login {
+  display: none;
+}
+.auth main {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 390px) {
+  header {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .langs a {
+    padding-inline: 5px;
+  }
+  .member summary span {
+    max-width: 42px;
+  }
+  .help {
+    padding-inline: 6px;
+  }
+  .choices label {
+    font-size: 14px;
+    overflow-wrap: normal;
+  }
+  .hero .actions {
+    gap: 14px;
   }
 }
