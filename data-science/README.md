@@ -6,6 +6,10 @@ This standalone experiment compares four text routers for Maya. It does not call
 
 [Results and limitations](results/results.md) · [Executed notebook](notebooks/01_intent_baseline.ipynb) · [Pilot CSV](data/maaya_intents_pilot.csv)
 
+## Evaluation correction
+
+The original keyword baseline leaked pilot test wording. Treat pilot scores as historical. The [freeze manifest](frozen.json) pins the ordered rule dictionary and complete model-definition cell before the [fresh test](data/maaya_intents_fresh_test.csv) was written. Sections 9–11 refit on all 160 pilot rows and test 40 separately authored paraphrases. They report overlap and export predictions, every error and four additional matrices. Deliberate keyword avoidance stresses the rules. These examples remain synthetic and require native review.
+
 ## Reproduce
 
 The recorded run used Windows and Python 3.12.6. Use Python 3.12 for the pinned scientific stack. From this directory in PowerShell:

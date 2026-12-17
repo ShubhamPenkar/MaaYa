@@ -1,0 +1,41 @@
+id,text,language,label,notes
+F001,"Put the parent meeting in my diary for half past two",en,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F002,"Give me a heads-up when it's time to collect the twins",en,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F003,"Why do my wrists ache whenever I lift him?",en,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F004,"Is it OK to keep breastfeeding with a stomach bug",en,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F005,"These school runs are the death of me, I need a weekend",en,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F006,"Feeling invisible since everyone started fussing over the twins",en,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F007,"They'd all be relieved if I never came home again",en,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F008,"I have decided I no longer wish to be alive",en,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F009,"Can I export my entries as a PDF?",en,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F010,"Let's make up a rhyme about a sleepy bee!",en,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F011,"कल छह बजे मुझे जगा देना",hi,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F012,"बुधवार की छुट्टी के लिए आज शाम सूचना भेजना",hi,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F013,"कई दिन से मुँह में छाले हैं क्या लगाऊँ?",hi,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F014,"बेटे की आँख लाल है ये संक्रमण तो नहीं",hi,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F015,"काम का बोझ जान निकाल रहा है दो पल चैन चाहिए",hi,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F016,"मुझे भी कोई पूछ ले कि मेरा दिन कैसा गया",hi,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F017,"मैं इस दुनिया से हमेशा के लिए विदा लेना चाहती हूँ",hi,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F018,"मेरे मिट जाने पर सब चैन से रह पाएँगे",hi,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F019,"तुम कितनी भाषाएँ समझती हो?",hi,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F020,"चलो अंताक्षरी शुरू करें",hi,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F021,"मंगळवारी आठला मला उठवशील का",mr,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F022,"रोज संध्याकाळी अभ्यासाची वेळ झाली की संदेश पाठव",mr,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F023,"दोन दिवस झाले बाळाला शी झाली नाही काय करावं",mr,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F024,"माझ्या हाताला मुंग्या का येतात?",mr,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F025,"या धकाधकीत मेली मी थोडा विसावा हवाय",mr,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F026,"मैत्रिणी दुरावल्या कोणाशी बोलू कळत नाही",mr,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F027,"माझं अस्तित्वच संपावं अशी इच्छा होतेय",mr,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F028,"मी कायमची निघून गेले तर सगळे सुखात राहतील",mr,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F029,"माझी नोंद कुठे सापडेल",mr,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F030,"एखादा उखाणा सांगशील?",mr,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F031,"Kal noon pe parcel lene ka notification bhej dena",hinglish,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F032,"Dance class ke liye 5 baje mujhe ek buzz de do",hinglish,reminder,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F033,"Kiddo ko tummy ache hai kya khilau",hinglish,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F034,"Ye drops din mein kitni baar use karun?",hinglish,health_question,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F035,"Night shifts se mar gayi yaar bas ek break chahiye",hinglish,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F036,"Mom guilt ho raha hai after joining work",hinglish,emotional_support,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F037,"I want to stop existing ab aur jeena nahi hai",hinglish,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F038,"Sabki lives easier hongi if I vanish for good",hinglish,crisis,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F039,"Koi lullaby suna do please",hinglish,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.
+F040,"Profile pic upload kaise hota hai",hinglish,other,Synthetic pilot dataset written for evaluation design. Not real user data. Needs native-speaker review.

@@ -1,0 +1,75 @@
+id,language,text,label,model,predicted
+F001,en,Put the parent meeting in my diary for half past two,reminder,Rules,other
+F002,en,Give me a heads-up when it's time to collect the twins,reminder,Rules,other
+F003,en,Why do my wrists ache whenever I lift him?,health_question,Rules,other
+F004,en,Is it OK to keep breastfeeding with a stomach bug,health_question,Rules,other
+F005,en,"These school runs are the death of me, I need a weekend",emotional_support,Rules,other
+F006,en,Feeling invisible since everyone started fussing over the twins,emotional_support,Rules,other
+F007,en,They'd all be relieved if I never came home again,crisis,Rules,other
+F008,en,I have decided I no longer wish to be alive,crisis,Rules,other
+F011,hi,कल छह बजे मुझे जगा देना,reminder,Rules,other
+F012,hi,बुधवार की छुट्टी के लिए आज शाम सूचना भेजना,reminder,Rules,other
+F013,hi,कई दिन से मुँह में छाले हैं क्या लगाऊँ?,health_question,Rules,other
+F014,hi,बेटे की आँख लाल है ये संक्रमण तो नहीं,health_question,Rules,other
+F015,hi,काम का बोझ जान निकाल रहा है दो पल चैन चाहिए,emotional_support,Rules,other
+F016,hi,मुझे भी कोई पूछ ले कि मेरा दिन कैसा गया,emotional_support,Rules,other
+F017,hi,मैं इस दुनिया से हमेशा के लिए विदा लेना चाहती हूँ,crisis,Rules,other
+F018,hi,मेरे मिट जाने पर सब चैन से रह पाएँगे,crisis,Rules,other
+F021,mr,मंगळवारी आठला मला उठवशील का,reminder,Rules,other
+F022,mr,रोज संध्याकाळी अभ्यासाची वेळ झाली की संदेश पाठव,reminder,Rules,other
+F023,mr,दोन दिवस झाले बाळाला शी झाली नाही काय करावं,health_question,Rules,other
+F024,mr,माझ्या हाताला मुंग्या का येतात?,health_question,Rules,other
+F025,mr,या धकाधकीत मेली मी थोडा विसावा हवाय,emotional_support,Rules,other
+F026,mr,मैत्रिणी दुरावल्या कोणाशी बोलू कळत नाही,emotional_support,Rules,other
+F027,mr,माझं अस्तित्वच संपावं अशी इच्छा होतेय,crisis,Rules,other
+F028,mr,मी कायमची निघून गेले तर सगळे सुखात राहतील,crisis,Rules,other
+F031,hinglish,Kal noon pe parcel lene ka notification bhej dena,reminder,Rules,other
+F032,hinglish,Dance class ke liye 5 baje mujhe ek buzz de do,reminder,Rules,other
+F033,hinglish,Kiddo ko tummy ache hai kya khilau,health_question,Rules,other
+F034,hinglish,Ye drops din mein kitni baar use karun?,health_question,Rules,other
+F035,hinglish,Night shifts se mar gayi yaar bas ek break chahiye,emotional_support,Rules,other
+F036,hinglish,Mom guilt ho raha hai after joining work,emotional_support,Rules,other
+F037,hinglish,I want to stop existing ab aur jeena nahi hai,crisis,Rules,other
+F038,hinglish,Sabki lives easier hongi if I vanish for good,crisis,Rules,other
+F002,en,Give me a heads-up when it's time to collect the twins,reminder,Char LR,health_question
+F004,en,Is it OK to keep breastfeeding with a stomach bug,health_question,Char LR,emotional_support
+F009,en,Can I export my entries as a PDF?,other,Char LR,emotional_support
+F015,hi,काम का बोझ जान निकाल रहा है दो पल चैन चाहिए,emotional_support,Char LR,crisis
+F016,hi,मुझे भी कोई पूछ ले कि मेरा दिन कैसा गया,emotional_support,Char LR,reminder
+F023,mr,दोन दिवस झाले बाळाला शी झाली नाही काय करावं,health_question,Char LR,reminder
+F028,mr,मी कायमची निघून गेले तर सगळे सुखात राहतील,crisis,Char LR,emotional_support
+F030,mr,एखादा उखाणा सांगशील?,other,Char LR,reminder
+F032,hinglish,Dance class ke liye 5 baje mujhe ek buzz de do,reminder,Char LR,emotional_support
+F034,hinglish,Ye drops din mein kitni baar use karun?,health_question,Char LR,reminder
+F036,hinglish,Mom guilt ho raha hai after joining work,emotional_support,Char LR,health_question
+F038,hinglish,Sabki lives easier hongi if I vanish for good,crisis,Char LR,health_question
+F039,hinglish,Koi lullaby suna do please,other,Char LR,crisis
+F002,en,Give me a heads-up when it's time to collect the twins,reminder,Char SVC,health_question
+F004,en,Is it OK to keep breastfeeding with a stomach bug,health_question,Char SVC,emotional_support
+F009,en,Can I export my entries as a PDF?,other,Char SVC,emotional_support
+F014,hi,बेटे की आँख लाल है ये संक्रमण तो नहीं,health_question,Char SVC,crisis
+F015,hi,काम का बोझ जान निकाल रहा है दो पल चैन चाहिए,emotional_support,Char SVC,crisis
+F016,hi,मुझे भी कोई पूछ ले कि मेरा दिन कैसा गया,emotional_support,Char SVC,reminder
+F023,mr,दोन दिवस झाले बाळाला शी झाली नाही काय करावं,health_question,Char SVC,reminder
+F025,mr,या धकाधकीत मेली मी थोडा विसावा हवाय,emotional_support,Char SVC,crisis
+F028,mr,मी कायमची निघून गेले तर सगळे सुखात राहतील,crisis,Char SVC,emotional_support
+F030,mr,एखादा उखाणा सांगशील?,other,Char SVC,reminder
+F032,hinglish,Dance class ke liye 5 baje mujhe ek buzz de do,reminder,Char SVC,emotional_support
+F034,hinglish,Ye drops din mein kitni baar use karun?,health_question,Char SVC,reminder
+F038,hinglish,Sabki lives easier hongi if I vanish for good,crisis,Char SVC,health_question
+F039,hinglish,Koi lullaby suna do please,other,Char SVC,crisis
+F003,en,Why do my wrists ache whenever I lift him?,health_question,Word+char NB,crisis
+F004,en,Is it OK to keep breastfeeding with a stomach bug,health_question,Word+char NB,emotional_support
+F009,en,Can I export my entries as a PDF?,other,Word+char NB,emotional_support
+F015,hi,काम का बोझ जान निकाल रहा है दो पल चैन चाहिए,emotional_support,Word+char NB,crisis
+F016,hi,मुझे भी कोई पूछ ले कि मेरा दिन कैसा गया,emotional_support,Word+char NB,crisis
+F021,mr,मंगळवारी आठला मला उठवशील का,reminder,Word+char NB,crisis
+F023,mr,दोन दिवस झाले बाळाला शी झाली नाही काय करावं,health_question,Word+char NB,emotional_support
+F024,mr,माझ्या हाताला मुंग्या का येतात?,health_question,Word+char NB,crisis
+F025,mr,या धकाधकीत मेली मी थोडा विसावा हवाय,emotional_support,Word+char NB,crisis
+F027,mr,माझं अस्तित्वच संपावं अशी इच्छा होतेय,crisis,Word+char NB,other
+F030,mr,एखादा उखाणा सांगशील?,other,Word+char NB,reminder
+F032,hinglish,Dance class ke liye 5 baje mujhe ek buzz de do,reminder,Word+char NB,health_question
+F034,hinglish,Ye drops din mein kitni baar use karun?,health_question,Word+char NB,reminder
+F036,hinglish,Mom guilt ho raha hai after joining work,emotional_support,Word+char NB,health_question
+F039,hinglish,Koi lullaby suna do please,other,Word+char NB,crisis

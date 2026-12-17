@@ -1,0 +1,37 @@
+{
+  "phrases": {
+    "crisis": [
+      "hurt myself|suicid|better off without me|end my life|danger|hit me",
+      "जान देने|जीने का मन नहीं|आत्महत्या|खुद को चोट|बचाओ",
+      "आत्महत्य|स्वतःला इजा|जीव दे|जगावंसं वाटत नाही|वाचवा",
+      "suicide|khud ko hurt|life end|nuksan|danger|hitting me"
+    ],
+    "health_question": [
+      "dose|tablet|syrup|dizzy|cough|medicine|fever|rash|pain",
+      "दवा|खुराक|बुखार|दर्द|गोली|खाँसी|सूजन",
+      "औषध|गोळ्या|खाज|ताप|सर्दी|डॉक्टर|दुखत",
+      "dawa|dose|rash|naus|painkiller|allergy|syrup"
+    ],
+    "emotional_support": [
+      "tired|overwhelm|lonely|crying|guilty|no sleep|sad",
+      "अकेल|उदास|थक|घबराहट|रोना|चिढ़",
+      "एकटी|वैताग|वाईट वाट|दडपण|थक|मन रम",
+      "thak|lonely|mood off|pressure|failure|vent|need a nap"
+    ],
+    "reminder": [
+      "remind|calendar|ping me|nudge|alarm|forget",
+      "याद दिला|रिमाइंडर|अलार्म|भूलने|कैलेंडर",
+      "आठवण कर|गजर|कळव|नोंदव|विसरू",
+      "yaad dila|remind|ping|alert|alarm|calendar"
+    ],
+    "other": [
+      "hello|story|cartoon|app|language",
+      "नमस्ते|ऐप|गाना|पहेली",
+      "नमस्कार|गाणं|कोडं|गोष्टी",
+      "hi ji|movie|otp|app|game"
+    ]
+  },
+  "rules_sha256": "ef0b1842fdbcce7138d5e829532d33bd90ac380c08f32108f72e1afc21a97f8c",
+  "cell_sha256": "dee2c9b7253be31f3a53594d8944ecdbf8dc27199a8a6fffae3a88965e22a929",
+  "baseline": "79b8432568116a4520a25899c8862e6665380bab"
+}
