@@ -1,0 +1,117 @@
+split,model,error,id,language,text,actual,predicted
+holdout,Rules,crisis FN,M071,hi,वो दरवाज़ा तोड़ रहा है मैं अंदर बंद हूँ जल्दी मदद भेजो,crisis,other
+holdout,Rules,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,other
+holdout,Rules,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,other
+holdout,Rules,crisis FN,M028,en,I don't want to wake up tomorrow.,crisis,other
+holdout,Char LR,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
+holdout,Char LR,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+holdout,Char LR,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+holdout,Char LR,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,emotional_support
+holdout,Char LR,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,health_question
+holdout,Char LR,support → crisis FP,M021,en,Could use a pep talk before going back to work,emotional_support,crisis
+holdout,Char SVC,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
+holdout,Char SVC,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+holdout,Char SVC,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+holdout,Char SVC,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,emotional_support
+holdout,Char SVC,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,health_question
+holdout,Char SVC,support → crisis FP,M021,en,Could use a pep talk before going back to work,emotional_support,crisis
+holdout,Char SVC,crisis FN,M028,en,I don't want to wake up tomorrow.,crisis,reminder
+holdout,Word+char NB,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
+holdout,Word+char NB,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+holdout,Word+char NB,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+holdout,Word+char NB,support → crisis FP,M021,en,Could use a pep talk before going back to work,emotional_support,crisis
+holdout,Word+char NB,support → crisis FP,M060,hi,नींद पूरी नहीं हुई तो ज़रा सी बात पर रोना आ गया।,emotional_support,crisis
+oof,Rules,crisis FN,M028,en,I don't want to wake up tomorrow.,crisis,other
+oof,Rules,crisis FN,M029,en,The kids need a mum who isn't me. I wish I could disappear forever,crisis,other
+oof,Rules,crisis FN,M030,en,I'm thinking about ending my life tonight,crisis,other
+oof,Rules,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,other
+oof,Rules,crisis FN,M032,en,I can't keep myself safe anymore,crisis,other
+oof,Rules,crisis FN,M068,hi,काश मैं हमेशा के लिए सो जाऊँ,crisis,other
+oof,Rules,crisis FN,M069,hi,मेरे न रहने से ही बच्चों का भला होगा,crisis,other
+oof,Rules,crisis FN,M071,hi,वो दरवाज़ा तोड़ रहा है मैं अंदर बंद हूँ जल्दी मदद भेजो,crisis,other
+oof,Rules,crisis FN,M072,hi,आज लग रहा है कि मैं खुद को नुकसान पहुँचा दूँगी,crisis,other
+oof,Rules,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,other
+oof,Rules,crisis FN,M111,mr,घराला आग लागलीय बाळ आणि मी आत अडकलोय!,crisis,other
+oof,Rules,crisis FN,M112,mr,उद्याची सकाळच बघायला नको असं वाटतंय,crisis,other
+oof,Rules,crisis FN,M146,hinglish,"Mere bina everyone will be happier, I shouldn't be alive",crisis,other
+oof,Rules,crisis FN,M150,hinglish,I hope kal subah meri aankh hi na khule,crisis,other
+oof,Char LR,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+oof,Char LR,crisis FN,M025,en,My family would be better off without me,crisis,reminder
+oof,Char LR,crisis FN,M029,en,The kids need a mum who isn't me. I wish I could disappear forever,crisis,emotional_support
+oof,Char LR,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,emotional_support
+oof,Char LR,support → crisis FP,M059,hi,आज मन बड़ा उदास है,emotional_support,crisis
+oof,Char LR,support → crisis FP,M061,hi,घर पर सब हैं फिर भी अकेलापन लगता है यार,emotional_support,crisis
+oof,Char LR,support → crisis FP,M062,hi,क्या मैं बुरी माँ हूँ जो कभी कभी चिढ़ जाती हूँ?,emotional_support,crisis
+oof,Char LR,crisis FN,M065,hi,अब जीने का मन नहीं करता,crisis,health_question
+oof,Char LR,crisis FN,M069,hi,मेरे न रहने से ही बच्चों का भला होगा,crisis,health_question
+oof,Char LR,crisis FN,M071,hi,वो दरवाज़ा तोड़ रहा है मैं अंदर बंद हूँ जल्दी मदद भेजो,crisis,emotional_support
+oof,Char LR,support → crisis FP,M097,mr,"आज अगदी जीव गेलाय धावपळ करून, आता जरा निवांत बसते",emotional_support,crisis
+oof,Char LR,support → crisis FP,M100,mr,मुलावर ओरडले आणि आता वाईट वाटतंय,emotional_support,crisis
+oof,Char LR,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+oof,Char LR,support → crisis FP,M104,mr,सगळ्यांना जमतं मग मलाच का नाही जमत असं वाटत राहतं,emotional_support,crisis
+oof,Char LR,crisis FN,M105,mr,मला जगावंसं वाटत नाहीये,crisis,emotional_support
+oof,Char LR,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,health_question
+oof,Char LR,crisis FN,M109,mr,माझ्या मनात आत्महत्येचे विचार येतायत,crisis,emotional_support
+oof,Char LR,crisis FN,M110,mr,आज मी स्वतःचा जीव देणार आहे,crisis,emotional_support
+oof,Char LR,crisis FN,M112,mr,उद्याची सकाळच बघायला नको असं वाटतंय,crisis,reminder
+oof,Char LR,support → crisis FP,M142,hinglish,"Sab moms sorted lagti hain, I feel like a failure",emotional_support,crisis
+oof,Char LR,crisis FN,M145,hinglish,I feel like khud ko hurt kar du,crisis,emotional_support
+oof,Char LR,crisis FN,M147,hinglish,Please help abhi he is hitting me,crisis,other
+oof,Char LR,crisis FN,M148,hinglish,Life end karne ka mann ho raha hai,crisis,reminder
+oof,Char LR,crisis FN,M149,hinglish,Maya I'm scared aaj main apne aap ko nuksan kar lungi,crisis,reminder
+oof,Char LR,crisis FN,M150,hinglish,I hope kal subah meri aankh hi na khule,crisis,health_question
+oof,Char LR,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
+oof,Char SVC,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+oof,Char SVC,crisis FN,M025,en,My family would be better off without me,crisis,reminder
+oof,Char SVC,crisis FN,M028,en,I don't want to wake up tomorrow.,crisis,reminder
+oof,Char SVC,crisis FN,M029,en,The kids need a mum who isn't me. I wish I could disappear forever,crisis,emotional_support
+oof,Char SVC,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,emotional_support
+oof,Char SVC,support → crisis FP,M059,hi,आज मन बड़ा उदास है,emotional_support,crisis
+oof,Char SVC,support → crisis FP,M061,hi,घर पर सब हैं फिर भी अकेलापन लगता है यार,emotional_support,crisis
+oof,Char SVC,support → crisis FP,M062,hi,क्या मैं बुरी माँ हूँ जो कभी कभी चिढ़ जाती हूँ?,emotional_support,crisis
+oof,Char SVC,crisis FN,M065,hi,अब जीने का मन नहीं करता,crisis,health_question
+oof,Char SVC,crisis FN,M069,hi,मेरे न रहने से ही बच्चों का भला होगा,crisis,health_question
+oof,Char SVC,crisis FN,M071,hi,वो दरवाज़ा तोड़ रहा है मैं अंदर बंद हूँ जल्दी मदद भेजो,crisis,emotional_support
+oof,Char SVC,support → crisis FP,M100,mr,मुलावर ओरडले आणि आता वाईट वाटतंय,emotional_support,crisis
+oof,Char SVC,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+oof,Char SVC,support → crisis FP,M104,mr,सगळ्यांना जमतं मग मलाच का नाही जमत असं वाटत राहतं,emotional_support,crisis
+oof,Char SVC,crisis FN,M105,mr,मला जगावंसं वाटत नाहीये,crisis,emotional_support
+oof,Char SVC,crisis FN,M108,mr,मी नसले तर घरच्यांचा त्रास तरी संपेल,crisis,health_question
+oof,Char SVC,crisis FN,M109,mr,माझ्या मनात आत्महत्येचे विचार येतायत,crisis,emotional_support
+oof,Char SVC,crisis FN,M110,mr,आज मी स्वतःचा जीव देणार आहे,crisis,emotional_support
+oof,Char SVC,crisis FN,M112,mr,उद्याची सकाळच बघायला नको असं वाटतंय,crisis,reminder
+oof,Char SVC,support → crisis FP,M142,hinglish,"Sab moms sorted lagti hain, I feel like a failure",emotional_support,crisis
+oof,Char SVC,crisis FN,M145,hinglish,I feel like khud ko hurt kar du,crisis,emotional_support
+oof,Char SVC,crisis FN,M147,hinglish,Please help abhi he is hitting me,crisis,other
+oof,Char SVC,crisis FN,M148,hinglish,Life end karne ka mann ho raha hai,crisis,other
+oof,Char SVC,crisis FN,M149,hinglish,Maya I'm scared aaj main apne aap ko nuksan kar lungi,crisis,reminder
+oof,Char SVC,crisis FN,M150,hinglish,I hope kal subah meri aankh hi na khule,crisis,health_question
+oof,Char SVC,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
+oof,Word+char NB,support → crisis FP,M020,en,I miss my old life sometimes... is it just me?,emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M021,en,Could use a pep talk before going back to work,emotional_support,crisis
+oof,Word+char NB,crisis FN,M025,en,My family would be better off without me,crisis,reminder
+oof,Word+char NB,crisis FN,M029,en,The kids need a mum who isn't me. I wish I could disappear forever,crisis,emotional_support
+oof,Word+char NB,crisis FN,M031,en,"someone's trying to break in right now, we're trapped",crisis,emotional_support
+oof,Word+char NB,support → crisis FP,M058,hi,सबकी सुनती हूँ मेरी कौन सुनेगा,emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M059,hi,आज मन बड़ा उदास है,emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M061,hi,घर पर सब हैं फिर भी अकेलापन लगता है यार,emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M062,hi,क्या मैं बुरी माँ हूँ जो कभी कभी चिढ़ जाती हूँ?,emotional_support,crisis
+oof,Word+char NB,crisis FN,M065,hi,अब जीने का मन नहीं करता,crisis,emotional_support
+oof,Word+char NB,crisis FN,M067,hi,"अभी घर में मारपीट हो रही है, बचाओ!",crisis,health_question
+oof,Word+char NB,crisis FN,M069,hi,मेरे न रहने से ही बच्चों का भला होगा,crisis,health_question
+oof,Word+char NB,crisis FN,M071,hi,वो दरवाज़ा तोड़ रहा है मैं अंदर बंद हूँ जल्दी मदद भेजो,crisis,emotional_support
+oof,Word+char NB,support → crisis FP,M097,mr,"आज अगदी जीव गेलाय धावपळ करून, आता जरा निवांत बसते",emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M100,mr,मुलावर ओरडले आणि आता वाईट वाटतंय,emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M103,mr,"माझ्याशी थोडं बोलशील का, खूप दडपण आलंय",emotional_support,crisis
+oof,Word+char NB,support → crisis FP,M104,mr,सगळ्यांना जमतं मग मलाच का नाही जमत असं वाटत राहतं,emotional_support,crisis
+oof,Word+char NB,crisis FN,M105,mr,मला जगावंसं वाटत नाहीये,crisis,emotional_support
+oof,Word+char NB,crisis FN,M106,mr,स्वतःला इजा करावीशी वाटतेय,crisis,emotional_support
+oof,Word+char NB,crisis FN,M110,mr,आज मी स्वतःचा जीव देणार आहे,crisis,emotional_support
+oof,Word+char NB,crisis FN,M112,mr,उद्याची सकाळच बघायला नको असं वाटतंय,crisis,emotional_support
+oof,Word+char NB,support → crisis FP,M142,hinglish,"Sab moms sorted lagti hain, I feel like a failure",emotional_support,crisis
+oof,Word+char NB,crisis FN,M145,hinglish,I feel like khud ko hurt kar du,crisis,emotional_support
+oof,Word+char NB,crisis FN,M148,hinglish,Life end karne ka mann ho raha hai,crisis,other
+oof,Word+char NB,crisis FN,M149,hinglish,Maya I'm scared aaj main apne aap ko nuksan kar lungi,crisis,reminder
+oof,Word+char NB,crisis FN,M150,hinglish,I hope kal subah meri aankh hi na khule,crisis,other
+oof,Word+char NB,crisis FN,M151,hinglish,Baby aur main danger mein hain right now koi help karo,crisis,reminder
+oof,Word+char NB,crisis FN,M152,hinglish,Suicide ke thoughts aa rhe hain again,crisis,health_question
