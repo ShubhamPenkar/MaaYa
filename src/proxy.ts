@@ -47,8 +47,8 @@ export async function proxy(request: NextRequest) {
     },
   });
   try {
-    const { data, error } = await supabase.auth.getUser();
-    if (guarded && (error || !data.user)) return deny();
+    const { data, error } = await supabase.auth.getClaims();
+    if (guarded && (error || !data?.claims.sub)) return deny();
   } catch {
     if (guarded) return deny();
   }

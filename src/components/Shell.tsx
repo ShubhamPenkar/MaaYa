@@ -1,6 +1,6 @@
 import Touch from "./Touch";
 
-import { CalendarDays, Heart, Baby, Clapperboard, Users } from "lucide-react";
+import { Clapperboard, Users } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
 import Reminders from "@/modules/planner/Reminders";
@@ -12,10 +12,9 @@ import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { locales } from "@/i18n/locales";
 import Landing from "./Landing";
-import Link from "next/link";
+import Tabs from "./Tabs";
 import { path } from "@/i18n/routes";
 
-const icons = [CalendarDays, Heart, Baby, Clapperboard, Users];
 export default async function Shell({
   lang,
   i,
@@ -76,23 +75,7 @@ export default async function Shell({
           </article>
         )}
       </main>
-      <nav>
-        {icons.map((Icon, j) => (
-          <Link
-            key={j}
-            aria-label={
-              t("nav." + j).includes(t("short." + j))
-                ? t("nav." + j)
-                : t("short." + j) + " · " + t("nav." + j)
-            }
-            href={path(lang, j)}
-            aria-current={i === j ? "page" : undefined}
-          >
-            <Icon aria-hidden size={22} />
-            {t("short." + j)}
-          </Link>
-        ))}
-      </nav>
+      <Tabs lang={lang} i={i} />
     </div>
   );
 }

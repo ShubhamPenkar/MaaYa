@@ -21,7 +21,9 @@ export async function mockSession(simulateFailure = true) {
   };
 
   const jwt = [
-    "mock",
+    Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString(
+      "base64url",
+    ),
     Buffer.from(
       JSON.stringify({
         sub: user.id,
