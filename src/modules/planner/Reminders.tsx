@@ -1,15 +1,9 @@
 "use client";
+import Daybreak from "@/components/Daybreak";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
 import { Sheet, Notice } from "@/components/Sheet";
-import {
-  Check,
-  Plus,
-  Undo2,
-  Pencil,
-  Trash2,
-  CalendarHeart,
-} from "lucide-react";
+import { Check, Plus, Undo2, Pencil, Trash2 } from "lucide-react";
 
 import RecordStatus from "@/components/RecordStatus";
 import { useEffect, useRef, useState } from "react";
@@ -20,9 +14,15 @@ type Draft = { title: string; date: string; time: string; id?: string };
 export default function Reminders({
   lang,
   suggestions,
+  first,
+  hour,
+  initialTime,
 }: {
   lang: Locale;
   suggestions: string[];
+  first: string;
+  hour: number;
+  initialTime: number;
 }) {
   const t = messages[lang],
     enabled = useMovement();
@@ -33,7 +33,7 @@ export default function Reminders({
   const [error, report] = useState("");
   const [draft, edit] = useState<Draft>();
   const [deletedId, offer] = useState("");
-  const [now, tick] = useState(0);
+  const [now, tick] = useState(initialTime);
   const heading = useRef<HTMLHeadingElement>(null),
     form = useRef<HTMLFormElement>(null);
   const focus = (field?: string) =>
@@ -126,9 +126,9 @@ export default function Reminders({
     }, 5000);
     return () => clearTimeout(timer);
   }, [deletedId]);
-  function open(title = "", r?: Reminder) {
+  function open(title = "", r?: Reminder, when?: number) {
     const [date, time] = india(
-      r ? Date.parse(r.due_at) : Date.now() + 3600000,
+      r ? Date.parse(r.due_at) : (when ?? Date.now() + 3600000),
     ).split("T");
     edit({ title, date, time, id: r?.id });
     report("");
@@ -148,244 +148,335 @@ export default function Reminders({
     dateStyle: "medium",
     timeStyle: "short",
   });
-  return (
-    <div className="records" aria-busy={busy}>
-      <h2 ref={heading} tabIndex={-1}>
-        {t.reminders}
-      </h2>
-      {notice && !deletedId && <Notice text={notice} reset={() => show("")} />}
-      <RecordStatus
-        lang={lang}
-        busy={busy}
-        error={draft ? "" : error}
-        loaded={!!rows}
-        retry={() => run({ op: "list" })}
-      />
-      {draft && (
-        <Sheet
-          origin={draft.id ? "rem-" + draft.id : undefined}
-          lang={lang}
-          title={draft.id ? t.modify + " · " + t.reminders : t.newReminder}
-          busy={busy}
-          error={error}
-          close={() => {
-            edit(undefined);
-            report("");
-            focus();
-          }}
-        >
-          <form
-            ref={form}
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run({ op: "save", ...draft });
-            }}
-          >
-            {(["title", "date", "time"] as const).map((k) => (
-              <label key={k}>
-                {k === "title" ? t.subject : k === "date" ? t.date : t.timeIST}
-                <input
-                  name={k}
-                  type={k === "title" ? "text" : k}
-                  required
-                  maxLength={k === "title" ? 120 : undefined}
-                  min={
-                    k === "date" && !draft.id
-                      ? india(now).slice(0, 10)
-                      : undefined
-                  }
-                  value={draft[k]}
-                  onChange={(e) => {
-                    report("");
-                    edit({ ...draft, [k]: e.target.value });
-                  }}
-                  aria-invalid={error === k}
-                  aria-describedby={error === k ? "rem-error" : undefined}
-                />
-                {error === k && (
-                  <span id="rem-error" role="alert">
-                    {k === "title"
-                      ? t.badTitle
-                      : k === "date"
-                        ? t.badDate
-                        : t.badTime}
-                  </span>
-                )}
-              </label>
-            ))}
-            {draft.date === india(now).slice(0, 10) &&
-              draft.time &&
-              draft.time <= india(now).slice(11) && (
-                <p role="status">{t.pastWarning}</p>
-              )}
-            <div>
-              <button className="primary" disabled={busy}>
-                {t.saveReminder}
-              </button>
-              <button
-                disabled={busy}
-                type="button"
-                onClick={() => {
-                  report("");
-                  edit(undefined);
-                  focus();
-                }}
-              >
-                {t.cancel}
-              </button>
-            </div>
-          </form>
-        </Sheet>
-      )}
-      {deletedId && (
-        <div className="undo" role="status">
-          {t.deleted}
-          <button
-            disabled={busy}
-            onClick={() => run({ op: "undelete", id: deletedId })}
-          >
-            {t.undo}
-          </button>
-        </div>
-      )}
-      {(["overdue", "today", "upcoming", "done"] as const).map((k) => {
-        const list = rows
-          ?.filter((r) => group(r, now) === k)
-          .sort((a, b) => Date.parse(a.due_at) - Date.parse(b.due_at));
-        if (!list?.length) return null;
-        const content = (
-          <div className="timeline">
-            <svg className="thread" aria-hidden>
-              <line
-                x1="2"
-                x2="2"
-                y1="0"
-                y2="100%"
+  const localDay = india(now).slice(0, 10);
+  const sorted = [...(rows ?? [])].sort(
+    (a, b) => Date.parse(a.due_at) - Date.parse(b.due_at),
+  );
+  const next = sorted.find(
+    (r) => !r.completed_at && Date.parse(r.due_at) >= now,
+  );
+  const minutes = next ? Math.ceil((Date.parse(next.due_at) - now) / 60000) : 0;
+  const relative = new Intl.RelativeTimeFormat(lang + "-IN", {
+    style: "short",
+  }).format(
+    minutes < 60
+      ? minutes
+      : minutes < 1440
+        ? Math.round(minutes / 60)
+        : Math.round(minutes / 1440),
+    minutes < 60 ? "minute" : minutes < 1440 ? "hour" : "day",
+  );
+  function card(r: Reminder) {
+    const k = group(r, now);
+    return (
+      <div
+        role="group"
+        aria-label={r.title}
+        className={"stitch " + k}
+        key={r.id}
+      >
+        <time dateTime={r.due_at} title={fmt.format(new Date(r.due_at))}>
+          {!india(Date.parse(r.due_at)).startsWith(localDay) && (
+            <small>
+              {day.format(new Date(r.due_at))}
+              <br />
+            </small>
+          )}
+          {clock.format(new Date(r.due_at))}
+        </time>
+        <span className={knot === r.id ? "pin tying" : "pin"}>
+          {knot === r.id && enabled && (
+            <svg viewBox="0 0 24 24" aria-hidden>
+              <motion.path
+                strokeWidth={2.5}
                 stroke="currentColor"
-                strokeWidth="2"
-                strokeDasharray="5 5"
+                fill="none"
+                strokeLinecap="round"
+                initial={{
+                  d: "M2 12 C6 12 9 12 12 12 C15 12 18 12 22 12",
+                }}
+                animate={{
+                  d: "M2 15 C26 -3 22 24 12 15 C2 3 3 24 22 7",
+                }}
+                transition={{ ...spring, duration: 0.3 }}
               />
             </svg>
-            {list.map((r) => (
-              <div
-                role="group"
-                aria-label={r.title}
-                className={"stitch " + k}
-                key={r.id}
-              >
-                <time
-                  dateTime={r.due_at}
-                  title={fmt.format(new Date(r.due_at))}
-                >
-                  {k !== "today" && (
-                    <small>
-                      {day.format(new Date(r.due_at))}
-                      <br />
-                    </small>
-                  )}
-                  {clock.format(new Date(r.due_at))}
-                </time>
-                <span className={knot === r.id ? "pin tying" : "pin"}>
-                  {knot === r.id && enabled && (
-                    <svg viewBox="0 0 24 24" aria-hidden>
-                      <motion.path
-                        strokeWidth={2.5}
-                        stroke="currentColor"
-                        fill="none"
-                        strokeLinecap="round"
-                        initial={{
-                          d: "M2 12 C6 12 9 12 12 12 C15 12 18 12 22 12",
-                        }}
-                        animate={{
-                          d: "M2 15 C26 -3 22 24 12 15 C2 3 3 24 22 7",
-                        }}
-                        transition={{ ...spring, duration: 0.3 }}
-                      />
-                    </svg>
-                  )}
-                  {r.completed_at && <Check size={15} />}
-                </span>
-                <motion.div
-                  className="threadCard"
-                  layoutId={enabled ? "rem-" + r.id : undefined}
-                  transition={spring}
-                >
-                  <strong>{r.title}</strong>
-                  <div>
-                    <button
-                      disabled={busy}
-                      onClick={() =>
-                        run({ op: r.completed_at ? "undo" : "done", id: r.id })
-                      }
-                    >
-                      {r.completed_at ? <Undo2 /> : <Check />}
-                      <span className="sr-only">
-                        {r.completed_at ? t.undo : t.complete}
-                      </span>
-                    </button>
-                    <button disabled={busy} onClick={() => open(r.title, r)}>
-                      <Pencil />
-                      <span className="sr-only">{t.modify}</span>
-                    </button>
-                    <button
-                      disabled={busy || !!deletedId}
-                      onClick={() => run({ op: "delete", id: r.id })}
-                    >
-                      <Trash2 />
-                      <span className="sr-only">{t.remove}</span>
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            ))}
-          </div>
-        );
-        return k === "done" ? (
-          <details key={k}>
-            <summary>
-              {t.done} ({list.length})
-            </summary>
-            {content}
-          </details>
-        ) : (
-          <div key={k}>
-            <h3>{t[k]}</h3>
-            {content}
-          </div>
-        );
-      })}
-      {rows && !draft && (
-        <>
-          {!rows.length && (
-            <div className="empty">
-              <CalendarHeart size={48} strokeWidth={1.3} />
-              <p>{t.noReminder}</p>
-            </div>
           )}
-          <button
-            className="primary add"
-            disabled={busy}
-            onClick={() => open()}
-          >
-            <Plus size={20} />
-            {t.newReminder}
-          </button>
-        </>
-      )}
-      <div className="suggestions">
-        <h3>{t.suggestions}</h3>
-        {suggestions.map((title) => (
-          <button
-            key={title}
-            disabled={busy || !rows || !!draft}
-            onClick={() => open(title)}
-          >
-            <Plus aria-hidden size={16} />
-            {title}
-          </button>
-        ))}
+          {r.completed_at && <Check size={15} />}
+        </span>
+        <motion.div
+          className="threadCard"
+          layoutId={enabled ? "rem-" + r.id : undefined}
+          transition={spring}
+        >
+          <strong>
+            <span>{r.title}</span>
+            {k === "overdue" && <small>{t.overdue}</small>}
+          </strong>
+          <div>
+            <button
+              disabled={busy}
+              onClick={() =>
+                run({ op: r.completed_at ? "undo" : "done", id: r.id })
+              }
+            >
+              {r.completed_at ? <Undo2 /> : <Check />}
+              <span className="sr-only">
+                {r.completed_at ? t.undo : t.complete}
+              </span>
+            </button>
+            <button disabled={busy} onClick={() => open(r.title, r)}>
+              <Pencil />
+              <span className="sr-only">{t.modify}</span>
+            </button>
+            <button
+              disabled={busy || !!deletedId}
+              onClick={() => run({ op: "delete", id: r.id })}
+            >
+              <Trash2 />
+              <span className="sr-only">{t.remove}</span>
+            </button>
+          </div>
+        </motion.div>
       </div>
-    </div>
+    );
+  }
+  const done = sorted.filter((r) => r.completed_at);
+  const todayDone = done.filter((r) =>
+    india(Date.parse(r.completed_at!)).startsWith(localDay),
+  );
+  const pastDone = done.filter((r) => !todayDone.includes(r));
+  const events = sorted
+    .filter((r) => !r.completed_at)
+    .map((r) => ({ at: Date.parse(r.due_at), node: card(r) }));
+  if (now) {
+    events.push({
+      at: now,
+      node: (
+        <div className="stitch now" key="now">
+          <time>{clock.format(now)}</time>
+          <span className="pin" />
+          <b>{t.now}</b>
+        </div>
+      ),
+    });
+    suggestions.forEach((title, i) => {
+      const hour =
+        title === t.water
+          ? 15
+          : title === t.time
+            ? 19
+            : title === t.visit
+              ? 11
+              : [10, 16, 19][i];
+      const at = Date.parse(localDay + "T" + hour + ":00:00+05:30");
+      if (
+        sorted.some(
+          (r) =>
+            r.title === title &&
+            india(Date.parse(r.due_at)).startsWith(localDay),
+        )
+      )
+        return;
+      events.push({
+        at,
+        node: (
+          <div className="stitch ghost" key={title}>
+            <time>{clock.format(at)}</time>
+            <span className="pin" />
+            <button
+              disabled={busy || !rows}
+              aria-label={title}
+              title={t.suggest}
+              onClick={() => open(title, undefined, at)}
+            >
+              {title}
+              <Plus aria-hidden size={18} />
+            </button>
+          </div>
+        ),
+      });
+    });
+  }
+  return (
+    <>
+      <Daybreak
+        initial={hour}
+        first={first}
+        lang={lang}
+        date={
+          now
+            ? new Intl.DateTimeFormat(lang + "-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                timeZone: "Asia/Kolkata",
+              }).format(now)
+            : ""
+        }
+        next={
+          !rows
+            ? busy
+              ? t.working
+              : ""
+            : next
+              ? t.nextUp +
+                " · " +
+                next.title +
+                " · " +
+                clock.format(Date.parse(next.due_at)) +
+                " · " +
+                relative
+              : t.calm
+        }
+      />
+      <div className="records planner" aria-busy={busy}>
+        <h2 className="sr-only" ref={heading} tabIndex={-1}>
+          {t.reminders}
+        </h2>
+        {notice && !deletedId && (
+          <Notice text={notice} reset={() => show("")} />
+        )}
+        <RecordStatus
+          lang={lang}
+          busy={busy && !!rows}
+          error={draft ? "" : error}
+          loaded={!!rows}
+          retry={() => run({ op: "list" })}
+        />
+        {draft && (
+          <Sheet
+            origin={draft.id ? "rem-" + draft.id : undefined}
+            lang={lang}
+            title={draft.id ? t.modify + " · " + t.reminders : t.newReminder}
+            busy={busy}
+            error={error}
+            close={() => {
+              edit(undefined);
+              report("");
+              focus();
+            }}
+          >
+            <form
+              ref={form}
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run({ op: "save", ...draft });
+              }}
+            >
+              {(["title", "date", "time"] as const).map((k) => (
+                <label key={k}>
+                  {k === "title"
+                    ? t.subject
+                    : k === "date"
+                      ? t.date
+                      : t.timeIST}
+                  <input
+                    name={k}
+                    type={k === "title" ? "text" : k}
+                    required
+                    maxLength={k === "title" ? 120 : undefined}
+                    min={
+                      k === "date" && !draft.id
+                        ? india(now).slice(0, 10)
+                        : undefined
+                    }
+                    value={draft[k]}
+                    onChange={(e) => {
+                      report("");
+                      edit({ ...draft, [k]: e.target.value });
+                    }}
+                    aria-invalid={error === k}
+                    aria-describedby={error === k ? "rem-error" : undefined}
+                  />
+                  {error === k && (
+                    <span id="rem-error" role="alert">
+                      {k === "title"
+                        ? t.badTitle
+                        : k === "date"
+                          ? t.badDate
+                          : t.badTime}
+                    </span>
+                  )}
+                </label>
+              ))}
+              {draft.date === india(now).slice(0, 10) &&
+                draft.time &&
+                draft.time <= india(now).slice(11) && (
+                  <p role="status">{t.pastWarning}</p>
+                )}
+              <div>
+                <button className="primary" disabled={busy}>
+                  {t.saveReminder}
+                </button>
+                <button
+                  disabled={busy}
+                  type="button"
+                  onClick={() => {
+                    report("");
+                    edit(undefined);
+                    focus();
+                  }}
+                >
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </Sheet>
+        )}
+        {deletedId && (
+          <div className="undo" role="status">
+            {t.deleted}
+            <button
+              disabled={busy}
+              onClick={() => run({ op: "undelete", id: deletedId })}
+            >
+              {t.undo}
+            </button>
+          </div>
+        )}
+        <div className="timeline">
+          <svg className="thread" aria-hidden>
+            <line
+              x1="2"
+              x2="2"
+              y1="0"
+              y2="100%"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeDasharray="5 5"
+            />
+          </svg>
+          {events.sort((a, b) => a.at - b.at).map((e) => e.node)}
+        </div>
+        {rows && (
+          <details>
+            <summary>
+              {t.doneToday} ({todayDone.length})
+            </summary>
+            {todayDone.map(card)}
+          </details>
+        )}
+        {!!pastDone.length && (
+          <details>
+            <summary>
+              {t.done} ({pastDone.length})
+            </summary>
+            {pastDone.map(card)}
+          </details>
+        )}
+        {rows && !draft && (
+          <button
+            className="primary fab"
+            aria-label={t.newReminder}
+            onClick={() => open()}
+            disabled={busy}
+          >
+            <Plus size={28} />
+          </button>
+        )}
+      </div>
+    </>
   );
 }

@@ -22,10 +22,14 @@ function period(h: number) {
 }
 export default function Daybreak({
   initial,
+  date,
+  next,
   first,
   lang,
 }: {
   initial: number;
+  date: string;
+  next: string;
   first: string;
   lang: Locale;
 }) {
@@ -134,10 +138,14 @@ export default function Daybreak({
           </svg>
         </motion.div>
       </AnimatePresence>
-      <h2 style={{ color: index > 1 ? "white" : "var(--i)" }}>
-        {messages[lang][greeting(hour)]}
-        {first ? ", " + first : ""}
-      </h2>
+      <section style={{ color: index > 1 ? "white" : "var(--i)" }}>
+        <small>{date}</small>
+        <h2>
+          {messages[lang][greeting(hour)]}
+          {first ? ", " + first : ""}
+        </h2>
+        <p>{next}</p>
+      </section>
     </div>
   );
 }

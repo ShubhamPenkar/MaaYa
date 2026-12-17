@@ -65,8 +65,16 @@
   "mental": "Mental health support",
   "call": "You don't need to explain anything to call.",
   "back": "Back to MaaYa",
-  "names": { "en": "English", "hi": "हिन्दी", "mr": "मराठी" },
-  "labels": { "en": "En", "hi": "हिं", "mr": "मरा" },
+  "names": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "mr": "मराठी"
+  },
+  "labels": {
+    "en": "En",
+    "hi": "हिं",
+    "mr": "मरा"
+  },
   "brand": "MaaYa",
   "service": "Tele-MANAS",
   "signup": "Create account",
@@ -185,5 +193,19 @@
     "Open emergency contacts even when you’re signed out."
   ],
   "privacy": "Only you can open your journal and check-ins in MaaYa. Our database is in Mumbai, India. We don’t show ads or sell your data.",
-  "privacyTitle": "Your space stays private"
+  "privacyTitle": "Your space stays private",
+  "nextUp": "Next up",
+  "calm": "Nothing scheduled — a calm day",
+  "now": "Now",
+  "doneToday": "Done today",
+  "thisWeek": "Check-ins this week",
+  "tomorrow": "What would make tomorrow a little easier?",
+  "moment": "What small moment would you like to remember?",
+  "writeShort": "Write",
+  "addYours": "Add your child",
+  "editKid": "Edit child",
+  "milestones": "Milestones",
+  "birthday": "{n} to {age} birthday",
+  "dailyPrompt": "Prompt of the day",
+  "word": "word"
 }

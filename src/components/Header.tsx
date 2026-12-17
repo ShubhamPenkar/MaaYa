@@ -1,6 +1,8 @@
 "use client";
+import { useState } from "react";
+import { Sheet } from "./Sheet";
 import Help from "./Help";
-import { Flower2, ChevronDown } from "lucide-react";
+import { Flower2, Globe2 } from "lucide-react";
 
 import { logout } from "@/app/(auth)/sign-in/actions";
 import { usePathname } from "next/navigation";
@@ -23,6 +25,7 @@ export default function Header({
   hasProfile?: boolean;
 }) {
   const m = messages[lang];
+  const [choosing, setChoosing] = useState(false);
   const pathname = usePathname();
   return (
     <header>
@@ -32,35 +35,81 @@ export default function Header({
           {m.brand}
         </b>
       </Link>
-      <div className="langs">
-        {locales.map((l) => (
-          <a
-            key={l}
-            lang={l}
-            aria-label={m.names[l]}
-            aria-current={lang === l ? "page" : undefined}
-            href={
-              landing
-                ? l === "en"
-                  ? "/"
-                  : "/" + l
-                : screen
-                  ? pathname + "?lang=" + l
-                  : path(l, i)
-            }
+      {first === undefined ? (
+        <div className="langs">
+          {locales.map((l) => (
+            <a
+              key={l}
+              lang={l}
+              aria-label={m.names[l]}
+              aria-current={lang === l ? "page" : undefined}
+              href={
+                landing
+                  ? l === "en"
+                    ? "/"
+                    : "/" + l
+                  : screen
+                    ? pathname + "?lang=" + l
+                    : path(l, i)
+              }
+            >
+              {m.names[l]}
+            </a>
+          ))}
+        </div>
+      ) : (
+        <>
+          <button
+            className="globe"
+            aria-label={m.language}
+            aria-haspopup="dialog"
+            onClick={() => setChoosing(true)}
           >
-            {m.names[l]}
-          </a>
-        ))}
-      </div>
+            <Globe2 aria-hidden size={21} />
+          </button>
+          {choosing && (
+            <Sheet
+              title={m.language}
+              lang={lang}
+              close={() => setChoosing(false)}
+              busy={false}
+              error=""
+            >
+              <div className="languageList">
+                {locales.map((l) => (
+                  <a
+                    key={l}
+                    lang={l}
+                    aria-label={m.names[l]}
+                    aria-current={lang === l ? "page" : undefined}
+                    href={
+                      landing
+                        ? l === "en"
+                          ? "/"
+                          : "/" + l
+                        : screen
+                          ? pathname + "?lang=" + l
+                          : path(l, i)
+                    }
+                  >
+                    {m.names[l]}
+                  </a>
+                ))}
+              </div>
+            </Sheet>
+          )}
+        </>
+      )}
       {first !== undefined ? (
         <details key={pathname} className="member">
-          <summary>
-            <span>{first || m.account}</span>
-            <ChevronDown size={15} />
+          <summary aria-label={first || m.account} className="avatar">
+            {
+              Array.from(
+                new Intl.Segmenter(lang).segment(first || m.account),
+              )[0]?.segment
+            }
           </summary>
           <div>
-            <a href={"/account?lang=" + lang}>{m.account}</a>
             <a href={"/preferences?lang=" + lang}>
               {hasProfile ? m.edit : m.profile}
             </a>

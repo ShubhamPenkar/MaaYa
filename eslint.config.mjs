@@ -4,6 +4,8 @@ import ts from "typescript-eslint";
 import next from "@next/eslint-plugin-next";
 export default defineConfig([
   globalIgnores([
+    "data-science/.venv/**",
+    "data-science/.runtime/**",
     ".next/**",
     "public/loom.mjs",
     "public/start/**",

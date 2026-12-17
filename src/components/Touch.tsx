@@ -30,7 +30,7 @@ export default function Touch({ index }: { index: number }) {
     function press(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0) return;
       const el = (e.target as Element).closest<HTMLElement>(
-        ".threadCard,.childCard,.journalRow,.choices label,.suggestions button,.add",
+        ".threadCard,.childCard,.journalRow,.choices label,.ghost button,.fab",
       );
       if (!el) return;
       release();

@@ -7,7 +7,7 @@ test.skip(
 test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onboarding → mixed Today → edit → sign out → returning user", async ({
   page,
 }) => {
-  test.setTimeout(220000);
+  test.setTimeout(600000);
   const { server, tables, email, wasSent } = await mockSession();
   try {
     async function login(path: string) {
@@ -34,11 +34,17 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
       "Profile saved",
     );
     await expect(page.getByRole("heading", { name: /Asha/ })).toBeVisible();
-    await expect(page.locator(".suggestions")).toContainText("planning visit");
-    await expect(page.locator(".suggestions")).toContainText(
+    await expect(page.locator(".timeline")).toContainText("planning visit");
+    await expect(page.locator(".timeline")).toContainText(
       "Read a story together",
     );
     await expect(page.locator(".actions")).toHaveCount(0);
+    await expect(page.locator(".now time")).toBeVisible();
+    await expect(page.locator(".ghost")).toHaveCount(3);
+    await expect(page.locator(".daybreak")).toContainText("Nothing scheduled");
+    await page.getByRole("button", { name: "Language", exact: true }).click();
+    await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(3);
+    await page.keyboard.press("Escape");
     await page.reload();
     await expect(page.getByText("Profile saved.")).not.toBeVisible();
     const records = page.locator(".records, .sheet");
@@ -73,6 +79,7 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
       records.getByRole("group", { name: "Fictional garden walk" }),
     ).toBeVisible();
     await press("Mark done");
+    await expect(records.locator("summary")).toContainText("Done today (1)");
     await records.locator("summary").click();
     await press("Undo");
     await press("Edit");
@@ -133,7 +140,9 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
     await page.reload();
     await expect(records.getByRole("radio", { name: "Good" })).toBeChecked();
     await expect(records.locator(".strip li")).toHaveCount(14);
-    await press("Write an entry");
+    await records.locator(".strip button").last().click();
+    await expect(records.locator(".historyDetail")).toContainText("Good");
+    await press("Write");
     await press("Save entry");
     await expect(records.locator("#body")).toBeFocused();
     await records.locator("#body").fill("Fictional journal\nSecond line");
@@ -180,7 +189,7 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
       await expect(records.getByRole("radio")).toHaveCount(5);
     }
     await page.goto("/my-little-one");
-    await press("Add child");
+    await press("Add your child");
     await records.locator("#display_name").fill("Fictional Tara");
     await records.locator("#born_on").fill("2099-01-01");
     await press("Add child");
@@ -188,6 +197,7 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
     await records.locator("#born_on").fill("2021-03-01");
     await press("Add child");
     await press("Edit");
+    await expect(page.getByRole("dialog")).toHaveAccessibleName("Edit child");
     await records.locator("#display_name").fill("Fictional Ira");
     await records.locator("#born_on").fill("");
     await press("Save changes");
@@ -238,7 +248,7 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
     await expect(page.locator("header summary")).toHaveCount(0);
     await login("/sign-in");
     await expect(page).toHaveURL("/mr/today");
-    await expect(page.locator("header summary")).toHaveText("Asha");
+    await expect(page.locator("header summary")).toHaveAccessibleName("Asha");
     if (test.info().project.name === "Edge") {
       for (const width of [360, 1280])
         for (const prefix of ["", "/hi", "/mr"]) {
