@@ -1,0 +1,305 @@
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, afterAll, beforeEach, afterEach, it, expect } from "vitest";
+import { readFileSync, readdirSync } from "node:fs";
+import { randomUUID, createHash } from "node:crypto";
+const db = new PGlite();
+const [owner, guest, other, child, baby, rem, session, foreignChild, old] =
+  Array.from({ length: 9 }, () => randomUUID());
+const token = "mr." + "x".repeat(43),
+  digest = createHash("sha256").update(token).digest("hex");
+let link: string;
+async function value<T = string>(sql: string) {
+  return (await db.query<{ v: T }>("select " + sql + " as v")).rows[0].v;
+}
+async function login(sub = guest, anonymous = true, sid = session) {
+  await db.exec(
+    `reset role;set local role authenticated;set local request.jwt.claims='${JSON.stringify({ sub, is_anonymous: anonymous, session_id: sid })}'`,
+  );
+}
+const mother = () => login(owner, false);
+const claim = () => value<boolean>(`claim_invite('${token}','v1')`);
+type Space = {
+  alias: string;
+  events: { id: string; kind: string; mine: boolean; side: string }[];
+  tasks: { id: string; status: string }[];
+};
+const call = (
+  action = "read",
+  id?: string,
+  side?: string,
+  key = randomUUID(),
+) =>
+  value<Space>(
+    `caregiver_space('${action}',${id ? "'" + id + "'" : "null"},${side ? "'" + side + "'" : "null"},'${key}')`,
+  );
+async function bound() {
+  await login();
+  expect(await claim()).toBe(true);
+}
+async function assign() {
+  await mother();
+  expect(await value(`village_assign('${rem}','${link}','Shared',now())`)).toBe(
+    true,
+  );
+  await login();
+}
+async function denied(sql: string) {
+  await db.exec("savepoint attempt");
+  try {
+    const r = await db.query(sql);
+    expect(r.affectedRows || r.rows.length).toBe(0);
+  } catch (e) {
+    expect(["42501", "23503", "23505"]).toContain((e as { code: string }).code);
+  } finally {
+    await db.exec("rollback to attempt");
+  }
+}
+beforeAll(async () => {
+  await db.exec(`create role anon;create role authenticated;create schema auth;
+ create table auth.users(id uuid primary key,is_anonymous boolean,created_at timestamptz default now());
+ create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
+ create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
+ grant usage on schema auth to authenticated,anon;`);
+  for (const f of readdirSync("supabase/migrations")
+    .filter((f) => f.endsWith(".sql"))
+    .sort())
+    await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
+}, 60000);
+afterAll(() => db.close());
+beforeEach(async () => {
+  await db.exec(`begin;insert into auth.users(id,is_anonymous) values ('${owner}',false),('${guest}',true),('${other}',false),('${old}',true);
+ insert into children(id,user_id,display_name) values ('${child}','${owner}','Star'),('${baby}','${owner}','Moon'),('${foreignChild}','${other}','Sun');
+ insert into reminders(id,user_id,title,due_at) values ('${rem}','${owner}','Private',now());
+ insert into journals(user_id,body) values ('${owner}','private');
+ insert into mood_entries(user_id,mood) values ('${owner}',2);`);
+  await mother();
+  link = await value(
+    `village_invite(null,'${child}','Aai','mother','mr','${digest}')`,
+  );
+  await login();
+});
+afterEach(async () => {
+  await db.exec("rollback");
+});
+it("owner manages household, plans, records and events", async () => {
+  await mother();
+  await db.exec(`insert into care_plans(kind) values('test');insert into vaccination_records(child_id,item_code,schedule_version) values('${child}','abc','1');
+ insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid());update mood_entries set rest=2;`);
+  for (const table of [
+    "care_plans",
+    "vaccination_records",
+    "care_events",
+    "caregivers",
+    "caregiver_invites",
+  ])
+    expect(await value(`(select count(*)::int from ${table})`)).toBe(1);
+  await denied(
+    `insert into care_plans(child_id,kind) values('${foreignChild}','test')`,
+  );
+});
+it("every table has RLS and a restrictive anonymous guard", async () => {
+  expect(
+    await value(
+      "(select count(distinct tablename)::int from pg_policies where schemaname='public' and permissive='RESTRICTIVE' and policyname='permanent_only')",
+    ),
+  ).toBe(17);
+});
+for (const [table, fields] of Object.entries({
+  profiles: "(display_name) values('x')",
+  journals: "(body) values('x')",
+  mood_entries: "(mood) values(2)",
+  reminders: "(title,due_at) values('x',now())",
+  children: "(display_name) values('x')",
+  motherhood_journeys: "(stage) values('x')",
+  care_plans: "(kind) values('x')",
+}))
+  it("anonymous cannot create " + table, () =>
+    denied("insert into " + table + fields),
+  );
+const tables =
+  "profiles motherhood_journeys children reminders journals mood_entries action_confirmations circle_memberships sharing_permissions moderation_reports ai_safety_events caregivers caregiver_invites care_events task_assignments care_plans vaccination_records".split(
+    " ",
+  );
+it("unclaimed session cannot read anything or invoke owner operations", async () => {
+  for (const t of tables) await denied("select * from " + t);
+  expect(await call()).toBeNull();
+  expect(await value(`village_revoke('${link}')`)).toBe(false);
+  expect(
+    await value(
+      `village_invite(null,'${child}','X','friend','en','${digest}')`,
+    ),
+  ).toBeNull();
+});
+it("anon key alone has no table or RPC rights", async () => {
+  await db.exec("set local role anon");
+  for (const t of tables) await denied("select * from " + t);
+  await denied("select caregiver_space()");
+  await denied(`select claim_invite('${token}','v1')`);
+});
+it("invalid token, missing consent, permanent caller and replay fail", async () => {
+  expect(await value("claim_invite('x','v1')")).toBe(false);
+  expect(await value(`claim_invite('${token}',null)`)).toBe(false);
+  await mother();
+  expect(await claim()).toBe(false);
+  await bound();
+  await login(old, true, randomUUID());
+  expect(await claim()).toBe(false);
+});
+it("changed session and converted identity lose access", async () => {
+  await bound();
+  await login(guest, true, randomUUID());
+  expect(await call()).toBeNull();
+  await login(guest, false);
+  expect(await call()).toBeNull();
+});
+for (const field of ["deadline", "revoked_at", "expires_at"])
+  it("rejects stale " + field, async () => {
+    if (field === "expires_at") await bound();
+    await db.exec(
+      `reset role;update caregiver_invites set ${field}=now()-interval '1 day'`,
+    );
+    await login();
+    expect(await claim()).toBe(false);
+    expect(await call()).toBeNull();
+  });
+it("claimed guest cannot read private rows, raw grants or vaccination", async () => {
+  await bound();
+  for (const t of tables) await denied("select * from " + t);
+  expect(Object.keys(await call()).sort()).toEqual([
+    "alias",
+    "events",
+    "locale",
+    "tasks",
+  ]);
+});
+it("feed, sleep start/stop, nappy and own undo work", async () => {
+  await bound();
+  await call("feed", undefined, "left");
+  const sleep = (await call("sleep")).events.find((e) => e.kind === "sleep")!;
+  expect(await call("stop", sleep.id)).toBeTruthy();
+  const r = await call("nappy");
+  expect(r.events).toHaveLength(3);
+  expect((await call("undo", sleep.id)).events).toHaveLength(2);
+  expect(await call("undo", sleep.id)).toBeNull();
+});
+it("one child and 24 hours only, no void of another recorder", async () => {
+  await mother();
+  await db.exec(`insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid()),('${baby}','sleep',gen_random_uuid());
+ reset role;update care_events set started_at=now()-interval '25 hours' where kind='nappy';`);
+  await bound();
+  expect((await call()).events).toEqual([]);
+  await mother();
+  await db.exec(
+    `insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid())`,
+  );
+  await login();
+  const r = await call();
+  expect(r.events).toHaveLength(1);
+  expect(await call("undo", r.events[0].id)).toBeNull();
+});
+it("cannot target child B, another household or disallowed kind", async () => {
+  await bound();
+  for (const id of [baby, foreignChild])
+    await denied(
+      `insert into care_events(child_id,kind,idempotency_key) values('${id}','nappy',gen_random_uuid())`,
+    );
+  expect(await call("medication")).toBeNull();
+  expect(await call("feed", undefined, "bad")).toBeNull();
+});
+it("recorder, owner, invite, permissions and direct delete protected", async () => {
+  await bound();
+  await call("nappy");
+  for (const k of ["recorded_by", "user_id", "invite_id"])
+    await denied("update care_events set " + k + "=gen_random_uuid()");
+  await denied("update caregiver_invites set expires_at=now()");
+  await denied("delete from care_events");
+});
+it("duplicate key cannot add or overwrite", async () => {
+  await bound();
+  const key = randomUUID();
+  await call("feed", undefined, "left", key);
+  const r = await call("feed", undefined, "right", key);
+  expect(r.events).toHaveLength(1);
+  expect(r.events[0].side).toBe("left");
+});
+it("undo expires after 15 minutes", async () => {
+  await bound();
+  const r = await call("nappy");
+  await db.exec(
+    "reset role;update care_events set started_at=now()-interval '16 minutes'",
+  );
+  await login();
+  expect(await call("undo", r.events[0].id)).toBeNull();
+});
+it("only assigned public task, accept before completion, no self assignment", async () => {
+  await bound();
+  await assign();
+  const r = await call();
+  expect(JSON.stringify(r)).not.toContain(rem);
+  const id = r.tasks[0].id;
+  expect(await call("done", id)).toBeNull();
+  expect(await call("accept", randomUUID())).toBeNull();
+  await denied("update task_assignments set public_title='x'");
+  expect(await value(`village_assign('${rem}','${link}','x',now())`)).toBe(
+    false,
+  );
+  expect((await call("accept", id)).tasks[0].status).toBe("accepted");
+  expect((await call("done", id)).tasks[0].status).toBe("done");
+});
+it("revoke blocks all operations including refreshed session", async () => {
+  await bound();
+  await assign();
+  await mother();
+  expect(await value(`village_revoke('${link}')`)).toBe(true);
+  await login();
+  for (const op of [
+    "read",
+    "nappy",
+    "feed",
+    "sleep",
+    "stop",
+    "undo",
+    "accept",
+    "done",
+  ])
+    expect(await call(op)).toBeNull();
+});
+it("cleanup is operator only and retains claimed users", async () => {
+  await bound();
+  await denied("select cleanup_anonymous_users()");
+  await db.exec(
+    "reset role;update auth.users set created_at=now()-interval '49 hours'",
+  );
+  expect(await value("cleanup_anonymous_users()::int")).toBe(1);
+  expect(
+    await value(`exists(select from auth.users where id='${guest}')`),
+  ).toBe(true);
+});
+it("renewal closes old link, cancellation removes public task", async () => {
+  await bound();
+  await assign();
+  await mother();
+  expect(await value(`village_assign('${rem}',null,null,null)`)).toBe(true);
+  await login();
+  expect((await call()).tasks).toEqual([]);
+  await mother();
+  await value(
+    `village_invite((select id from caregivers),'${child}',null,null,null,repeat('a',64))`,
+  );
+  await login();
+  expect(await call()).toBeNull();
+});
+it("foreign owner cannot assign, revoke, renew or list another household", async () => {
+  await bound();
+  await login(other, false);
+  await denied("select * from caregiver_invites");
+  expect(await value(`village_revoke('${link}')`)).toBe(false);
+  expect(await value(`village_assign('${rem}','${link}','x',now())`)).toBe(
+    false,
+  );
+  expect(
+    await value(
+      `village_invite('${owner}','${foreignChild}',null,null,null,repeat('b',64))`,
+    ),
+  ).toBeNull();
+});
