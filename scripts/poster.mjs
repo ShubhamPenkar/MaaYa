@@ -1,4 +1,4 @@
-/* global window,document,console */
+/* global console */
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { readFileSync } from "node:fs";
@@ -21,13 +21,13 @@ try {
   );
   for (const [width, height, name] of [
     [1280, 560, "wide"],
-    [480, 680, "small"],
+    [384, 544, "small"],
   ]) {
     await page.setViewportSize({ width, height });
     await page.goto("http://127.0.0.1:3281/");
     await page.locator("canvas[data-live]").waitFor({ timeout: 10000 });
     await sharp(await page.screenshot())
-      .webp({ quality: 76 })
+      .webp({ quality: 67 })
       .toFile("public/cloth-" + name + ".webp");
   }
 } finally {

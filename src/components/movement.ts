@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { eligible, type Network, type Hardware } from "./budget";
+import { eligible, type Hardware } from "./budget";
 export { eligible } from "./budget";
 export function useMovement() {
   const [enabled, set] = useState(

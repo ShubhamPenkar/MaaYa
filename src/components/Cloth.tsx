@@ -10,7 +10,13 @@ type View = {
 type Sensor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<string>;
 };
-export default function Cloth({ lang }: { lang: Locale }) {
+export default function Cloth({
+  lang,
+  small = "/cloth-small.webp",
+}: {
+  lang: Locale;
+  small?: string;
+}) {
   const enabled = useMovement(),
     host = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState(false);
@@ -80,8 +86,8 @@ export default function Cloth({ lang }: { lang: Locale }) {
     <>
       <div className="cloth" aria-hidden ref={host}>
         <picture>
-          <source media="(max-width:650px)" srcSet="/cloth-small.webp" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <source media="(max-width:650px)" srcSet={small} />
+
           <img
             src="/cloth-wide.webp"
             fetchPriority="high"

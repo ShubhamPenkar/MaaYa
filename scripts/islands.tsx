@@ -8,6 +8,12 @@ export function enhance() {
   const hero = document.querySelector("#fabric"),
     thread = document.querySelector("#needle");
   if (hero)
-    hydrateRoot(hero, <Cloth lang={language(document.documentElement.lang)} />);
+    hydrateRoot(
+      hero,
+      <Cloth
+        small={hero.querySelector("source")?.srcset}
+        lang={language(document.documentElement.lang)}
+      />,
+    );
   if (thread) hydrateRoot(thread, <Stitches />);
 }

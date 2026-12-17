@@ -4,7 +4,9 @@ import ts from "typescript-eslint";
 import next from "@next/eslint-plugin-next";
 export default defineConfig([
   globalIgnores([
-    ".next/**","public/loom.mjs","public/start/**",
+    ".next/**",
+    "public/loom.mjs",
+    "public/start/**",
     "next-env.d.ts",
     "test-results/**",
     "playwright-report/**",

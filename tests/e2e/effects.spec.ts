@@ -11,6 +11,8 @@ test("motion walkthrough", async () => {
   const { server, tables, email } = await mockSession(false);
   const phase = process.env.EFFECTS!,
     active = phase === "after";
+  if (!["before", "after", "reduced"].includes(phase))
+    throw Error("Unknown recording phase");
   const folder = "docs/screenshots/round4b/" + phase;
   mkdirSync(folder, { recursive: true });
   const browser = await chromium.launch({
@@ -40,7 +42,13 @@ test("motion walkthrough", async () => {
   const shot = (name: string) =>
     page.screenshot({ path: folder + "/" + name + ".png" });
   const sections: [string, number, number][] = [];
+  // Synchronize chapter boundaries to a visible pre-roll. The first captured
+  // frame can lag browser creation on a busy machine.
+  await page.setContent('<body style="background:black"></body>');
+  await pause(2300);
+  await page.evaluate(() => (document.body.style.background = "white"));
   const start = Date.now();
+  await pause(500);
   let point = start;
   function begin() {
     point = Date.now();
@@ -56,18 +64,20 @@ test("motion walkthrough", async () => {
     await page.mouse.move(x, y, { steps: 12 });
     await pause(350);
   };
+  const film = page.video()!;
   try {
     await goto("/");
-    if (active)
+    if (active) {
+      await page.mouse.move(41, 130);
       await page.locator("canvas[data-live]").waitFor({ timeout: 20000 });
-    else await expect(page.locator("canvas[data-live]")).toHaveCount(0);
+    } else await expect(page.locator("canvas[data-live]")).toHaveCount(0);
     begin();
     await pause();
     await move(23, 340);
     await move(380, 450);
     await shot("cloth");
     await move(112, 330);
-    await pause(1200);
+    await pause(700);
     await end("cloth");
     begin();
     for (let i = 0; i < 13; i++) {
@@ -121,7 +131,8 @@ test("motion walkthrough", async () => {
       const b = (await page.locator(".sheet").boundingBox())!;
       await page.mouse.move(220, b.y + 12);
       await page.mouse.down();
-      await move(220, b.y + 127);
+      await page.mouse.move(220, b.y + 127, { steps: 10 });
+      await pause(120);
       await page.mouse.move(220, b.y + 210, { steps: 6 });
       await page.mouse.up();
       await pause();
@@ -174,38 +185,77 @@ test("motion walkthrough", async () => {
     await pause();
     await shot("journal");
     await end("journal");
+    if (phase !== "before") {
+      await goto("/today");
+      await page.locator(".daybreak").waitFor({ timeout: 10000 });
+      begin();
+      for (const [index, hour] of [8, 13, 18, 22].entries()) {
+        await page.clock.setFixedTime(
+          new Date(
+            "2026-12-17T" + String(hour).padStart(2, "0") + ":00:00+05:30",
+          ),
+        );
+        await page.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+        await expect(page.locator(".daybreak")).toHaveAttribute(
+          "data-period",
+          String(index),
+        );
+        await pause(650);
+        await shot(["morning", "afternoon", "evening", "night"][index]);
+      }
+      await end("periods");
+    }
   } finally {
-    const film = page.video()!;
     await context.close();
     await browser.close();
     server.closeAllConnections();
     server.close();
-    const video = await film.path();
-    for (const [name, from, duration] of sections)
-      execFileSync(
-        process.env.TEMP + "/maaya-audit/node_modules/ffmpeg-static/ffmpeg.exe",
-        [
-          "-loglevel",
-          "error",
-          "-y",
-          "-ss",
-          String(Math.max(0, from - 0.18)),
-          "-i",
-          video,
-          "-t",
-          String(duration + 0.35),
-          "-pix_fmt",
-          "yuv420p",
-          "-c:v",
-          "libx264",
-          "-crf",
-          "19",
-          "-preset",
-          "veryfast",
-          "-movflags",
-          "+faststart",
-          folder + "/" + name + ".mp4",
-        ],
-      );
   }
+  const video = await film.path();
+  const encoder = process.env.FFMPEG_PATH || "ffmpeg";
+  const probe = execFileSync(encoder, [
+    "-v",
+    "error",
+    "-i",
+    video,
+    "-t",
+    "4",
+    "-vf",
+    "scale=1:1,fps=25",
+    "-pix_fmt",
+    "gray",
+    "-f",
+    "rawvideo",
+    "pipe:1",
+  ]);
+  const black = probe.findIndex((value) => value < 20);
+  const white = probe.findIndex((value, i) => i > black && value > 235);
+  if (black < 0 || white < 0) throw Error("Video sync missing");
+  const offset = white / 25;
+  console.log("Video pre-roll", offset);
+  for (const [name, from, duration] of sections)
+    execFileSync(process.env.FFMPEG_PATH || "ffmpeg", [
+      "-loglevel",
+      "error",
+      "-y",
+      "-ss",
+      String(Math.max(0, from + offset - 0.2)),
+      "-i",
+      video,
+      "-t",
+      String(duration + 0.45),
+      "-pix_fmt",
+      "yuv420p",
+      "-c:v",
+      "libx264",
+      "-crf",
+      "19",
+      "-preset",
+      "veryfast",
+      "-movflags",
+      "+faststart",
+      folder + "/" + name + ".mp4",
+    ]);
 });
