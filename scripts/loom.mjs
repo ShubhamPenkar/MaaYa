@@ -1,4 +1,4 @@
-/* global window, document, performance, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
+/* global Event, window, document, performance, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 import { createElement } from "react";
 import { createRoot } from "@react-three/fiber";
 import { Mesh, PlaneGeometry, ShaderMaterial } from "three";
@@ -102,8 +102,8 @@ function renderer(canvas, gl, mesh, frame) {
       dpr = Math.min(1.5, r);
     },
     setSize(w, h) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     render(scene) {
@@ -142,6 +142,8 @@ export async function mount(canvas, still = false) {
     new ShaderMaterial({ vertexShader, fragmentShader }),
   );
   const root = createRoot(canvas);
+  let samples = 0,
+    since = 0;
   let t = 0,
     previous = 0,
     x = 0,
@@ -161,6 +163,25 @@ export async function mount(canvas, still = false) {
       dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
     t += dt;
+    if (!still) {
+      if (!since) since = now;
+      samples++;
+      if (now - since > 2600) {
+        const fps = ((samples - 1) * 1000) / (now - since);
+        canvas.dataset.fps = fps.toFixed(1);
+        if (fps < 45) {
+          visible = false;
+          canvas.parentElement.dataset.fallback = "fps";
+          canvas.parentElement.dataset.fps = fps.toFixed(1);
+          requestAnimationFrame(() =>
+            canvas.dispatchEvent(new Event("slowcloth")),
+          );
+          return;
+        }
+        samples = 0;
+        since = 0;
+      }
+    }
     const blend = 1 - Math.exp(-dt * 5);
     x += (tx - x) * blend;
     y += (ty - y) * blend;
@@ -192,6 +213,8 @@ export async function mount(canvas, still = false) {
     pause(value) {
       visible = !value;
       previous = 0;
+      since = 0;
+      samples = 0;
       if (visible) draw();
     },
     breeze(a, b) {

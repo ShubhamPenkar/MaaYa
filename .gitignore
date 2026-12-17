@@ -16,3 +16,5 @@ supabase/.branches/
 .DS_Store
 
 public/loom.mjs
+
+public/start/

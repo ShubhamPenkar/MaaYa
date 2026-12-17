@@ -7,3 +7,5 @@ playwright-report
 coverage
 
 public/loom.mjs
+
+public/start/

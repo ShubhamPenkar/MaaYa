@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "predev": "node scripts/build-loom.mjs",
-    "prebuild": "node scripts/build-loom.mjs",
+    "predev": "node scripts/build-loom.mjs && node scripts/build-public.mjs",
+    "prebuild": "node scripts/build-loom.mjs && node scripts/build-public.mjs",
     "poster": "node scripts/build-loom.mjs && node scripts/poster.mjs"
   },
   "dependencies": {

@@ -1127,3 +1127,7 @@ header .login {
     top: -128px;
   }
 }
+#needle,
+#fabric {
+  display: contents;
+}

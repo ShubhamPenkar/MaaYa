@@ -2,6 +2,19 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { config as settingsForLocal } from "./lib/supabase/config";
 export async function proxy(request: NextRequest) {
+  // Only full, anonymous document requests use the public, content-only build.
+  const page = /^\/(hi|mr)?$/.exec(request.nextUrl.pathname);
+  if (
+    page &&
+    request.method === "GET" &&
+    !request.headers.has("rsc") &&
+    !request.cookies.getAll().some((c) => c.name.startsWith("sb-"))
+  ) {
+    return NextResponse.rewrite(
+      new URL("/start/" + (page[1] || "en") + ".html", request.url),
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
   const headers = new Headers(request.headers);
   const lang = request.nextUrl.searchParams.get("lang");
   headers.set("x-maaya-lang", lang === "hi" || lang === "mr" ? lang : "en");

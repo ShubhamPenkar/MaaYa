@@ -30,6 +30,7 @@ export default function Cloth({ lang }: { lang: Locale }) {
       unlisten?.();
       setAsk(false);
     };
+    canvas.addEventListener("slowcloth", stop, { once: true });
     canvas.addEventListener("webglcontextlost", stop, { once: true });
     const update = async () => {
       const pause = !inView || document.hidden;
