@@ -26,6 +26,7 @@ export default function Reminders({
 }) {
   const t = messages[lang],
     enabled = useMovement();
+  const [knot, tie] = useState("");
   const [notice, show] = useState("");
   const [rows, set] = useState<Reminder[]>();
   const [busy, wait] = useState(true);
@@ -49,7 +50,11 @@ export default function Reminders({
     show("");
     const previous = rows;
     if (cmd.op === "delete") set(rows?.filter((x) => x.id !== cmd.id));
-    if (cmd.op === "done" || cmd.op === "undo")
+    if (cmd.op === "done" && enabled) {
+      tie(cmd.id);
+      navigator.vibrate?.(10);
+    }
+    if ((!enabled && cmd.op === "done") || cmd.op === "undo")
       set(
         rows?.map((x) =>
           x.id !== cmd.id
@@ -63,7 +68,12 @@ export default function Reminders({
       );
     report("");
     try {
-      const result = await reminders(cmd);
+      const [result] = await Promise.all([
+        reminders(cmd),
+        cmd.op === "done" && enabled
+          ? new Promise((resolve) => setTimeout(resolve, 300))
+          : undefined,
+      ]);
       if (!result.rows) {
         set(previous);
         report(result.error || "failed");
@@ -96,6 +106,7 @@ export default function Reminders({
       set(previous);
       report("failed");
     } finally {
+      tie("");
       wait(false);
     }
   }
@@ -275,7 +286,24 @@ export default function Reminders({
                   )}
                   {clock.format(new Date(r.due_at))}
                 </time>
-                <span className="pin">
+                <span className={knot === r.id ? "pin tying" : "pin"}>
+                  {knot === r.id && enabled && (
+                    <svg viewBox="0 0 24 24" aria-hidden>
+                      <motion.path
+                        strokeWidth={2.5}
+                        stroke="currentColor"
+                        fill="none"
+                        strokeLinecap="round"
+                        initial={{
+                          d: "M2 12 C6 12 9 12 12 12 C15 12 18 12 22 12",
+                        }}
+                        animate={{
+                          d: "M2 15 C26 -3 22 24 12 15 C2 3 3 24 22 7",
+                        }}
+                        transition={{ ...spring, duration: 0.3 }}
+                      />
+                    </svg>
+                  )}
                   {r.completed_at && <Check size={15} />}
                 </span>
                 <motion.div

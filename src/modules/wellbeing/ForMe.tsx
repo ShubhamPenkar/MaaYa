@@ -1,4 +1,6 @@
 "use client";
+import { useMovement, spring } from "@/components/movement";
+import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import RecordStatus from "@/components/RecordStatus";
 import { messages, type Locale } from "@/i18n/locales";
@@ -28,6 +30,8 @@ function focus(id: string) {
 export default function ForMe({ lang }: { lang: Locale }) {
   const t = messages[lang],
     m = t.me;
+  const enabled = useMovement();
+  const [arrived, mark] = useState("");
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     const sync = () => setOffline(!navigator.onLine);
@@ -52,6 +56,14 @@ export default function ForMe({ lang }: { lang: Locale }) {
   const [selected, select] = useState<Journal>(),
     [draft, edit] = useState<string>(),
     [confirm, ask] = useState(false);
+  useEffect(() => {
+    if (!enabled || !choice) return;
+    const body = document.body;
+    body.dataset.mood = String(choice);
+    return () => {
+      delete body.dataset.mood;
+    };
+  }, [choice, enabled]);
   const days = fortnight(moods ?? [], now),
     today = days[13];
   const date = new Intl.DateTimeFormat(lang + "-IN", {
@@ -141,6 +153,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
           announce(m.removed);
         } else {
           const row = result.entries![0];
+          if (!cmd.id) mark(row.id);
           setEntries(
             cmd.id
               ? entries.map((x) => (x.id === cmd.id ? row : x))
@@ -481,7 +494,17 @@ export default function ForMe({ lang }: { lang: Locale }) {
                   {m.write}
                 </button>
                 {entries.map((row) => (
-                  <button
+                  <motion.button
+                    initial={
+                      enabled && arrived === row.id
+                        ? { opacity: 0, y: -16 }
+                        : false
+                    }
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={enabled ? spring : { duration: 0 }}
+                    onAnimationComplete={() => {
+                      if (arrived === row.id) mark("");
+                    }}
                     className="journalRow"
                     disabled={busy}
                     key={row.id}
@@ -496,7 +519,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
                     <span className="block truncate">
                       {row.body.trim().split(/\r?\n/, 1)[0]}
                     </span>
-                  </button>
+                  </motion.button>
                 ))}
                 {more && (
                   <button

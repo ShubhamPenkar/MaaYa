@@ -1276,3 +1276,41 @@ nav,
     }
   }
 }
+.pin.tying {
+  width: 26px;
+  height: 26px;
+  background: var(--color-neem);
+  border: 0;
+  color: white;
+}
+body[data-mood] {
+  background-image: linear-gradient(var(--wash), var(--wash));
+}
+body[data-mood="1"] {
+  --wash: #8871bf0a;
+}
+body[data-mood="2"] {
+  --wash: #36487e0a;
+}
+body[data-mood="3"] {
+  --wash: #5e70900a;
+}
+body[data-mood="4"] {
+  --wash: #3f7d5a0a;
+}
+body[data-mood="5"] {
+  --wash: #e3a72f0a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-move] .choices label {
+    transition:
+      translate 0.23s cubic-bezier(0.25, 1.25, 0.5, 1),
+      box-shadow 0.23s;
+  }
+  html[data-move] .choices label:has(:checked) {
+    translate: 0 -5px;
+    box-shadow:
+      inset 0 0 0 2px var(--i),
+      var(--raised);
+  }
+}
