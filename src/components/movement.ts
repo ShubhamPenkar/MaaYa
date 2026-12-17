@@ -3,7 +3,12 @@ import { useState, useEffect } from "react";
 import { eligible, type Network, type Hardware } from "./budget";
 export { eligible } from "./budget";
 export function useMovement() {
-  const [enabled, set] = useState(false);
+  const [enabled, set] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      document.documentElement.dataset.move === "yes" &&
+      eligible(),
+  );
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)"),
       connection = (navigator as Hardware).connection;

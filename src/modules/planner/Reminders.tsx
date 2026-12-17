@@ -1,4 +1,6 @@
 "use client";
+import { motion } from "motion/react";
+import { useMovement, spring } from "@/components/movement";
 import { Sheet, Notice } from "@/components/Sheet";
 import {
   Check,
@@ -22,7 +24,8 @@ export default function Reminders({
   lang: Locale;
   suggestions: string[];
 }) {
-  const t = messages[lang];
+  const t = messages[lang],
+    enabled = useMovement();
   const [notice, show] = useState("");
   const [rows, set] = useState<Reminder[]>();
   const [busy, wait] = useState(true);
@@ -149,6 +152,7 @@ export default function Reminders({
       />
       {draft && (
         <Sheet
+          origin={draft.id ? "rem-" + draft.id : undefined}
           lang={lang}
           title={draft.id ? t.modify + " · " + t.reminders : t.newReminder}
           busy={busy}
@@ -274,7 +278,11 @@ export default function Reminders({
                 <span className="pin">
                   {r.completed_at && <Check size={15} />}
                 </span>
-                <div className="threadCard">
+                <motion.div
+                  className="threadCard"
+                  layoutId={enabled ? "rem-" + r.id : undefined}
+                  transition={spring}
+                >
                   <strong>{r.title}</strong>
                   <div>
                     <button
@@ -300,7 +308,7 @@ export default function Reminders({
                       <span className="sr-only">{t.remove}</span>
                     </button>
                   </div>
-                </div>
+                </motion.div>
               </div>
             ))}
           </div>

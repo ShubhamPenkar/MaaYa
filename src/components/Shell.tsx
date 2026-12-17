@@ -1,3 +1,4 @@
+import Touch from "./Touch";
 import Daybreak from "./Daybreak";
 import { CalendarDays, Heart, Baby, Clapperboard, Users } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
@@ -38,6 +39,7 @@ export default async function Shell({
   );
   return (
     <div className="wrap">
+      <Touch index={i} />
       <Header
         first={member?.first}
         hasProfile={!!member?.profile}

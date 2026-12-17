@@ -1,4 +1,6 @@
 "use client";
+import { motion } from "motion/react";
+import { useMovement, spring } from "@/components/movement";
 import { Sheet, Notice } from "@/components/Sheet";
 import { Baby, Flag } from "lucide-react";
 import RecordStatus from "@/components/RecordStatus";
@@ -8,7 +10,8 @@ import { age } from "@/validation/children";
 import { india } from "@/validation/reminders";
 import { children, type Request, type Kid } from "./actions";
 export default function Children({ lang }: { lang: Locale }) {
-  const t = messages[lang];
+  const t = messages[lang],
+    enabled = useMovement();
   const [notice, show] = useState("");
   const [rows, set] = useState<Kid[]>();
   const [draft, edit] = useState<Kid>();
@@ -83,6 +86,7 @@ export default function Children({ lang }: { lang: Locale }) {
       />
       {draft ? (
         <Sheet
+          origin={draft.id ? "child-" + draft.id : undefined}
           lang={lang}
           title={draft.id ? t.modify + " · " + t.kids : t.addKid}
           busy={busy}
@@ -176,10 +180,12 @@ export default function Children({ lang }: { lang: Locale }) {
               {t.addKid}
             </button>
             {rows.map((k) => (
-              <div
+              <motion.div
+                layoutId={enabled ? "child-" + k.id : undefined}
+                transition={spring}
                 role="group"
                 aria-label={k.display_name}
-                className="entry"
+                className="entry childCard"
                 key={k.id}
               >
                 <div className="kid">
@@ -215,7 +221,7 @@ export default function Children({ lang }: { lang: Locale }) {
                 >
                   {t.remove}
                 </button>
-              </div>
+              </motion.div>
             ))}
           </>
         )
