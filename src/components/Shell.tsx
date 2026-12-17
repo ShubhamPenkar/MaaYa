@@ -1,5 +1,5 @@
 import Touch from "./Touch";
-import Daybreak from "./Daybreak";
+
 import { CalendarDays, Heart, Baby, Clapperboard, Users } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
@@ -30,12 +30,13 @@ export default async function Shell({
     return <Landing lang={lang} />;
   }
   if (i < 0) redirect(path(lang, 0));
+  const initialTime = Date.now();
   const hour = Number(
     new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
       hourCycle: "h23",
       timeZone: "Asia/Kolkata",
-    }).format(new Date()),
+    }).format(initialTime),
   );
   return (
     <div className="wrap">
@@ -48,25 +49,30 @@ export default async function Shell({
       />
       <main>
         {i === 0 && <Toast text={t("saved")} />}
-        {i === 0 && member && (
-          <Daybreak initial={hour} first={member.first} lang={lang} />
-        )}
-        <section>
-          <h1>{t("nav." + i)}</h1>
-          <p>{t("desc." + i)}</p>
-        </section>
+        <h1 className="sr-only">{t("nav." + i)}</h1>
         {member && i === 1 ? (
           <ForMe lang={lang} key={lang} />
         ) : member && i === 2 ? (
           <Children lang={lang} />
         ) : member && i === 0 ? (
           <Reminders
+            first={member.first}
+            hour={hour}
+            initialTime={initialTime}
             lang={lang}
             suggestions={cards(member.profile?.stages).map((k) => t(k))}
           />
         ) : (
-          <article className="empty">
+          <article className="empty waiting">
+            <div className="hoop">
+              {i === 3 ? (
+                <Clapperboard size={68} strokeWidth={1.3} />
+              ) : (
+                <Users size={68} strokeWidth={1.3} />
+              )}
+            </div>
             <h2>{t("soon")}</h2>
+            <p>{t("desc." + i)}</p>
           </article>
         )}
       </main>

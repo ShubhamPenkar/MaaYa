@@ -175,7 +175,7 @@ test("motion walkthrough", async () => {
     await end("mood");
     await pause(2300);
     begin();
-    await press("Write an entry");
+    await press("Write");
     await page
       .locator("#body")
       .pressSequentially("A sunny walk in the garden.", { delay: 32 });

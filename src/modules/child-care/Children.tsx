@@ -73,7 +73,7 @@ export default function Children({ lang }: { lang: Locale }) {
   }
   return (
     <div className="records" aria-busy={busy}>
-      <h2 ref={heading} tabIndex={-1}>
+      <h2 className="sr-only" ref={heading} tabIndex={-1}>
         {t.kids}
       </h2>
       {notice && <Notice text={notice} reset={() => show("")} />}
@@ -88,7 +88,7 @@ export default function Children({ lang }: { lang: Locale }) {
         <Sheet
           origin={draft.id ? "child-" + draft.id : undefined}
           lang={lang}
-          title={draft.id ? t.modify + " · " + t.kids : t.addKid}
+          title={draft.id ? t.editKid : t.addKid}
           busy={busy}
           error={error}
           close={close}
@@ -168,17 +168,12 @@ export default function Children({ lang }: { lang: Locale }) {
           <>
             {!rows.length && (
               <div className="empty">
-                <Baby size={52} strokeWidth={1.3} />
+                <div className="hoop">
+                  <Baby size={68} strokeWidth={1.3} />
+                </div>
                 <p>{t.emptyKids}</p>
               </div>
             )}
-            <button
-              className="primary"
-              disabled={busy}
-              onClick={() => open({ id: "", display_name: "", born_on: null })}
-            >
-              {t.addKid}
-            </button>
             {rows.map((k) => (
               <motion.div
                 layoutId={enabled ? "child-" + k.id : undefined}
@@ -192,7 +187,7 @@ export default function Children({ lang }: { lang: Locale }) {
                   <span aria-hidden>
                     {k.display_name
                       .split(/\s+/)
-                      .slice(0, 2)
+                      .slice(0, 1)
                       .map(
                         (w) =>
                           Array.from(new Intl.Segmenter(lang).segment(w))[0]
@@ -205,10 +200,7 @@ export default function Children({ lang }: { lang: Locale }) {
                     <p>{age(k.born_on, lang)}</p>
                   </div>
                 </div>
-                <p className="milestone">
-                  <Flag size={17} />
-                  {t.next} · {t.soon}
-                </p>
+                {k.born_on && <Birthday birth={k.born_on} lang={lang} />}
                 <button disabled={busy} onClick={() => open(k)}>
                   {t.modify}
                 </button>
@@ -222,10 +214,78 @@ export default function Children({ lang }: { lang: Locale }) {
                   {t.remove}
                 </button>
               </motion.div>
-            ))}
+            ))}{" "}
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => open({ id: "", display_name: "", born_on: null })}
+            >
+              {rows.length ? t.addKid : t.addYours}
+            </button>
+            {!!rows.length && (
+              <section className="milestone">
+                <Flag aria-hidden size={24} />
+                <h2>{t.milestones}</h2>
+                <small>{t.soon}</small>
+              </section>
+            )}
           </>
         )
       )}
     </div>
+  );
+}
+
+function Birthday({ birth, lang }: { birth: string; lang: Locale }) {
+  const [y, m, d] = india().slice(0, 10).split("-").map(Number);
+  const [by, bm, bd] = birth.split("-").map(Number);
+  const completed =
+    (y - by) * 12 +
+    m -
+    bm -
+    Number(d < Math.min(bd, new Date(Date.UTC(y, m, 0)).getUTCDate()));
+  const n = 12 - (completed % 12),
+    year = 1 + Math.floor(completed / 12);
+  const t = messages[lang],
+    nf = new Intl.NumberFormat(lang + "-IN");
+  const suffix =
+    lang === "mr"
+      ? "व्या"
+      : lang === "hi"
+        ? "वें"
+        : {
+            one: "st",
+            two: "nd",
+            few: "rd",
+            other: "th",
+            zero: "th",
+            many: "th",
+          }[new Intl.PluralRules("en", { type: "ordinal" }).select(year)];
+  return (
+    <p className="birthday">
+      <svg
+        width="42"
+        height="42"
+        viewBox="0 0 42 42"
+        fill="none"
+        strokeWidth="3"
+        aria-hidden
+      >
+        <circle cx={21} cy={21} r={18} stroke="var(--soft)" />
+        <circle
+          cx={21}
+          cy={21}
+          r={18}
+          stroke="var(--color-neem)"
+          pathLength="12"
+          strokeDasharray={12 - n + " 12"}
+          transform="rotate(-90 21 21)"
+          strokeLinecap="round"
+        />
+      </svg>
+      {t.birthday
+        .replace("{n}", nf.format(n) + " " + (n === 1 ? t.month : t.months))
+        .replace("{age}", nf.format(year) + suffix)}
+    </p>
   );
 }

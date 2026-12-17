@@ -149,9 +149,7 @@ test("design review", async ({ page }) => {
         await page.getByRole("radio", { name: "Very low" }).press("Space");
         await snap("support");
         await page.keyboard.press("Escape");
-        await page
-          .getByRole("button", { name: "Write an entry" })
-          .press("Enter");
+        await page.getByRole("button", { name: "Write" }).press("Enter");
         await snap("journal-write");
         await page.keyboard.press("Escape");
         await page.locator(".journalRow").first().press("Enter");

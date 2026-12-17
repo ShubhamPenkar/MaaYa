@@ -31,6 +31,7 @@ export default function ForMe({ lang }: { lang: Locale }) {
   const t = messages[lang],
     m = t.me;
   const enabled = useMovement();
+  const [shownDay, describe] = useState("");
   const [arrived, mark] = useState("");
   const [offline, setOffline] = useState(false);
   useEffect(() => {
@@ -66,6 +67,11 @@ export default function ForMe({ lang }: { lang: Locale }) {
   }, [choice, enabled]);
   const days = fortnight(moods ?? [], now),
     today = days[13];
+  const dayNumber = Math.floor(Date.parse(today.date) / 86400000);
+  const weekLength = ((new Date(today.date).getUTCDay() + 6) % 7) + 1;
+  const count = days.slice(-weekLength).filter((d) => d.entry).length;
+  const nf = new Intl.NumberFormat(lang + "-IN");
+  const prompt = [t.question, t.tomorrow, t.moment][dayNumber % 3];
   const date = new Intl.DateTimeFormat(lang + "-IN", {
     dateStyle: "medium",
     timeZone: "Asia/Kolkata",
@@ -183,6 +189,43 @@ export default function ForMe({ lang }: { lang: Locale }) {
     );
   return (
     <div className="records wellbeing" aria-busy={busy}>
+      <fieldset className="entry" disabled={busy || !moods}>
+        <legend id="checked" tabIndex={-1}>
+          {m.how}
+        </legend>
+        <div className="choices">
+          {m.labels.map((label, i) => {
+            const Face = faces[i];
+            return (
+              <label key={label} data-level={i + 1}>
+                {moods && (
+                  <input
+                    type="radio"
+                    name="feeling"
+                    onClick={() => {
+                      if (choice === i + 1) {
+                        clear();
+                        open(true);
+                      }
+                    }}
+                    required
+                    checked={choice === i + 1}
+                    onChange={() => {
+                      clear();
+                      pick(i + 1);
+                      open(true);
+                    }}
+                  />
+                )}
+                <span className="bead">
+                  <Face aria-hidden size={27} strokeWidth={1.6} />
+                </span>
+                {label}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <RecordStatus
         lang={lang}
         busy={busy}
@@ -198,39 +241,6 @@ export default function ForMe({ lang }: { lang: Locale }) {
       )}
       {moods && (
         <>
-          <fieldset className="entry" disabled={busy}>
-            <legend id="checked" tabIndex={-1}>
-              {m.how}
-            </legend>
-            <div className="choices">
-              {m.labels.map((label, i) => {
-                const Face = faces[i];
-                return (
-                  <label key={label}>
-                    <input
-                      type="radio"
-                      name="feeling"
-                      onClick={() => {
-                        if (choice === i + 1) {
-                          clear();
-                          open(true);
-                        }
-                      }}
-                      required
-                      checked={choice === i + 1}
-                      onChange={() => {
-                        clear();
-                        pick(i + 1);
-                        open(true);
-                      }}
-                    />
-                    <Face aria-hidden size={30} strokeWidth={1.6} />
-                    {label}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
           {modal && (
             <Sheet
               title={m.labels[choice - 1]}
@@ -313,17 +323,31 @@ export default function ForMe({ lang }: { lang: Locale }) {
                   " · " +
                   (entry ? m.labels[entry.mood - 1] : m.gap);
                 return (
-                  <li key={d} title={label}>
-                    <span className="sr-only">{label}</span>
-                    <span
-                      aria-hidden
-                      className={"dot d" + (entry?.mood || 0)}
-                    />
-                    <small aria-hidden>{Number(d.slice(-2))}</small>
+                  <li key={d}>
+                    <button
+                      aria-label={label}
+                      type="button"
+                      onClick={() => describe(label)}
+                    >
+                      <span
+                        aria-hidden
+                        className={"dot d" + (entry?.mood || 0)}
+                        data-level={entry?.mood}
+                      />
+                      <small aria-hidden>
+                        {nf.format(Number(d.slice(-2)))}
+                      </small>
+                    </button>
                   </li>
                 );
               })}
             </ol>
+            <p className="historyDetail" role="status">
+              {shownDay}
+            </p>
+            <strong>
+              {t.thisWeek}: {nf.format(count)}
+            </strong>
           </div>
           <div>
             <h2 id="journal" tabIndex={-1}>
@@ -352,10 +376,6 @@ export default function ForMe({ lang }: { lang: Locale }) {
                     void run({ op: "write", id: selected?.id, body: draft });
                   }}
                 >
-                  <p className="private">
-                    <LockKeyhole size={16} />
-                    {m.private}
-                  </p>
                   <label htmlFor="body">{m.body}</label>
                   <textarea
                     id="body"
@@ -476,23 +496,26 @@ export default function ForMe({ lang }: { lang: Locale }) {
               </Sheet>
             ) : (
               <>
-                {!entries.length && (
-                  <div className="empty">
-                    <NotebookPen size={42} strokeWidth={1.4} />
-                    {t.noEntries}
+                <div className="daily">
+                  <div>
+                    <small>
+                      <NotebookPen size={17} />
+                      {t.dailyPrompt}
+                    </small>
+                    <p>{prompt}</p>
                   </div>
-                )}
-                <button
-                  className="primary"
-                  disabled={busy}
-                  onClick={() => {
-                    clear();
-                    edit("");
-                    focus("body");
-                  }}
-                >
-                  {m.write}
-                </button>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => {
+                      clear();
+                      edit("");
+                      focus("body");
+                    }}
+                  >
+                    {t.writeShort}
+                  </button>
+                </div>
                 {entries.map((row) => (
                   <motion.button
                     initial={
@@ -515,10 +538,18 @@ export default function ForMe({ lang }: { lang: Locale }) {
                       focus("opened");
                     }}
                   >
-                    <small>{date.format(new Date(row.created_at))}</small>
+                    <time dateTime={row.created_at}>
+                      {date.format(new Date(row.created_at))}
+                    </time>
                     <span className="block truncate">
                       {row.body.trim().split(/\r?\n/, 1)[0]}
                     </span>
+                    <small>
+                      {nf.format(row.body.trim().split(/\s+/).length)}{" "}
+                      {row.body.trim().split(/\s+/).length === 1
+                        ? t.word
+                        : t.words}
+                    </small>
                   </motion.button>
                 ))}
                 {more && (
