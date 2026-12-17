@@ -1,8 +1,9 @@
+import Daybreak from "./Daybreak";
 import { CalendarDays, Heart, Baby, Clapperboard, Users } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
 import Reminders from "@/modules/planner/Reminders";
-import { cards, greeting } from "@/modules/personalisation/today";
+import { cards } from "@/modules/personalisation/today";
 import { viewer } from "@/lib/supabase/viewer";
 import Toast from "./Toast";
 import Header from "./Header";
@@ -46,10 +47,7 @@ export default async function Shell({
       <main>
         {i === 0 && <Toast text={t("saved")} />}
         {i === 0 && member && (
-          <h2 className="mt-4">
-            {t(greeting(hour))}
-            {member.first ? ", " + member.first : ""}
-          </h2>
+          <Daybreak initial={hour} first={member.first} lang={lang} />
         )}
         <section>
           <h1>{t("nav." + i)}</h1>
