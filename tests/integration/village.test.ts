@@ -303,3 +303,62 @@ it("foreign owner cannot assign, revoke, renew or list another household", async
     ),
   ).toBeNull();
 });
+it("restrictive policies hide even pre-existing rows with matching anonymous uid", async () => {
+  await db.exec(`reset role;
+ insert into profiles(user_id) values('${guest}');
+ insert into journals(user_id,body) values('${guest}','hidden');
+ insert into children(user_id,display_name) values('${guest}','Fictional');
+ insert into reminders(user_id,title,due_at) values('${guest}','hidden',now());
+ insert into mood_entries(user_id,mood) values('${guest}',3);
+ insert into vaccination_records(user_id,child_id,schedule_version,item_code) select user_id,id,'test','a' from children where user_id='${guest}';`);
+  await bound();
+  for (const t of [
+    "profiles",
+    "journals",
+    "children",
+    "reminders",
+    "mood_entries",
+    "vaccination_records",
+  ]) {
+    await denied("select * from " + t);
+    await denied("update " + t + " set user_id=auth.uid()");
+    await denied("delete from " + t);
+  }
+});
+it("owner-qualified plan and child foreign keys reject mixed households", async () => {
+  await login(other, false);
+  const plan = randomUUID();
+  await db.exec(`insert into care_plans(id,kind) values('${plan}','test')`);
+  await mother();
+  await denied(`update reminders set care_plan_id='${plan}' where id='${rem}'`);
+  await denied(
+    `insert into vaccination_records(child_id,item_code,schedule_version) values('${foreignChild}','test','test')`,
+  );
+});
+it("two valid guests share the child log but cannot undo or complete for each other", async () => {
+  await bound();
+  const first = await call("nappy");
+  await assign();
+  const task = (await call()).tasks[0];
+  const second = "hi." + "y".repeat(43);
+  await mother();
+  await value(
+    `village_invite(null,'${child}','B','friend','hi','${createHash("sha256").update(second).digest("hex")}')`,
+  );
+  await login(old, true, randomUUID());
+  expect(await value(`claim_invite('${second}','v1')`)).toBe(true);
+  const r = await call();
+  expect(r.events[0].mine).toBe(false);
+  expect(r.tasks).toEqual([]);
+  expect(await call("undo", first.events[0].id)).toBeNull();
+  expect(await call("accept", task.id)).toBeNull();
+});
+it("missing session claim and invalid grant action fail closed", async () => {
+  await db.exec(
+    `set local request.jwt.claims='{"sub":"${guest}","is_anonymous":true}'`,
+  );
+  expect(await claim()).toBe(false);
+  await bound();
+  expect(await value(`caregiver_grant_ok('${link}','journal')`)).toBe(false);
+  expect(await value(`caregiver_grant_ok('${link}','read')`)).toBe(true);
+});
