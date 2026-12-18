@@ -1,4 +1,5 @@
 "use client";
+import { Hand } from "@/modules/village/Owner";
 import Daybreak from "@/components/Daybreak";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
@@ -212,6 +213,7 @@ export default function Reminders({
           <strong>
             <span>{r.title}</span>
             {k === "overdue" && <small>{t.overdue}</small>}
+            <Hand lang={lang} id={r.id} due={r.due_at} />
           </strong>
           <div>
             <button

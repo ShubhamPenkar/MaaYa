@@ -48,7 +48,11 @@ export async function proxy(request: NextRequest) {
   });
   try {
     const { data, error } = await supabase.auth.getClaims();
-    if (guarded && (error || !data?.claims.sub)) return deny();
+    if (
+      guarded &&
+      (error || !data?.claims.sub || data.claims.is_anonymous === true)
+    )
+      return deny();
   } catch {
     if (guarded) return deny();
   }

@@ -1,6 +1,7 @@
+import Village, { Sharing } from "@/modules/village/Owner";
 import Touch from "./Touch";
 
-import { Clapperboard, Users } from "lucide-react";
+import { Clapperboard } from "lucide-react";
 import ForMe from "@/modules/wellbeing/ForMe";
 import Children from "@/modules/child-care/Children";
 import Reminders from "@/modules/planner/Reminders";
@@ -52,23 +53,25 @@ export default async function Shell({
         {member && i === 1 ? (
           <ForMe lang={lang} key={lang} />
         ) : member && i === 2 ? (
-          <Children lang={lang} />
+          <Sharing lang={lang} mode="log">
+            <Children lang={lang} />
+          </Sharing>
         ) : member && i === 0 ? (
-          <Reminders
-            first={member.first}
-            hour={hour}
-            initialTime={initialTime}
-            lang={lang}
-            suggestions={cards(member.profile?.stages).map((k) => t(k))}
-          />
+          <Sharing lang={lang} mode="today">
+            <Reminders
+              first={member.first}
+              hour={hour}
+              initialTime={initialTime}
+              lang={lang}
+              suggestions={cards(member.profile?.stages).map((k) => t(k))}
+            />
+          </Sharing>
+        ) : i === 4 ? (
+          <Village lang={lang} />
         ) : (
           <article className="empty waiting">
             <div className="hoop">
-              {i === 3 ? (
-                <Clapperboard size={68} strokeWidth={1.3} />
-              ) : (
-                <Users size={68} strokeWidth={1.3} />
-              )}
+              <Clapperboard size={68} strokeWidth={1.3} />
             </div>
             <h2>{t("soon")}</h2>
             <p>{t("desc." + i)}</p>
