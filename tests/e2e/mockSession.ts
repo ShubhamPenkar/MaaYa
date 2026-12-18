@@ -13,6 +13,7 @@ export async function mockSession(simulateFailure = true) {
   };
   let profile: Record<string, unknown> | null = null;
   let sent = false;
+  const proofs: { otp?: string; verify?: string } = {};
   const tables: Record<string, Record<string, unknown>[]> = {
     reminders: [],
     children: [],
@@ -48,7 +49,19 @@ export async function mockSession(simulateFailure = true) {
     let body = "";
     for await (const chunk of req) body += chunk;
     const input = body ? JSON.parse(body) : {};
+    if (url.pathname === "/auth/v1/verify")
+      proofs.verify = input.gotrue_meta_security?.captcha_token;
     if (url.pathname === "/auth/v1/otp" && input.email === email) {
+      proofs.otp = input.gotrue_meta_security?.captcha_token;
+      if (proofs.otp === "rejected")
+        return reply(
+          {
+            code: "captcha_failed",
+            msg: "Invalid CAPTCHA",
+            error_code: "captcha_failed",
+          },
+          400,
+        );
       sent = true;
       return reply({});
     }
@@ -173,5 +186,5 @@ export async function mockSession(simulateFailure = true) {
   });
   server.listen(54321, "127.0.0.1");
   await once(server, "listening");
-  return { server, tables, email, wasSent: () => sent };
+  return { server, tables, email, proofs, wasSent: () => sent };
 }

@@ -54,6 +54,7 @@
   "error": "Check your email address and account option, or try again later.",
   "sent": "If that email can be used, we've sent a code",
   "hint": "Use your registered email.",
+  "securityCheck": "Security check",
   "email": "Email",
   "send": "Send code",
   "code": "Email code",

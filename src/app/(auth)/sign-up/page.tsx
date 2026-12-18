@@ -7,5 +7,13 @@ export default async function Page({
   searchParams: Promise<{ lang?: string }>;
 }) {
   const lang = language((await searchParams).lang);
-  return <EmailForm signup key={lang} lang={lang} ready={!!config()} />;
+  return (
+    <EmailForm
+      signup
+      key={lang}
+      lang={lang}
+      ready={!!config()}
+      captcha={!!process.env.TURNSTILE_SITE_KEY}
+    />
+  );
 }

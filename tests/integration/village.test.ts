@@ -1,6 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, afterAll, beforeEach, afterEach, it, expect } from "vitest";
-import { readFileSync, readdirSync } from "node:fs";
+import { migrate } from "./migrations";
 import { randomUUID, createHash } from "node:crypto";
 const db = new PGlite();
 const [owner, guest, other, child, baby, rem, session, foreignChild, old] =
@@ -60,10 +60,7 @@ beforeAll(async () => {
  create function auth.jwt() returns jsonb language sql stable as $$select current_setting('request.jwt.claims',true)::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select (auth.jwt()->>'sub')::uuid$$;
  grant usage on schema auth to authenticated,anon;`);
-  for (const f of readdirSync("supabase/migrations")
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    await db.exec(readFileSync("supabase/migrations/" + f, "utf8"));
+  await migrate(db);
 }, 60000);
 afterAll(() => db.close());
 beforeEach(async () => {
@@ -361,4 +358,187 @@ it("missing session claim and invalid grant action fail closed", async () => {
   await bound();
   expect(await value(`caregiver_grant_ok('${link}','journal')`)).toBe(false);
   expect(await value(`caregiver_grant_ok('${link}','read')`)).toBe(true);
+});
+
+async function cleanup() {
+  await db.exec("reset role");
+  return value<number>("cleanup_anonymous_users()::int");
+}
+async function ageGuest() {
+  await db.exec(
+    `reset role; update auth.users set created_at=now()-interval '21 days' where id='${guest}'`,
+  );
+}
+it("keeps a live guest with another stale claim and keeps fresh unclaimed users", async () => {
+  await bound();
+  await ageGuest();
+  await db.exec(`insert into caregiver_invites(user_id,caregiver_id,child_id,child_alias,digest,claimed_by,revoked_at,expires_at)
+ select user_id,caregiver_id,child_id,child_alias,repeat('a',64),claimed_by,now()-interval '9 days',now()-interval '8 days' from caregiver_invites`);
+  expect(await cleanup()).toBe(0);
+  await login();
+  expect(await call()).toBeTruthy();
+});
+for (const column of ["expires_at", "revoked_at"]) {
+  it(
+    "keeps guest through day seven then removes identity and retains events for " +
+      column,
+    async () => {
+      await bound();
+      const event = (await call("nappy")).events[0];
+      await ageGuest();
+      await db.exec(
+        `update caregiver_invites set ${column}=now()-interval '7 days'`,
+      );
+      expect(await cleanup()).toBe(0);
+      await db.exec(
+        `update caregiver_invites set ${column}=now()-interval '8 days'`,
+      );
+      expect(await cleanup()).toBe(1);
+      expect(
+        await value(`exists(select from auth.users where id='${guest}')`),
+      ).toBe(false);
+      await mother();
+      expect(
+        await value(
+          `exists(select from caregiver_invites where id='${link}' and claimed_by is null)`,
+        ),
+      ).toBe(true);
+      expect(
+        await value(
+          `exists(select from care_events where id='${event.id}' and recorded_by='${guest}' and invite_id='${link}')`,
+        ),
+      ).toBe(true);
+      await login();
+      expect(await call()).toBeNull();
+    },
+  );
+}
+it("only the owner can delete a caregiver and cascade access away", async () => {
+  await bound();
+  await denied("delete from caregivers");
+  await db.exec("set local role anon");
+  await denied("delete from caregivers");
+  await denied("select cleanup_anonymous_users()");
+  await login(other, false);
+  await denied("delete from caregivers");
+  await login();
+  expect(await call()).toBeTruthy();
+  await mother();
+  expect(
+    (await db.query("delete from caregivers returning id")).rows,
+  ).toHaveLength(1);
+  expect(await value("exists(select from caregiver_invites)")).toBe(false);
+  await login();
+  expect(await call()).toBeNull();
+  expect(await call("nappy")).toBeNull();
+});
+it("deleting a plan clears only care_plan_id and keeps the owner and reminder", async () => {
+  await mother();
+  const plan = randomUUID();
+  await db.exec(`insert into care_plans(id,kind) values('${plan}','test');
+ update reminders set care_plan_id='${plan}',template_key='visit';
+ delete from care_plans where id='${plan}'`);
+  expect(
+    await value(
+      `exists(select from reminders where id='${rem}' and user_id='${owner}' and care_plan_id is null and template_key='visit')`,
+    ),
+  ).toBe(true);
+});
+it("Maya confirmations allow owner insert and update but deny other identities and delete", async () => {
+  await mother();
+  await db.exec(
+    "insert into action_confirmations(action_type,expires_at) values('create_reminder',now()+interval '30 minutes')",
+  );
+  expect(
+    (
+      await db.query(
+        "update action_confirmations set consumed_at=now() returning id",
+      )
+    ).rows,
+  ).toHaveLength(1);
+  await denied("delete from action_confirmations");
+  await login(other, false);
+  await denied("select * from action_confirmations");
+  await denied("update action_confirmations set consumed_at=null");
+  await login();
+  await denied(
+    "insert into action_confirmations(action_type,expires_at) values('create_reminder',now())",
+  );
+});
+it("Maya confirmations constrain action type and lifetime", async () => {
+  await mother();
+  for (const values of [
+    "'other',now()",
+    "'create_reminder',now()+interval '31 minutes'",
+  ]) {
+    await db.exec("savepoint check_limit");
+    await expect(
+      db.exec(
+        "insert into action_confirmations(action_type,expires_at) values(" +
+          values +
+          ")",
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
+    await db.exec("rollback to check_limit");
+  }
+});
+it("deleting a caregiver retains shared history but removes tasks and all guest control of those events", async () => {
+  await bound();
+  const feed = (await call("feed", undefined, "left")).events[0].id;
+  const sleep = (await call("sleep")).events.find(
+    (e) => e.kind === "sleep",
+  )!.id;
+  await assign();
+  expect((await call()).tasks).toHaveLength(1);
+  await mother();
+  const second = "mr." + "z".repeat(43);
+  const sid = randomUUID();
+  await value(
+    `village_invite(null,'${child}','B','friend','mr','${createHash("sha256").update(second).digest("hex")}')`,
+  );
+  await login(old, true, sid);
+  expect(await value(`claim_invite('${second}','v1')`)).toBe(true);
+  await mother();
+  await db.exec(
+    `delete from caregivers where id=(select caregiver_id from caregiver_invites where id='${link}')`,
+  );
+  expect(await value("exists(select from task_assignments)")).toBe(false);
+  expect(
+    await value(
+      `(select count(*)::int from care_events where child_id='${child}' and user_id='${owner}' and recorded_by='${guest}' and invite_id is null)`,
+    ),
+  ).toBe(2);
+  await login();
+  expect(await call()).toBeNull();
+  expect(await call("undo", feed)).toBeNull();
+  expect(await call("stop", sleep)).toBeNull();
+  await login(old, true, sid);
+  const remaining = await call();
+  expect(remaining.events.map((e) => e.id).sort()).toEqual(
+    [feed, sleep].sort(),
+  );
+  expect(remaining.events.every((e) => e.mine === false)).toBe(true);
+  expect(await call("undo", feed)).toBeNull();
+  expect(await call("undo", sleep)).toBeNull();
+  expect(await call("stop", sleep)).toBeNull();
+  for (const asOtherOwner of [false, true]) {
+    if (asOtherOwner) await login(other, false);
+    await denied("update care_events set voided_at=now()");
+    await denied("update care_events set ended_at=now() where kind='sleep'");
+  }
+  await mother();
+  expect(
+    (
+      await db.query(
+        `update care_events set ended_at=now() where id='${sleep}' and ended_at is null returning id`,
+      )
+    ).rows,
+  ).toHaveLength(1);
+  expect(
+    (
+      await db.query(
+        `update care_events set voided_at=now() where id='${feed}' and voided_at is null returning id`,
+      )
+    ).rows,
+  ).toHaveLength(1);
 });

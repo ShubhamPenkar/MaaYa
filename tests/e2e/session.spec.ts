@@ -60,6 +60,7 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
       .click();
     await expect(records.getByLabel("Title")).toHaveValue(/planning visit/);
     await press("Cancel");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await press("Add a reminder");
     await expect(page.locator(".sheet input").first()).toBeFocused();
     await page.keyboard.press("Shift+Tab");
@@ -263,6 +264,10 @@ test("mock OTP → check-in and journal CRUD → reminder and child CRUD → onb
           ].entries()) {
             if (i) await page.locator("nav a").nth(i).click();
             await expect(page).toHaveURL(prefix + "/" + route);
+            await expect(page.locator("main > h1")).toBeVisible();
+            await expect(
+              page.locator('nav a[aria-current="page"]'),
+            ).toHaveCount(1);
             await expect(
               page.locator('nav a[aria-current="page"]'),
             ).toHaveAttribute("href", prefix + "/" + route);
