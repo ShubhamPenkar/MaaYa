@@ -3,11 +3,12 @@ import { path } from "@/i18n/routes";
 import { language } from "@/i18n/locales";
 import { redirect } from "next/navigation";
 import { client } from "@/lib/supabase/server";
+type EmailState = { email: string; error: boolean; retry?: number };
 export async function submit(
   signup: boolean,
-  prev: { email: string; error: boolean },
+  prev: EmailState,
   form: FormData,
-) {
+): Promise<EmailState> {
   const lang = language(form.get("lang"));
   const db = await client(true);
   const email = prev.email || String(form.get("email") || "").trim();
@@ -23,10 +24,21 @@ export async function submit(
   let destination = "/preferences?lang=" + lang;
   try {
     if (!prev.email) {
-      await db.auth.signInWithOtp({
+      const required = !!process.env.TURNSTILE_SITE_KEY;
+      const proof = form.get("captchaToken");
+      const captchaToken =
+        required && typeof proof === "string" ? proof.trim() : undefined;
+      const retry = { ...failure, retry: (prev.retry ?? 0) + 1 };
+      if (required && (!captchaToken || captchaToken.length > 2048))
+        return retry;
+      const { error } = await db.auth.signInWithOtp({
         email,
-        options: { shouldCreateUser: signup === true },
+        options: {
+          shouldCreateUser: signup === true,
+          ...(captchaToken ? { captchaToken } : {}),
+        },
       });
+      if (required && error?.code === "captcha_failed") return retry;
       return { email, error: false };
     }
     const { data, error } = await db.auth.verifyOtp({

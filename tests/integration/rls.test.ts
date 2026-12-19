@@ -1,3 +1,4 @@
+import { migrate } from "./migrations";
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
@@ -5,24 +6,11 @@ it("applies all policies and isolates two authenticated users in embedded Postgr
   const db = new PGlite();
   try {
     await db.exec(`create role anon; create role authenticated; create schema auth;
-create table auth.users(id uuid primary key);
+create table auth.users(id uuid primary key,is_anonymous boolean,created_at timestamptz default now());
+create function auth.jwt() returns jsonb language sql stable as $$select nullif(current_setting('request.jwt.claims',true),'')::jsonb$$;
 create function auth.uid() returns uuid language sql stable as 'select current_setting(''request.jwt.claim.sub'',true)::uuid';
 grant usage on schema auth to authenticated;`);
-    await db.exec(
-      readFileSync("supabase/migrations/20261214000100_foundation.sql", "utf8"),
-    );
-    await db.exec(
-      readFileSync(
-        "supabase/migrations/20261215000100_profile_stages.sql",
-        "utf8",
-      ),
-    );
-    await db.exec(
-      readFileSync(
-        "supabase/migrations/20261216000100_journal_mood.sql",
-        "utf8",
-      ),
-    );
+    await migrate(db);
     await db.exec(`begin;
     insert into auth.users values ('00000000-0000-4000-8000-000000000003');
     set local role authenticated;
@@ -40,7 +28,7 @@ grant usage on schema auth to authenticated;`);
     const r = await db.query(
       "select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and relrowsecurity",
     );
-    expect(r.rows).toHaveLength(11);
+    expect(r.rows).toHaveLength(17);
     await db.exec(
       readFileSync("supabase/tests/database/isolation.test.sql", "utf8").split(
         "-- pgTAP",

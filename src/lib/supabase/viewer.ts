@@ -11,7 +11,7 @@ export const viewer = cache(async () => {
   const {
     data: { user },
   } = await db.auth.getUser();
-  if (!user) return null;
+  if (!user || user.is_anonymous) return null;
   const { data, error } = await db
     .from("profiles")
     .select("display_name,locale,stages")

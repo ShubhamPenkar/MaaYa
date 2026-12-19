@@ -1,4 +1,5 @@
 "use client";
+import { Log } from "@/modules/village/Owner";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
 import { Sheet, Notice } from "@/components/Sheet";
@@ -213,6 +214,7 @@ export default function Children({ lang }: { lang: Locale }) {
                 >
                   {t.remove}
                 </button>
+                <Log lang={lang} child={k.id} />
               </motion.div>
             ))}{" "}
             <button

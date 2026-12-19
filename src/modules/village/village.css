@@ -1,0 +1,78 @@
+.village {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.village select,
+.village button,
+.village .primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: var(--edge);
+  border-radius: 16px;
+  padding: 10px 14px;
+  min-height: 46px;
+}
+.village select {
+  width: 100%;
+  background: white;
+  display: block;
+}
+.village button:not(.primary) {
+  background: var(--soft);
+  color: var(--i);
+}
+.village button:disabled {
+  opacity: 0.55;
+}
+.village small,
+.handoff small {
+  display: block;
+  color: var(--muted);
+}
+.village.guest {
+  max-width: 540px;
+  font-size: 20px;
+}
+.guest legend {
+  font:
+    600 24px var(--heading),
+    var(--headingIndic),
+    sans-serif;
+}
+.guest button {
+  min-height: 58px;
+  padding: 10px 5px;
+}
+.threadCard .handoff button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 16px;
+  padding: 6px 0;
+  text-decoration: underline;
+}
+.threadCard:has(.handoff) {
+  flex-wrap: wrap;
+}
+.childCard:has(.village) {
+  flex-wrap: wrap;
+}
+.childCard .village {
+  width: 100%;
+  border-top: var(--edge);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.threadCard .handoff {
+  display: block;
+  position: relative;
+}
+.threadCard .handoff button {
+  position: relative;
+  min-height: 44px;
+}

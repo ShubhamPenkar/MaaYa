@@ -13,9 +13,14 @@ export async function mockSession(simulateFailure = true) {
   };
   let profile: Record<string, unknown> | null = null;
   let sent = false;
+  const proofs: { otp?: string; verify?: string } = {};
   const tables: Record<string, Record<string, unknown>[]> = {
     reminders: [],
     children: [],
+    caregivers: [],
+    caregiver_invites: [],
+    task_assignments: [],
+    care_events: [],
     mood_entries: [],
     journals: [],
   };
@@ -44,7 +49,19 @@ export async function mockSession(simulateFailure = true) {
     let body = "";
     for await (const chunk of req) body += chunk;
     const input = body ? JSON.parse(body) : {};
+    if (url.pathname === "/auth/v1/verify")
+      proofs.verify = input.gotrue_meta_security?.captcha_token;
     if (url.pathname === "/auth/v1/otp" && input.email === email) {
+      proofs.otp = input.gotrue_meta_security?.captcha_token;
+      if (proofs.otp === "rejected")
+        return reply(
+          {
+            code: "captcha_failed",
+            msg: "Invalid CAPTCHA",
+            error_code: "captcha_failed",
+          },
+          400,
+        );
       sent = true;
       return reply({});
     }
@@ -65,6 +82,50 @@ export async function mockSession(simulateFailure = true) {
     if (req.headers.authorization !== "Bearer " + jwt) return reply({}, 401);
     if (url.pathname === "/auth/v1/user") return reply(user);
     if (url.pathname === "/auth/v1/logout") return reply({}, 204);
+    const rpc = url.pathname.split("/").pop();
+    if (rpc === "village_invite") {
+      const id = crypto.randomUUID(),
+        caregiver_id = input.contact || crypto.randomUUID();
+      if (!input.contact)
+        tables.caregivers.push({
+          id: caregiver_id,
+          alias: input.nickname,
+          relationship: input.relation,
+          locale: input.language_code,
+        });
+      for (const g of tables.caregiver_invites)
+        if (g.caregiver_id === caregiver_id)
+          g.revoked_at = new Date().toISOString();
+      tables.caregiver_invites.unshift({
+        id,
+        caregiver_id,
+        child_id: input.child,
+        child_alias: tables.children[0]?.display_name,
+        digest: input.token_hash,
+        deadline: new Date(Date.now() + 86400000).toISOString(),
+      });
+      return reply(id);
+    }
+    if (rpc === "village_revoke") {
+      const g = tables.caregiver_invites.find((r) => r.id === input.link);
+      if (g) g.revoked_at = new Date().toISOString();
+      return reply(!!g);
+    }
+    if (rpc === "village_assign") {
+      tables.task_assignments = tables.task_assignments.filter(
+        (a) => a.reminder_id !== input.reminder,
+      );
+      if (input.link)
+        tables.task_assignments.push({
+          id: crypto.randomUUID(),
+          reminder_id: input.reminder,
+          invite_id: input.link,
+          public_title: input.title_value,
+          due_at: input.due,
+          status: "assigned",
+        });
+      return reply(true);
+    }
     const table = tables[url.pathname.split("/").pop() || ""];
     if (table) {
       const owner = url.searchParams.get("user_id") === "eq." + user.id;
@@ -125,5 +186,5 @@ export async function mockSession(simulateFailure = true) {
   });
   server.listen(54321, "127.0.0.1");
   await once(server, "listening");
-  return { server, tables, email, wasSent: () => sent };
+  return { server, tables, email, proofs, wasSent: () => sent };
 }
