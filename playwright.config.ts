@@ -37,6 +37,11 @@ export default defineConfig({
     ? undefined
     : [
         isolatedServer(3197),
-        ...(production ? [isolatedServer(3198, "test-site-key")] : []),
+        ...(production
+          ? [
+              isolatedServer(3198, "1x00000000000000000000AA"),
+              isolatedServer(3199, "2x00000000000000000000AB"),
+            ]
+          : []),
       ],
 });

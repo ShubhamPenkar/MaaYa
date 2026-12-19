@@ -1,6 +1,7 @@
 "use client";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useState } from "react";
 import { messages, type Locale } from "@/i18n/locales";
+import Turnstile from "@/components/Turnstile";
 import { submit } from "./actions";
 export default function EmailForm({
   lang,
@@ -10,32 +11,18 @@ export default function EmailForm({
 }: {
   lang: Locale;
   ready: boolean;
-  captcha: boolean;
+  captcha: string;
   signup?: boolean;
 }) {
   const [state, action, busy] = useActionState(submit.bind(null, signup), {
     email: "",
     error: false,
   });
-  const challenge = ready && captcha && !state.email;
+  const challenge = ready && !!captcha && !state.email;
   const t = messages[lang];
   const retry = state.retry ?? 0;
   const [response, setResponse] = useState({ retry: 0, token: "" });
   const proof = response.retry === retry ? response.token : "";
-  const frame = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    if (!challenge) return;
-    function receive(event: MessageEvent) {
-      if (
-        frame.current &&
-        event.source === frame.current.contentWindow &&
-        typeof event.data === "string"
-      )
-        setResponse({ retry, token: event.data });
-    }
-    window.addEventListener("message", receive);
-    return () => window.removeEventListener("message", receive);
-  }, [challenge, retry]);
   return (
     <main>
       <h1>{signup ? t.signup : t.login}</h1>
@@ -79,15 +66,11 @@ export default function EmailForm({
         )}
         {challenge && (
           <>
-            <iframe
+            <Turnstile
               key={retry}
-              title={t.securityCheck}
-              src="/care-check"
-              sandbox="allow-scripts"
-              referrerPolicy="no-referrer"
-              width="100%"
-              height="90"
-              ref={frame}
+              site={captcha}
+              lang={lang}
+              onToken={(token) => setResponse({ retry, token })}
             />
             <input type="hidden" name="captchaToken" value={proof} />
           </>

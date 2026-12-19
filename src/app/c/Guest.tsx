@@ -1,4 +1,5 @@
 "use client";
+import Turnstile from "@/components/Turnstile";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
 import { copy, stamp, describe, type Board } from "@/modules/village/shared";
@@ -21,8 +22,7 @@ export default function Guest({
 }) {
   const active = useRef(false);
   const db = useRef<SupabaseClient | null>(null),
-    secret = useRef(""),
-    frame = useRef<HTMLIFrameElement>(null);
+    secret = useRef("");
   const [lang, setLang] = useState<Locale>("en"),
     [challenge, setChallenge] = useState("");
   const [board, show] = useState<Board>(),
@@ -64,6 +64,7 @@ export default function Guest({
   }
   useEffect(() => {
     const timer = setTimeout(async () => {
+      // Only the consent phase mounts Turnstile. Strip the fragment before entering it.
       const token = location.hash.slice(1);
       history.replaceState(history.state, "", "/c");
       if (token) setLang(language(token.slice(0, 2)));
@@ -103,14 +104,6 @@ export default function Guest({
         go("error");
       }
     }, 0);
-    function receive(e: MessageEvent) {
-      if (
-        frame.current &&
-        e.source === frame.current.contentWindow &&
-        typeof e.data === "string"
-      )
-        setChallenge(e.data);
-    }
     function hide() {
       if (document.visibilityState === "hidden") document.body.hidden = true;
       else {
@@ -130,11 +123,9 @@ export default function Guest({
     window.addEventListener("offline", offline);
     window.addEventListener("pageshow", restore);
     document.addEventListener("visibilitychange", hide);
-    window.addEventListener("message", receive);
     return () => {
       clearTimeout(timer);
       window.removeEventListener("offline", offline);
-      window.removeEventListener("message", receive);
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pageshow", restore);
       document.body.hidden = false;
@@ -195,16 +186,7 @@ export default function Guest({
         <section className="entry village">
           <h1>{t.consent}</h1>
           <p>{t.agree}</p>
-          {site && (
-            <iframe
-              ref={frame}
-              title={t.check}
-              width="100%"
-              height="90"
-              sandbox="allow-scripts"
-              src="/care-check"
-            />
-          )}
+          {site && <Turnstile site={site} lang={lang} onToken={setChallenge} />}
           <button
             className="primary"
             disabled={busy || (!!site && !challenge)}

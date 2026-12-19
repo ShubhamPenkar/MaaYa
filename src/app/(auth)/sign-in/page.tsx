@@ -12,7 +12,7 @@ export default async function Page({
       key={lang}
       lang={lang}
       ready={!!config()}
-      captcha={!!process.env.TURNSTILE_SITE_KEY}
+      captcha={process.env.TURNSTILE_SITE_KEY || ""}
     />
   );
 }
