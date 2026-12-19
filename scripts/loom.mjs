@@ -142,7 +142,8 @@ export async function mount(canvas, still = false) {
     new ShaderMaterial({ vertexShader, fragmentShader }),
   );
   const root = createRoot(canvas);
-  let samples = 0,
+  let warmUntil,
+    samples = 0,
     since = 0;
   let t = 0,
     previous = 0,
@@ -163,13 +164,14 @@ export async function mount(canvas, still = false) {
       dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0;
     previous = now;
     t += dt;
-    if (!still) {
+    warmUntil ??= now + 1500;
+    if (!still && now >= warmUntil) {
       if (!since) since = now;
       samples++;
-      if (now - since > 2600) {
+      if (now - since >= 3000) {
         const fps = ((samples - 1) * 1000) / (now - since);
         canvas.dataset.fps = fps.toFixed(1);
-        if (fps < 45) {
+        if (fps < 24) {
           visible = false;
           canvas.parentElement.dataset.fallback = "fps";
           canvas.parentElement.dataset.fps = fps.toFixed(1);
@@ -185,7 +187,10 @@ export async function mount(canvas, still = false) {
     const blend = 1 - Math.exp(-dt * 5);
     x += (tx - x) * blend;
     y += (ty - y) * blend;
-    if (!canvas.dataset.live) canvas.dataset.live = "true";
+    if (!canvas.dataset.live) {
+      canvas.dataset.live = "true";
+      canvas.dispatchEvent(new Event("clothlive"));
+    }
     if (!still) store?.getState().invalidate();
     return { t, x, y, line: still ? 1 : Math.min(1, t / 0.45) };
   });

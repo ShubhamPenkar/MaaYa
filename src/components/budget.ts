@@ -4,15 +4,14 @@ export type Hardware = Navigator & {
   connection?: Network;
 };
 let webgl: boolean | undefined;
-export function eligible() {
+export function staticReason() {
   const n = navigator as Hardware;
-  if (
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    n.connection?.saveData ||
-    (n.deviceMemory ?? 8) <= 4 ||
-    n.hardwareConcurrency <= 4
-  )
-    return false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return "reduced-motion";
+  if (n.connection?.saveData) return "save-data";
+  if (n.deviceMemory !== undefined && n.deviceMemory < 4)
+    return `memory=${n.deviceMemory}`;
+  if (n.hardwareConcurrency < 4) return `cores=${n.hardwareConcurrency}`;
   if (webgl === undefined) {
     try {
       const gl = document
@@ -24,5 +23,9 @@ export function eligible() {
       webgl = false;
     }
   }
-  return webgl;
+  return webgl ? undefined : "no-webgl";
+}
+
+export function eligible() {
+  return staticReason() === undefined;
 }
