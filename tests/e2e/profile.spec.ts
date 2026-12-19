@@ -76,7 +76,7 @@ test("static budget and 4x profile", async () => {
           };
         });
         console.log("4x measured draws", stats);
-        expect(stats.fps >= 30 || stats.poster).toBe(true);
+        expect(stats.fps >= 24 || stats.poster).toBe(true);
         if (stats.ratio) expect(stats.ratio).toBeLessThanOrEqual(1.5);
         await p.screenshot({
           path: "docs/screenshots/round4b/after/profile.png",

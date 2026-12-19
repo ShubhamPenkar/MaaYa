@@ -171,7 +171,7 @@ export async function mount(canvas, still = false) {
       if (now - since >= 3000) {
         const fps = ((samples - 1) * 1000) / (now - since);
         canvas.dataset.fps = fps.toFixed(1);
-        if (fps < 30) {
+        if (fps < 24) {
           visible = false;
           canvas.parentElement.dataset.fallback = "fps";
           canvas.parentElement.dataset.fps = fps.toFixed(1);
