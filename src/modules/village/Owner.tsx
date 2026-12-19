@@ -1,5 +1,8 @@
 "use client";
 import "./village.css";
+import Link from "next/link";
+import { path } from "@/i18n/routes";
+import { reminders } from "@/modules/planner/actions";
 import {
   useState,
   useCallback,
@@ -136,7 +139,7 @@ function useSave() {
     fail("failed");
     return null;
   }
-  return { busy, error, save };
+  return { busy, error, save, reset: () => fail("") };
 }
 export default function Village({ lang }: Props) {
   const t = copy[lang],
@@ -204,6 +207,12 @@ export default function Village({ lang }: Props) {
                     {t.last} · {stamp(g.last_activity, lang, true)}
                   </p>
                 )}
+                <HelperTasks
+                  lang={lang}
+                  data={data}
+                  grant={g}
+                  reload={reload}
+                />
                 <div className="flex gap-3 mt-3">
                   <button onClick={() => open(p, g)}>{t.renew}</button>
                   {!g.revoked_at && (
@@ -386,7 +395,7 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
         }}
       >
         <Share2 size={15} />
-        {label}
+        {t.hand}
       </button>
       {open && (
         <Sheet
@@ -430,30 +439,18 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
                       ))}
                     </select>
                   </label>
-                  <label>
-                    {t.publicTitle}
-                    <input
-                      name="title"
-                      autoComplete="off"
-                      required
-                      maxLength={120}
-                    />
-                  </label>
-                  <label>
-                    {t.due}
-                    <input
-                      name="due"
-                      type="datetime-local"
-                      defaultValue={india(Date.parse(due)).slice(0, 16)}
-                      required
-                    />
-                  </label>
+                  <TaskFields lang={lang} due={due} />
                   <button className="primary" disabled={busy}>
                     {label}
                   </button>
                 </form>
               ) : (
-                <p>{t.none}</p>
+                <p>
+                  {t.none}{" "}
+                  <Link className="primary" href={path(lang, 4)}>
+                    {messages[lang].nav[4]}
+                  </Link>
+                </p>
               )}
               {task && (
                 <button
@@ -473,5 +470,203 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
         </Sheet>
       )}
     </span>
+  );
+}
+
+function TaskFields({
+  lang,
+  title = "",
+  due,
+}: Props & { title?: string; due?: string }) {
+  const t = copy[lang];
+  return (
+    <>
+      <label>
+        {t.publicTitle}
+        <input
+          name="title"
+          required
+          maxLength={120}
+          pattern={String.raw`.*\S.*`}
+          autoComplete="off"
+          defaultValue={title}
+          aria-describedby="task-hint"
+        />
+      </label>
+      <small id="task-hint">{t.hint}</small>
+      <label>
+        {t.due}
+        <input
+          name="due"
+          type="datetime-local"
+          required
+          min={due ? undefined : india().slice(0, 10) + "T00:00"}
+          defaultValue={india(due ? Date.parse(due) : Date.now() + 3600000)}
+        />
+      </label>
+    </>
+  );
+}
+
+function HelperTasks({
+  lang,
+  data,
+  grant,
+  reload,
+}: Props & { data: Data; grant: Grant; reload: () => Promise<void> }) {
+  const t = copy[lang],
+    m = messages[lang];
+  const [open, show] = useState(false),
+    [selected, select] = useState("");
+  const [creating, setCreating] = useState(false),
+    [createError, setError] = useState(false);
+  const { busy: assigning, error, save, reset } = useSave();
+  const busy = creating || assigning;
+  const active = state(grant) === "active";
+  const tasks = data.tasks.filter(
+    (a) => contact(data, a.invite_id)?.id === grant.caregiver_id,
+  );
+  const reminder = data.open.find((r) => r.id === selected);
+  const [created, setCreated] = useState<Data["open"][number]>();
+  const source = created ?? reminder;
+  return (
+    <>
+      {tasks.map((a) => (
+        <div className="helperTask" key={a.id}>
+          <div>
+            <strong>{a.public_title}</strong>
+            <small>
+              {stamp(a.due_at, lang, true)} · <b>{t[a.status]}</b>
+            </small>
+          </div>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              if (await save({ op: "cancel", reminder: a.reminder_id }))
+                await reload();
+            }}
+          >
+            {m.cancel}
+          </button>
+        </div>
+      ))}
+      {!open && error && <p role="alert">{m.failed}</p>}
+      {active && (
+        <button
+          className="giveTask primary"
+          disabled={busy}
+          onClick={() => {
+            select("");
+            setCreated(undefined);
+            setError(false);
+            reset();
+            show(true);
+          }}
+        >
+          {t.give}
+        </button>
+      )}
+      {open && (
+        <Sheet
+          title={t.give}
+          lang={lang}
+          busy={busy}
+          error={createError ? "failed" : error}
+          close={() => {
+            reset();
+            show(false);
+          }}
+        >
+          <form
+            className="village"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy || !active || (selected && !source)) return;
+              const form = new FormData(e.currentTarget);
+              const title = String(form.get("title")).trim(),
+                due = String(form.get("due"));
+              const [date, time] = due.split("T");
+              let id = source?.id;
+              if (!id) {
+                setCreating(true);
+                setError(false);
+                try {
+                  const result = await reminders({
+                    op: "save",
+                    title,
+                    date,
+                    time,
+                  });
+                  const row = result.rows?.[0];
+                  if (!row) throw Error();
+                  id = row.id;
+                  setCreated(row);
+                } catch {
+                  setError(true);
+                  return;
+                } finally {
+                  setCreating(false);
+                }
+              }
+              const assigned = await save({
+                op: "assign",
+                link: grant.id,
+                reminder: id,
+                title,
+                due: new Date(due + "+05:30").toISOString(),
+              });
+              if (assigned) show(false);
+              await reload();
+            }}
+          >
+            <fieldset disabled={busy}>
+              <legend>
+                {contact(data, grant.id)?.alias} · {grant.child_alias}
+              </legend>
+              {!created && (
+                <label>
+                  {t.reminder}
+                  <select
+                    value={selected}
+                    onChange={(e) => {
+                      select(e.target.value);
+                      setError(false);
+                    }}
+                  >
+                    <option value="">{t.newTask}</option>
+                    {data.open.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.title}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {created && !busy ? (
+                <p role="status">{t.retryTask}</p>
+              ) : !selected ? (
+                <small>{t.also}</small>
+              ) : (
+                data.tasks.some((a) => a.reminder_id === selected) && (
+                  <p>{t.replace}</p>
+                )
+              )}
+              <TaskFields
+                key={selected}
+                lang={lang}
+                title={source?.title}
+                due={source?.due_at}
+              />
+              <button
+                className="primary"
+                disabled={!active || (!!selected && !source)}
+              >
+                {busy ? m.working : t.give}
+              </button>
+            </fieldset>
+          </form>
+        </Sheet>
+      )}
+    </>
   );
 }

@@ -157,7 +157,12 @@ export async function mockSession(simulateFailure = true) {
       if (req.method === "GET" && !url.searchParams.has("id"))
         return reply(
           url.searchParams.get("deleted_at") === "is.null"
-            ? table.filter((r) => !r.deleted_at)
+            ? table.filter(
+                (r) =>
+                  !r.deleted_at &&
+                  (url.searchParams.get("completed_at") !== "is.null" ||
+                    !r.completed_at),
+              )
             : table,
         );
       const idx = table.findIndex(

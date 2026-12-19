@@ -22,7 +22,7 @@ export async function household(mode: "village" | "today" | "log") {
     const ctx = await owner();
     if (!ctx) return null;
     const { db, id } = ctx;
-    const [people, links, kids, tasks, events] = await Promise.all([
+    const [people, links, kids, tasks, events, open] = await Promise.all([
       db
         .from("caregivers")
         .select("id,alias,relationship,locale")
@@ -43,7 +43,7 @@ export async function household(mode: "village" | "today" | "log") {
             .eq("user_id", id)
             .returns<{ id: string; display_name: string }[]>()
         : null,
-      mode === "today"
+      mode !== "log"
         ? db
             .from("task_assignments")
             .select("id,invite_id,reminder_id,status,due_at,public_title")
@@ -61,9 +61,21 @@ export async function household(mode: "village" | "today" | "log") {
             .order("started_at", { ascending: false })
             .returns<(Care & { invite_id: string; child_id: string })[]>()
         : null,
+      mode === "village"
+        ? db
+            .from("reminders")
+            .select("id,title,due_at")
+            .eq("user_id", id)
+            .is("completed_at", null)
+            .is("deleted_at", null)
+            .order("due_at")
+            .returns<{ id: string; title: string; due_at: string }[]>()
+        : null,
     ]);
-    if ([people, links, kids, tasks, events].some((r) => r?.error)) return null;
+    if ([people, links, kids, tasks, events, open].some((r) => r?.error))
+      return null;
     return {
+      open: open?.data ?? [],
       people: people.data ?? [],
       links: links.data ?? [],
       kids: kids?.data ?? [],

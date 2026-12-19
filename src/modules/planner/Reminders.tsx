@@ -213,7 +213,6 @@ export default function Reminders({
           <strong>
             <span>{r.title}</span>
             {k === "overdue" && <small>{t.overdue}</small>}
-            <Hand lang={lang} id={r.id} due={r.due_at} />
           </strong>
           <div>
             <button
@@ -239,6 +238,7 @@ export default function Reminders({
               <span className="sr-only">{t.remove}</span>
             </button>
           </div>
+          {!r.completed_at && <Hand lang={lang} id={r.id} due={r.due_at} />}
         </motion.div>
       </div>
     );
