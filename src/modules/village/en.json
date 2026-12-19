@@ -32,7 +32,7 @@
   "revoke": "Revoke",
   "confirm": "Stop access to the log and tasks now?",
   "renew": "Renew",
-  "renewHint": "The old link and its task access will stop. Reassign any open tasks.",
+  "renewHint": "The old link will stop working. Open tasks will move when the helper opens the new link and accepts access.",
   "consent": "Help with care",
   "agree": "By continuing, you agree to a separate session on this device. You can see one child's last 24 hours of care and your tasks. The parent sees what you log under your link. Access lasts up to 7 days.",
   "continue": "Continue",
@@ -76,5 +76,7 @@
   "sleeping": "Sleeping since {time}",
   "hours": "h",
   "minutes": "m",
-  "also": "This also adds a reminder to Today."
+  "also": "This also adds a reminder to Today.",
+  "waiting": "Waiting for {name} to open the new link",
+  "ended": "Link ended — reassign"
 }

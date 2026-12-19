@@ -285,6 +285,23 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
       .getByRole("button", { name: "Revoke" })
       .click();
     await expect(page.getByText(/Revoked ·/)).toBeVisible();
+    const aai = page.getByRole("article").filter({ hasText: "Aai" });
+    const ended = "Link ended — reassign";
+    const waiting = "Waiting for Aai to open the new link";
+    await expect(aai.getByText(ended, { exact: true })).toBeVisible();
+    await page.goto("/today");
+    await expect(page.getByText(ended, { exact: true })).toBeVisible();
+    await expect(page.getByText(/Assigned to Aai/)).toHaveCount(0);
+    await page.goto("/my-village");
+    await aai.getByText("Renew", { exact: true }).click();
+    await modal.getByRole("button", { name: "Create link" }).click();
+    await expect(modal.getByText("Share on WhatsApp")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(aai.getByText(waiting, { exact: true })).toBeVisible();
+    await expect(rahul.getByText("Done", { exact: true })).toBeVisible();
+    await page.goto("/today");
+    await expect(page.getByText(waiting, { exact: true })).toBeVisible();
+    await expect(page.getByText(/Assigned to Aai/)).toHaveCount(0);
     await button(p, copy.mr.nappy).click();
     await expect(p.locator("main").getByRole("alert")).toHaveText(
       copy.mr.invalid,

@@ -36,6 +36,28 @@ function contact(data: Data, id: string) {
   const grant = data.links.find((l) => l.id === id);
   return data.people.find((p) => p.id === grant?.caregiver_id);
 }
+function taskLabel(
+  data: Data,
+  task: Data["tasks"][number],
+  lang: Locale,
+  showName = false,
+) {
+  const t = copy[lang];
+  if (task.status === "done") return t.done;
+  const invite = data.links.find((g) => g.id === task.invite_id);
+  const person = contact(data, task.invite_id);
+  if (!invite || !person) return t.ended;
+  if (state(invite) !== "active") {
+    // household returns newest first. Only a newer, unclaimed link can restore access.
+    const latest = data.links.find((g) => g.caregiver_id === person.id);
+    return latest && latest.id !== invite.id && state(latest) === "pending"
+      ? t.waiting.replace("{name}", person.alias)
+      : t.ended;
+  }
+  return showName
+    ? t.to.replace("{name}", person.alias) + " · " + t[task.status]
+    : t[task.status];
+}
 function useHome(mode: Mode) {
   const [data, set] = useState<Data | null>();
   const reload = useCallback(async () => {
@@ -382,12 +404,7 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
   const label = task ? t.reassign : t.hand;
   return (
     <span className="handoff">
-      {task && (
-        <small>
-          {t.to.replace("{name}", contact(data, task.invite_id)?.alias || "")} ·{" "}
-          {t[task.status]}
-        </small>
-      )}
+      {task && <small>{taskLabel(data, task, lang, true)}</small>}
       <button
         onClick={() => {
           share(undefined);
@@ -536,7 +553,7 @@ function HelperTasks({
           <div>
             <strong>{a.public_title}</strong>
             <small>
-              {stamp(a.due_at, lang, true)} · <b>{t[a.status]}</b>
+              {stamp(a.due_at, lang, true)} · <b>{taskLabel(data, a, lang)}</b>
             </small>
           </div>
           <button
