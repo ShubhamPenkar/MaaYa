@@ -1,10 +1,18 @@
 "use client";
 import "./village.css";
+import StitchStatus, {
+  helperTone,
+  Initial,
+  type StitchState,
+} from "@/components/StitchStatus";
+import Skeleton from "@/components/Skeleton";
+import CareRow from "./CareRow";
 import Link from "next/link";
 import { path } from "@/i18n/routes";
 import { reminders } from "@/modules/planner/actions";
 import {
   useState,
+  useRef,
   useCallback,
   useEffect,
   createContext,
@@ -18,7 +26,7 @@ import { india } from "@/validation/reminders";
 import {
   copy,
   relations,
-  describe,
+  relativeTime,
   stamp,
   type Grant,
   type Person,
@@ -36,58 +44,121 @@ function contact(data: Data, id: string) {
   const grant = data.links.find((l) => l.id === id);
   return data.people.find((p) => p.id === grant?.caregiver_id);
 }
-function taskLabel(
-  data: Data,
-  task: Data["tasks"][number],
-  lang: Locale,
-  showName = false,
-) {
-  const t = copy[lang];
-  if (task.status === "done") return t.done;
-  const invite = data.links.find((g) => g.id === task.invite_id);
-  const person = contact(data, task.invite_id);
-  if (!invite || !person) return t.ended;
-  if (state(invite) !== "active") {
-    // household returns newest first. Only a newer, unclaimed link can restore access.
-    const latest = data.links.find((g) => g.caregiver_id === person.id);
-    return latest && latest.id !== invite.id && state(latest) === "pending"
-      ? t.waiting.replace("{name}", person.alias)
-      : t.ended;
-  }
-  return showName
-    ? t.to.replace("{name}", person.alias) + " · " + t[task.status]
-    : t[task.status];
+function taskState(data: Data, task: Data["tasks"][number]): StitchState {
+  if (task.status === "done") return "done";
+  const invite = data.links.find((l) => l.id === task.invite_id);
+  if (!invite) return "ended";
+  if (state(invite) === "active") return task.status;
+  const latest = data.links.find((l) => l.caregiver_id === invite.caregiver_id);
+  return latest && state(latest) === "pending" ? "waiting" : "ended";
 }
-function useHome(mode: Mode) {
+function TaskMark({
+  data,
+  task,
+  lang,
+  showName = false,
+}: Props & { data: Data; task: Data["tasks"][number]; showName?: boolean }) {
+  const t = copy[lang],
+    person = contact(data, task.invite_id),
+    status = taskState(data, task);
+  const label =
+    status === "waiting"
+      ? t.waiting.replace("{name}", person?.alias ?? "")
+      : showName && person && (status === "assigned" || status === "accepted")
+        ? t.to.replace("{name}", () => person.alias) +
+          (status === "accepted" ? " · " + t[status] : "")
+        : t[status];
+  return (
+    <StitchStatus
+      state={status}
+      tone={person && helperTone(person.id)}
+      name={person?.alias}
+      label={label}
+    />
+  );
+}
+
+function useHome(mode: Mode, lang: Locale) {
   const [data, set] = useState<Data | null>();
+  const last = useRef<Data | null>(null);
+  const request = useRef(0);
+  const [toast, notify] = useState("");
   const reload = useCallback(async () => {
-    try {
-      set(await household(mode));
-    } catch {
-      set(null);
+    const sequence = ++request.current;
+    const next = await household(mode).catch(() => null);
+    if (sequence !== request.current) return;
+    const previous = last.current;
+    if (next && previous) {
+      const before = new Map(previous.tasks.map((a) => [a.id, a.status]));
+      const changes = next.tasks.flatMap((a) => {
+        const old = before.get(a.id),
+          person = contact(next, a.invite_id);
+        if (!old || old === a.status || !person || a.status === "assigned")
+          return [];
+        const message =
+          a.status === "accepted"
+            ? copy[lang].toastAccept
+            : copy[lang].toastDone;
+        return [
+          message
+            .replace("{name}", () => person.alias)
+            .replace("{title}", () => a.public_title),
+        ];
+      });
+      if (changes.length) notify(changes.join(" · "));
     }
-  }, [mode]);
+    last.current = next;
+    set(next);
+  }, [lang, mode]);
   useEffect(() => {
-    const timer = setTimeout(reload, 0);
-    window.addEventListener("focus", reload);
+    let interval: number | undefined;
+    function visible() {
+      window.clearInterval(interval);
+      if (document.hidden) return;
+      void reload();
+      interval = window.setInterval(() => {
+        if (!document.hidden) void reload();
+      }, 20000);
+    }
+    visible();
+    document.addEventListener("visibilitychange", visible);
     return () => {
-      clearTimeout(timer);
-      window.removeEventListener("focus", reload);
+      request.current++;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", visible);
     };
   }, [reload]);
-  return { data, reload };
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => notify(""), 4500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  return { data, reload, toast };
 }
 const Home = createContext<ReturnType<typeof useHome> | null>(null);
 type Props = { lang: Locale };
+export function TaskUpdates({ lang }: Props) {
+  const { toast } = useHome("today", lang);
+  return toast ? (
+    <p role="status" className="notice taskToast">
+      {toast}
+    </p>
+  ) : null;
+}
 export function Sharing({
   children,
   lang,
   mode,
 }: Props & { children: ReactNode; mode: Mode }) {
-  const home = useHome(mode);
+  const home = useHome(mode, lang);
   return (
     <Home.Provider value={home}>
       {children}
+      {home.toast && (
+        <p role="status" className="notice taskToast">
+          {home.toast}
+        </p>
+      )}
       {home.data === null && (
         <p role="alert">
           {messages[lang].listError}{" "}
@@ -166,7 +237,21 @@ function useSave() {
 export default function Village({ lang }: Props) {
   const t = copy[lang],
     m = messages[lang];
-  const { data, reload } = useHome("village");
+  const { data, reload, toast } = useHome("village", lang);
+  const loaded = !!data;
+  useEffect(() => {
+    if (!loaded) return;
+    function jump() {
+      const el = document.getElementById(location.hash.slice(1));
+      if (el?.classList.contains("helperCard")) {
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "center" });
+      }
+    }
+    jump();
+    window.addEventListener("hashchange", jump);
+    return () => window.removeEventListener("hashchange", jump);
+  }, [loaded]);
   const [dialog, show] = useState<{
     p?: Person;
     g?: Grant;
@@ -188,6 +273,11 @@ export default function Village({ lang }: Props) {
   };
   return (
     <div className="records village">
+      {toast && (
+        <p className="notice taskToast" role="status">
+          {toast}
+        </p>
+      )}
       <section>
         <h2>{t.title}</h2>
         <p>{t.intro}</p>
@@ -198,7 +288,7 @@ export default function Village({ lang }: Props) {
             {m.listError} <button onClick={reload}>{m.retry}</button>
           </p>
         ) : (
-          <p role="status">{m.working}</p>
+          <Skeleton lang={lang} kind="helpers" />
         )
       ) : (
         <>
@@ -214,10 +304,24 @@ export default function Village({ lang }: Props) {
             const g = data.links.find((l) => l.caregiver_id === p.id);
             if (!g) return null;
             return (
-              <article className="entry" key={p.id}>
-                <small>
-                  {t[state(g)]} · {m.names[p.locale]}
-                </small>
+              <article
+                className="entry stitched helperCard"
+                key={p.id}
+                id={"helper-" + p.id}
+                tabIndex={-1}
+              >
+                <StitchStatus
+                  state={
+                    state(g) === "active"
+                      ? "accepted"
+                      : state(g) === "pending"
+                        ? "waiting"
+                        : "ended"
+                  }
+                  tone={helperTone(p.id)}
+                  name={p.alias}
+                  label={t[state(g)] + " · " + m.names[p.locale]}
+                />
                 <h3>
                   {p.alias} · {t[p.relationship]}
                 </h3>
@@ -356,7 +460,7 @@ export default function Village({ lang }: Props) {
                     <p>{t.limit}</p>
                   </aside>
                   <button className="primary" disabled={busy}>
-                    {busy ? m.working : t.make}
+                    {busy ? <Skeleton lang={lang} kind="inline" /> : t.make}
                   </button>
                 </form>
               )}
@@ -367,28 +471,100 @@ export default function Village({ lang }: Props) {
     </div>
   );
 }
+export function OnIt({ lang }: Props) {
+  const data = useContext(Home)?.data,
+    t = copy[lang];
+  if (!data?.people.length) return null;
+  return (
+    <section className="onIt">
+      <h3>{t.who}</h3>
+      <div>
+        {data.people.map((p) => {
+          const count = data.tasks.filter(
+            (a) =>
+              a.status !== "done" && contact(data, a.invite_id)?.id === p.id,
+          ).length;
+          return (
+            <Link
+              key={p.id}
+              href={path(lang, 4) + "#helper-" + p.id}
+              aria-label={
+                p.alias +
+                " · " +
+                count +
+                " " +
+                (count === 1 ? t.oneTask : t.count)
+              }
+            >
+              <Initial name={p.alias} tone={helperTone(p.id)} />
+              {p.alias}
+              <b>{count}</b>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 export function Log({ lang, child }: Props & { child: string }) {
   const home = useContext(Home),
     data = home?.data,
     t = copy[lang];
-  if (!data) return null;
+  if (!data)
+    return home?.data === undefined ? (
+      <Skeleton lang={lang} kind="log" />
+    ) : null;
   const events = data.events.filter((e) => e.child_id === child);
   return (
     <section className="village col-span-full">
       <h3>{t.log}</h3>
       {!events.length && <small>{t.empty}</small>}
-      {events.map((e) => (
-        <p key={e.id}>
-          {describe(e, lang)}{" "}
-          {e.invite_id && (
-            <small>
-              {t.via.replace("{name}", contact(data, e.invite_id)?.alias || "")}
-            </small>
-          )}
-        </p>
-      ))}
+      <ol className="careThread">
+        {events.map((e) => {
+          const person = e.invite_id && contact(data, e.invite_id);
+          return (
+            <CareRow event={e} key={e.id} lang={lang}>
+              {person && (
+                <small className="via">
+                  <Initial tone={helperTone(person.id)} name={person.alias} />
+                  {t.via.replace("{name}", person.alias)}
+                </small>
+              )}
+            </CareRow>
+          );
+        })}
+      </ol>
       <button onClick={home.reload}>{t.refresh}</button>
     </section>
+  );
+}
+export function ReminderMark({
+  lang,
+  id,
+  due,
+  done,
+  now,
+}: Props & { id: string; due: string; done: boolean; now: number }) {
+  const data = useContext(Home)?.data;
+  const task = data?.tasks.find((a) => a.reminder_id === id);
+  const t = copy[lang];
+  if (done) return <StitchStatus label={t.done} state="done" tone="#306446" />;
+  return (
+    <>
+      {data && task ? (
+        <TaskMark data={data} task={task} lang={lang} showName />
+      ) : (
+        <StitchStatus state="assigned" label={t.open} />
+      )}
+      {task?.status !== "done" && (
+        <span className="taskTime">
+          {relativeTime(due, lang, now)}
+          {task?.status === "accepted" &&
+            task.accepted_at &&
+            " · " + relativeTime(task.accepted_at, lang, now, true)}
+        </span>
+      )}
+    </>
   );
 }
 export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
@@ -404,7 +580,6 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
   const label = task ? t.reassign : t.hand;
   return (
     <span className="handoff">
-      {task && <small>{taskLabel(data, task, lang, true)}</small>}
       <button
         onClick={() => {
           share(undefined);
@@ -549,12 +724,19 @@ function HelperTasks({
   return (
     <>
       {tasks.map((a) => (
-        <div className="helperTask" key={a.id}>
+        <div className="helperTask stitched" key={a.id}>
           <div>
+            <TaskMark data={data} task={a} lang={lang} />
             <strong>{a.public_title}</strong>
             <small>
-              {stamp(a.due_at, lang, true)} · <b>{taskLabel(data, a, lang)}</b>
+              {stamp(a.due_at, lang, true)}
+              {a.status !== "done" && " · " + relativeTime(a.due_at, lang)}
             </small>
+            {a.status === "accepted" && a.accepted_at && (
+              <small>
+                {relativeTime(a.accepted_at, lang, Date.now(), true)}
+              </small>
+            )}
           </div>
           <button
             disabled={busy}
@@ -678,7 +860,7 @@ function HelperTasks({
                 className="primary"
                 disabled={!active || (!!selected && !source)}
               >
-                {busy ? m.working : t.give}
+                {busy ? <Skeleton lang={lang} kind="inline" /> : t.give}
               </button>
             </fieldset>
           </form>

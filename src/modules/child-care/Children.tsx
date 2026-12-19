@@ -79,6 +79,7 @@ export default function Children({ lang }: { lang: Locale }) {
       </h2>
       {notice && <Notice text={notice} reset={() => show("")} />}
       <RecordStatus
+        kind="child"
         lang={lang}
         busy={busy}
         error={draft || confirm ? "" : error}

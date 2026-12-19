@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { route } from "@/i18n/routes";
 import { messages } from "@/i18n/locales";
+import Skeleton from "@/components/Skeleton";
 import Tabs from "@/components/Tabs";
 import Touch from "@/components/Touch";
 
@@ -53,6 +54,8 @@ export default function Loading() {
                 <Bar />
               </div>
             </>
+          ) : i === 2 || i === 4 ? (
+            <Skeleton kind={i === 2 ? "child" : "helpers"} lang={lang} />
           ) : (
             <div className="empty waiting grid justify-items-center gap-5">
               <div className="hoop">
@@ -60,9 +63,6 @@ export default function Loading() {
               </div>
               <Bar className="w-1/3" />
               <Bar className="w-2/3" />
-              {i === 2 && (
-                <div className="h-12 w-40 rounded-control bg-indigo-soft" />
-              )}
             </div>
           )}
         </div>

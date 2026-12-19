@@ -29,7 +29,7 @@ export default function Daybreak({
 }: {
   initial: number;
   date: string;
-  next: string;
+  next: React.ReactNode;
   first: string;
   lang: Locale;
 }) {

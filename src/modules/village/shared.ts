@@ -39,6 +39,7 @@ export type Care = {
 };
 export type Task = {
   id: string;
+  accepted_at?: string | null;
   public_title: string;
   due_at: string;
   status: "assigned" | "accepted" | "done";
@@ -107,4 +108,30 @@ export function describe(e: Care, lang: Locale) {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+export function relativeTime(
+  iso: string,
+  lang: Locale,
+  now = Date.now(),
+  accepted = false,
+) {
+  const t = copy[lang],
+    delta = Date.parse(iso) - now;
+  const mins = Math.floor(Math.abs(delta) / 60000);
+  if (!mins) return accepted ? t.just : t.now;
+  const size = mins >= 1440 ? 1440 : mins >= 60 ? 60 : 1;
+  const amount = Math.floor(mins / size);
+  const unit =
+    size === 1440
+      ? t.day
+      : size === 60
+        ? lang === "hi" && amount === 1
+          ? "घंटा"
+          : t.hour
+        : t.minute;
+  const text = new Intl.NumberFormat(lang + "-IN").format(amount) + " " + unit;
+  return (accepted ? t.since : delta >= 0 ? t.future : t.past).replace(
+    "{time}",
+    text,
+  );
 }

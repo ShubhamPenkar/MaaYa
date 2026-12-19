@@ -1,25 +1,31 @@
 import { messages, type Locale } from "@/i18n/locales";
+import Skeleton, { type SkeletonKind } from "./Skeleton";
 export default function RecordStatus({
   lang,
   busy,
   error,
   retry,
   loaded,
+  kind = "wellbeing",
 }: {
   lang: Locale;
   busy: boolean;
   error: string;
   retry: () => void;
   loaded: boolean;
+  kind?: SkeletonKind;
 }) {
   const t = messages[lang];
   return (
     <>
-      {busy && (
-        <div role="status" className={loaded ? "sr-only" : "skeleton"}>
-          <span className="sr-only">{t.working}</span>
-        </div>
-      )}
+      {busy &&
+        (loaded ? (
+          <span className="sr-only" role="status">
+            {t.working}
+          </span>
+        ) : (
+          <Skeleton lang={lang} kind={kind} />
+        ))}
       {error === "failed" && (
         <p
           ref={(node) => {

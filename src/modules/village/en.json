@@ -78,5 +78,20 @@
   "minutes": "m",
   "also": "This also adds a reminder to Today.",
   "waiting": "Waiting for {name} to open the new link",
-  "ended": "Link ended — reassign"
+  "ended": "Link ended — reassign",
+  "who": "Who’s on it",
+  "open": "Open",
+  "self": "You",
+  "toastAccept": "{name} accepted ‘{title}’",
+  "toastDone": "{name} finished ‘{title}’",
+  "future": "in {time}",
+  "past": "overdue by {time}",
+  "since": "accepted {time} ago",
+  "minute": "min",
+  "hour": "h",
+  "day": "d",
+  "now": "now",
+  "just": "accepted just now",
+  "count": "open tasks",
+  "oneTask": "open task"
 }

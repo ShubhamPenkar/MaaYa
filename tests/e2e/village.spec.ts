@@ -38,11 +38,7 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
               last = start;
             const sample = () => {
               const now = performance.now();
-              if (
-                document
-                  .querySelector("main")
-                  ?.innerText.includes("Please wait")
-              )
+              if (document.querySelector("main [data-skeleton]"))
                 wait += now - last;
               last = now;
               if (
@@ -231,6 +227,21 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await expect(button(english, "Done")).toBeVisible();
     await button(page, "Refresh").click();
     await expect(rahul.getByText("Accepted", { exact: true })).toBeVisible();
+    await expect(
+      english.locator(".guestTask [data-stitch=accepted]"),
+    ).toHaveAccessibleName("You · Accepted");
+    if (process.env.STITCH_SHOTS) {
+      const small = info.project.name === "Mobile Chromium";
+      await english.setViewportSize({ width: small ? 375 : 1366, height: 900 });
+      await english.locator(".guestTask").screenshot({
+        path:
+          "docs/screenshots/round6h/" +
+          (small ? "375" : "desktop") +
+          "-guest.png",
+        scale: "css",
+        animations: "disabled",
+      });
+    }
     await button(english, "Done").click();
     await expect(button(english, "Done")).toHaveCount(0);
     await button(page, "Refresh").click();

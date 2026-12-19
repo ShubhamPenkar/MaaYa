@@ -1,0 +1,112 @@
+.stitched {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stitched.stitched {
+  padding-left: 38px;
+}
+.stitchStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.stitchRail {
+  position: absolute;
+  left: 17px;
+  top: 12px;
+  bottom: 13px;
+  width: 4px;
+  pointer-events: none;
+}
+.stitchRail > svg:first-child {
+  position: absolute;
+  inset: 0;
+}
+.sewn {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(currentColor 0 8px, transparent 8px 11px),
+    linear-gradient(currentColor, currentColor) center/1px 100% no-repeat;
+  border-radius: 4px;
+  transform-origin: top;
+}
+.stitchRail .needle,
+.stitchRail .threadKnot,
+.stitchRail .fray {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+}
+.stitchRail .needle {
+  top: 50%;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+}
+.needle svg {
+  transform: rotate(21deg);
+  margin-top: -6px;
+}
+.needle .helperInitial {
+  grid-row: 1;
+  z-index: 1;
+}
+.stitchRail .threadKnot {
+  top: 94%;
+  border-radius: 50%;
+}
+.stitchRail .fray {
+  top: 62%;
+}
+.helperInitial {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  border-radius: 50%;
+  font:
+    600 14px/1 var(--body),
+    var(--bodyIndic),
+    sans-serif;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stitched:has(> .stitchStatus[data-stitch="done"]),
+  .helperTask:has(> div > .stitchStatus[data-stitch="done"]) {
+    animation: stitchSettle 0.3s ease-out;
+  }
+  @keyframes stitchSettle {
+    from {
+      translate: 0 -3px;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+}
+
+.stitchRail > svg:first-child {
+  overflow: hidden;
+}
+.stitchStatus:is([data-stitch="ended"], [data-stitch="waiting"])
+  .stitchRail
+  > svg:first-child {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stitchStatus .sewn {
+    transform: scaleY(var(--stitched-length)) !important;
+  }
+}
+.daybreak section small {
+  color: inherit;
+}
