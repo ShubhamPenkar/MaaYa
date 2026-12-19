@@ -73,13 +73,14 @@ export default function Turnstile({
               reject();
               return;
             }
-            clearTimeout(timer);
             notify.current(token);
           },
           "error-callback": reject,
           "expired-callback": reject,
           "timeout-callback": reject,
         });
+        // Bound startup only. Turnstile controls the interactive challenge lifetime.
+        if (id) clearTimeout(timer);
       } catch {
         reject();
       }

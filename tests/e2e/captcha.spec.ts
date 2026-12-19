@@ -145,7 +145,37 @@ test.describe("direct Turnstile", () => {
     await expect(page.getByRole("button", { name: "Send code" })).toBeEnabled();
     expect(calls).toBe(2);
   });
-  test("widget without a token shows Retry after ten seconds", async ({
+  test("interactive widget accepts a token after 15 seconds without an error", async ({
+    page,
+  }) => {
+    await page.route("https://challenges.cloudflare.com/**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: `
+        window.turnstile = {
+          render(node, options) {
+            node.textContent = "Challenge ready"
+            setTimeout(() => options.callback("delayed-proof"), 15000)
+            return "interactive"
+          },
+          remove() {}
+        }
+      `,
+      }),
+    );
+    await page.goto("http://127.0.0.1:3198/sign-in");
+    await expect(page.getByText("Challenge ready")).toBeVisible();
+    const send = page.getByRole("button", { name: "Send code" });
+    const error = page.locator("main [role=alert]");
+    await expect(send).toBeDisabled();
+    await expect(send.or(error)).toBeEnabled({ timeout: 20000 });
+    await expect(error).toHaveCount(0);
+    await expect(page.locator("[name=captchaToken]")).toHaveValue(
+      "delayed-proof",
+    );
+    await expect(send).toBeEnabled();
+  });
+  test("render without a widget id shows Retry after ten seconds", async ({
     page,
   }) => {
     await page.route("https://challenges.cloudflare.com/**", (route) =>
@@ -153,7 +183,7 @@ test.describe("direct Turnstile", () => {
         contentType: "application/javascript",
         body: `
  let attempts=0
- window.turnstile={render(node,opts){if(++attempts===2)opts.callback("solved");return "test"},remove(){}}
+ window.turnstile={render(node,opts){if(++attempts===1)return;opts.callback("solved");return "test"},remove(){}}
  `,
       }),
     );
