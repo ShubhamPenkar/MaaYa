@@ -542,3 +542,89 @@ it("deleting a caregiver retains shared history but removes tasks and all guest 
     ).rows,
   ).toHaveLength(1);
 });
+
+async function renewAndClaim() {
+  const replacement = "mr." + "r".repeat(43);
+  const hash = createHash("sha256").update(replacement).digest("hex");
+  await mother();
+  const renewed = await value(
+    `village_invite((select caregiver_id from caregiver_invites where id='${link}'),'${child}',null,null,null,'${hash}')`,
+  );
+  await login();
+  expect(await call()).toBeNull();
+  await login(old, true, randomUUID());
+  expect(await value(`claim_invite('${replacement}','bad')`)).toBe(false);
+  await mother();
+  expect(
+    await value(
+      `exists(select from task_assignments where invite_id='${renewed}')`,
+    ),
+  ).toBe(false);
+  await login(old, true, randomUUID());
+  expect(await value(`claim_invite('${replacement}','v1')`)).toBe(true);
+  return renewed;
+}
+
+it.each(["assigned", "accepted", "done", "cancelled"])(
+  "renewal preserves %s status and only transfers open tasks",
+  async (status) => {
+    await bound();
+    await assign();
+    const task = (await call()).tasks[0];
+    if (status === "accepted" || status === "done")
+      await call("accept", task.id);
+    if (status === "done") await call("done", task.id);
+    if (status === "cancelled") {
+      await mother();
+      expect(await value(`village_assign('${rem}',null,null,null)`)).toBe(true);
+    }
+    const renewed = await renewAndClaim();
+    const open = status === "assigned" || status === "accepted";
+    expect(
+      (await call()).tasks.map(({ id, status }) => ({ id, status })),
+    ).toEqual(open ? [{ id: task.id, status }] : []);
+    await mother();
+    expect(
+      (
+        await db.query(
+          `select invite_id,status from task_assignments where id='${task.id}'`,
+        )
+      ).rows,
+    ).toEqual([{ invite_id: open ? renewed : link, status }]);
+  },
+);
+
+it.each(["another caregiver", "another owner"])(
+  "renewal cannot move a task belonging to %s",
+  async (scope) => {
+    await bound();
+    const foreign = scope === "another owner";
+    const parent = foreign ? other : owner;
+    const siblingToken = "mr." + "z".repeat(43);
+    const hash = createHash("sha256").update(siblingToken).digest("hex");
+    await login(parent, false);
+    const unrelated = await value(
+      `village_invite(null,'${foreign ? foreignChild : child}','Aai','mother','mr','${hash}')`,
+    );
+    await login(old, true, randomUUID());
+    expect(await value(`claim_invite('${siblingToken}','v1')`)).toBe(true);
+    await login(parent, false);
+    const id = randomUUID();
+    await db.exec(
+      `insert into reminders(id,user_id,title,due_at) values ('${id}','${parent}','Separate',now())`,
+    );
+    expect(
+      await value(`village_assign('${id}','${unrelated}','Separate',now())`),
+    ).toBe(true);
+    await assign();
+    const task = (await call()).tasks[0];
+    await renewAndClaim();
+    expect((await call()).tasks.map((t) => t.id)).toEqual([task.id]);
+    await login(parent, false);
+    expect(
+      await value(
+        `(select invite_id from task_assignments where reminder_id='${id}')`,
+      ),
+    ).toBe(unrelated);
+  },
+);
