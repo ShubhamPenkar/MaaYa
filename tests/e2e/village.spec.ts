@@ -27,6 +27,46 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
   }
   const button = (p: Page, name: string) =>
     p.getByRole("button", { name, exact: true });
+  async function measure(route: string, selector: string) {
+    await page.locator('nav a[href="/' + route + '"]').waitFor();
+    const stats = await page.evaluate(
+      ({ route, selector }) =>
+        new Promise<{ navigationMs: number; waitMs: number }>(
+          (resolve, reject) => {
+            const start = performance.now();
+            let wait = 0,
+              last = start;
+            const sample = () => {
+              const now = performance.now();
+              if (
+                document
+                  .querySelector("main")
+                  ?.innerText.includes("Please wait")
+              )
+                wait += now - last;
+              last = now;
+              if (
+                location.pathname === "/" + route &&
+                document.querySelector(selector)?.getClientRects().length
+              ) {
+                resolve({
+                  navigationMs: Math.round(now - start),
+                  waitMs: Math.round(wait),
+                });
+              } else if (now - start > 12000)
+                reject(Error("No data for " + route));
+              else requestAnimationFrame(sample);
+            };
+            document
+              .querySelector<HTMLAnchorElement>('nav a[href="/' + route + '"]')!
+              .click();
+            requestAnimationFrame(sample);
+          },
+        ),
+      { route, selector },
+    );
+    console.log(info.project.name, route, stats);
+  }
   async function invite(locale: "mr" | "en") {
     await page.goto("/my-village");
     await button(page, "Invite someone").click();
@@ -109,13 +149,21 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
       const tasks = tables.task_assignments.filter(
         (t) => t.invite_id === link?.id,
       );
-      if (input.action === "accept" && tasks.length)
-        tasks[0].status = "accepted";
+      const task = tasks.find((t) => t.id === input.target);
+      if (task && input.action === "accept" && task.status === "assigned")
+        task.status = "accepted";
+      if (task && input.action === "done" && task.status === "accepted")
+        task.status = "done";
       return reply({
         locale: lang,
         alias: "Tara",
         events: tables.care_events,
-        tasks,
+        tasks: tasks.map(({ id, public_title, due_at, status }) => ({
+          id,
+          public_title,
+          due_at,
+          status,
+        })),
       });
     });
     const response = await p.goto(url);
@@ -138,6 +186,13 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await page.locator("[name=token]").fill("123456");
     await page.locator("form button").press("Enter");
     await page.waitForURL("**/preferences*");
+    await page.goto("/today");
+    await button(page, "Hand it off").click();
+    await page
+      .getByRole("dialog")
+      .getByRole("link", { name: /my village/i })
+      .click();
+    await expect(page).toHaveURL(/\/my-village$/);
     const p = await guest(await invite("mr"), "mr");
     await button(p, copy.mr.left).click();
     await expect(p.getByText(new RegExp(copy.mr.recent))).toBeVisible();
@@ -146,14 +201,64 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await expect(page.getByText("Recorded via Aai’s link")).toBeVisible();
     const english = await guest(await invite("en"), "en");
     await snap(english, "caregiver-en");
-    await english.close();
+
     await page.reload();
     await expect(
       page.getByText("Active ·", { exact: false }).first(),
     ).toBeVisible();
     await snap(page, "owner-village");
+    await measure("today", ".threadCard .handoff button");
+    await measure("my-little-one", ".childCard .village");
+    await measure("my-village", ".giveTask");
+    const rahul = page.getByRole("article").filter({ hasText: "Rahul" });
+    const sheet = page.getByRole("dialog");
+    await rahul.getByText("Give a task").click();
+    await sheet
+      .getByLabel("Reminder")
+      .selectOption({ label: "Private calendar note" });
+    await expect(sheet.getByLabel(/Shared title/)).toHaveValue(
+      "Private calendar note",
+    );
+    await sheet.getByLabel(/Shared title/).fill("Collect parcel");
+    await sheet.getByRole("button", { name: "Give a task" }).click();
+    await expect(rahul.getByText("Assigned", { exact: true })).toBeVisible();
+    await button(english, "Refresh").click();
+    await expect(english.getByText("Collect parcel")).toBeVisible();
+    await expect(english.locator("main")).not.toContainText(
+      "Private calendar note",
+    );
+    await button(english, "Accept").click();
+    await expect(button(english, "Done")).toBeVisible();
+    await button(page, "Refresh").click();
+    await expect(rahul.getByText("Accepted", { exact: true })).toBeVisible();
+    await button(english, "Done").click();
+    await expect(button(english, "Done")).toHaveCount(0);
+    await button(page, "Refresh").click();
+    await expect(rahul.getByText("Done", { exact: true })).toBeVisible();
+    await rahul.getByText("Give a task").click();
+    await expect(sheet.getByLabel("Reminder")).toHaveValue("");
+    await sheet.getByLabel(/Shared title/).fill("Buy fruit");
+    await sheet.getByRole("button", { name: "Give a task" }).click();
+    await expect(rahul.getByText("Buy fruit")).toBeVisible();
+    expect(
+      tables.reminders.filter((r) => r.title === "Buy fruit"),
+    ).toHaveLength(1);
+    await button(english, "Refresh").click();
+    await expect(english.getByText("Buy fruit")).toBeVisible();
+    await rahul
+      .locator(".helperTask")
+      .filter({ hasText: "Buy fruit" })
+      .getByText("Cancel", { exact: true })
+      .click();
+    await expect(rahul.getByText("Buy fruit")).toHaveCount(0);
+    await button(english, "Refresh").click();
+    await expect(english.getByText("Buy fruit")).toHaveCount(0);
+    await english.close();
     await page.goto("/today");
-    await button(page, "Hand it off").click();
+    await page
+      .getByRole("group", { name: "Buy fruit" })
+      .getByRole("button", { name: "Hand it off" })
+      .click();
     const modal = page.getByRole("dialog");
     await modal.locator("select").selectOption({ label: "Aai · Tara" });
     const title = modal.getByLabel(/Shared title/);

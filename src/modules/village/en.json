@@ -66,5 +66,15 @@
   "refresh": "Refresh",
   "empty": "No entries yet",
   "exit": "Leave this session",
-  "check": "Security check"
+  "check": "Security check",
+  "give": "Give a task",
+  "reminder": "Reminder",
+  "newTask": "New task",
+  "hint": "Only this title and due time are shared. Remove any private details.",
+  "replace": "This replaces the current assignment.",
+  "retryTask": "Reminder saved. Retry assigning it here.",
+  "sleeping": "Sleeping since {time}",
+  "hours": "h",
+  "minutes": "m",
+  "also": "This also adds a reminder to Today."
 }

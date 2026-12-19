@@ -59,6 +59,46 @@ export function stamp(time: string, lang: Locale, date = false) {
 }
 export function describe(e: Care, lang: Locale) {
   const t = copy[lang];
+  if (e.kind === "sleep") {
+    const clock = new Intl.DateTimeFormat(lang + "-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+    const parts = (date: string) => clock.formatToParts(new Date(date));
+    const start = parts(e.started_at);
+    const render = (items: Intl.DateTimeFormatPart[]) =>
+      items
+        .map((p) => p.value)
+        .join("")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    if (!e.ended_at) return t.sleeping.replace("{time}", render(start));
+    const end = parts(e.ended_at);
+    const period = (items: Intl.DateTimeFormatPart[]) =>
+      items.find((p) => p.type === "dayPeriod")?.value;
+    const from =
+      period(start) === period(end)
+        ? start.filter((p) => p.type !== "dayPeriod")
+        : start;
+    const mins = Math.max(
+      0,
+      Math.floor((Date.parse(e.ended_at) - Date.parse(e.started_at)) / 60000),
+    );
+    const number = new Intl.NumberFormat(lang + "-IN");
+    const duration = [
+      mins >= 60 && number.format(Math.floor(mins / 60)) + " " + t.hours,
+      (mins % 60 !== 0 || mins === 0) &&
+        number.format(mins % 60) + " " + t.minutes,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return (
+      t.sleep + " · " + render(from) + "–" + render(end) + " (" + duration + ")"
+    );
+  }
   return [
     t[e.kind],
     e.side && t[e.side],
