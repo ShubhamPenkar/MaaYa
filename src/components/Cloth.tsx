@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useMovement, listen, eligible } from "./movement";
+import { staticReason } from "./budget";
+import { clothDebug } from "./clothDebug";
 import type { Locale } from "@/i18n/locales";
 type View = {
   dispose(): void;
@@ -21,7 +23,10 @@ export default function Cloth({
     host = useRef<HTMLDivElement>(null);
   const [ask, setAsk] = useState(false);
   useEffect(() => {
-    if (!enabled || !host.current) return;
+    if (!enabled || !host.current) {
+      if (location.search.includes("cloth=debug")) clothDebug(staticReason());
+      return;
+    }
     const node = host.current;
     let waiting = false,
       dead = false,
@@ -30,14 +35,29 @@ export default function Cloth({
       unlisten: (() => void) | undefined;
     const canvas = document.createElement("canvas");
     const stop = () => {
+      if (dead) return;
       dead = true;
       scene?.dispose();
       canvas.remove();
       unlisten?.();
       setAsk(false);
     };
-    canvas.addEventListener("slowcloth", stop, { once: true });
-    canvas.addEventListener("webglcontextlost", stop, { once: true });
+    const fallback = (reason: string) => {
+      if (dead) return;
+      clothDebug(reason);
+      stop();
+    };
+    canvas.addEventListener("clothlive", () => clothDebug("live"), {
+      once: true,
+    });
+    canvas.addEventListener(
+      "slowcloth",
+      () => fallback(`fps=${node.dataset.fps}`),
+      { once: true },
+    );
+    canvas.addEventListener("webglcontextlost", () => fallback("no-webgl"), {
+      once: true,
+    });
     const update = async () => {
       const pause = !inView || document.hidden;
       if (dead) return;
@@ -67,7 +87,7 @@ export default function Cloth({
             ?.requestPermission,
         );
       } catch {
-        stop();
+        fallback("no-webgl");
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -80,6 +100,7 @@ export default function Cloth({
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
       stop();
+      clothDebug();
     };
   }, [enabled]);
   return (
