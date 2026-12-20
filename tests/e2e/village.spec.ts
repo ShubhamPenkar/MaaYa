@@ -38,11 +38,7 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
               last = start;
             const sample = () => {
               const now = performance.now();
-              if (
-                document
-                  .querySelector("main")
-                  ?.innerText.includes("Please wait")
-              )
+              if (document.querySelector("main [data-skeleton]"))
                 wait += now - last;
               last = now;
               if (
@@ -152,8 +148,10 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
       const task = tasks.find((t) => t.id === input.target);
       if (task && input.action === "accept" && task.status === "assigned")
         task.status = "accepted";
-      if (task && input.action === "done" && task.status === "accepted")
+      if (task && input.action === "done" && task.status === "accepted") {
         task.status = "done";
+        task.completed_at = new Date().toISOString();
+      }
       return reply({
         locale: lang,
         alias: "Tara",
@@ -204,7 +202,7 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
 
     await page.reload();
     await expect(
-      page.getByText("Active ·", { exact: false }).first(),
+      page.locator(".linkChip[data-link=active]").first(),
     ).toBeVisible();
     await snap(page, "owner-village");
     await measure("today", ".threadCard .handoff button");
@@ -231,10 +229,25 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await expect(button(english, "Done")).toBeVisible();
     await button(page, "Refresh").click();
     await expect(rahul.getByText("Accepted", { exact: true })).toBeVisible();
+    await expect(
+      english.locator(".guestTask [data-stitch=accepted]"),
+    ).toHaveAccessibleName("You · Accepted");
+    if (process.env.STITCH_SHOTS) {
+      const small = info.project.name === "Mobile Chromium";
+      await english.setViewportSize({ width: small ? 375 : 1366, height: 900 });
+      await english.locator(".guestTask").screenshot({
+        path:
+          "docs/screenshots/round6h/" +
+          (small ? "375" : "desktop") +
+          "-guest.png",
+        scale: "css",
+        animations: "disabled",
+      });
+    }
     await button(english, "Done").click();
     await expect(button(english, "Done")).toHaveCount(0);
     await button(page, "Refresh").click();
-    await expect(rahul.getByText("Done", { exact: true })).toBeVisible();
+    await expect(rahul.getByText("Done (1)", { exact: true })).toBeVisible();
     await rahul.getByText("Give a task").click();
     await expect(sheet.getByLabel("Reminder")).toHaveValue("");
     await sheet.getByLabel(/Shared title/).fill("Buy fruit");
@@ -284,7 +297,7 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
       .getByRole("dialog")
       .getByRole("button", { name: "Revoke" })
       .click();
-    await expect(page.getByText(/Revoked ·/)).toBeVisible();
+    await expect(page.locator(".linkChip[data-link=revoked]")).toBeVisible();
     const aai = page.getByRole("article").filter({ hasText: "Aai" });
     const ended = "Link ended — reassign";
     const waiting = "Waiting for Aai to open the new link";
@@ -298,7 +311,7 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await expect(modal.getByText("Share on WhatsApp")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(aai.getByText(waiting, { exact: true })).toBeVisible();
-    await expect(rahul.getByText("Done", { exact: true })).toBeVisible();
+    await expect(rahul.getByText("Done (1)", { exact: true })).toBeVisible();
     await page.goto("/today");
     await expect(page.getByText(waiting, { exact: true })).toBeVisible();
     await expect(page.getByText(/Assigned to Aai/)).toHaveCount(0);

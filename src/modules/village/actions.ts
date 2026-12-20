@@ -43,14 +43,14 @@ export async function household(mode: "village" | "today" | "log") {
             .eq("user_id", id)
             .returns<{ id: string; display_name: string }[]>()
         : null,
-      mode !== "log"
-        ? db
-            .from("task_assignments")
-            .select("id,invite_id,reminder_id,status,due_at,public_title")
-            .eq("user_id", id)
-            .neq("status", "cancelled")
-            .returns<(Task & { invite_id: string; reminder_id: string })[]>()
-        : null,
+      db
+        .from("task_assignments")
+        .select(
+          "id,invite_id,reminder_id,status,due_at,public_title,accepted_at,completed_at",
+        )
+        .eq("user_id", id)
+        .neq("status", "cancelled")
+        .returns<(Task & { invite_id: string; reminder_id: string })[]>(),
       mode === "log"
         ? db
             .from("care_events")

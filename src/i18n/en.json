@@ -118,7 +118,7 @@
   "badTitle": "Enter a title of up to 120 characters.",
   "badDate": "Choose today or a later date.",
   "badTime": "Choose a valid time.",
-  "working": "Please wait…",
+  "working": "Loading…",
   "failed": "Couldn’t save. Please try again.",
   "retry": "Try again",
   "listError": "Couldn’t load this list.",

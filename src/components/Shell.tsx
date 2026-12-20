@@ -1,4 +1,4 @@
-import Village, { Sharing } from "@/modules/village/Owner";
+import Village, { Sharing, TaskUpdates } from "@/modules/village/Owner";
 import Touch from "./Touch";
 
 import { Clapperboard } from "lucide-react";
@@ -48,6 +48,7 @@ export default async function Shell({
         i={i}
       />
       <main>
+        {(i === 1 || i === 3) && <TaskUpdates lang={lang} />}
         {i === 0 && <Toast text={t("saved")} />}
         <h1 className="sr-only">{t("nav." + i)}</h1>
         {member && i === 1 ? (

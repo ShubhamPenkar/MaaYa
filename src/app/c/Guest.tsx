@@ -1,8 +1,17 @@
 "use client";
+import StitchStatus, { doneFeedback } from "@/components/StitchStatus";
+import Skeleton from "@/components/Skeleton";
+import CareRow from "@/modules/village/CareRow";
+import "@/modules/village/village.css";
 import Turnstile from "@/components/Turnstile";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState } from "react";
-import { copy, stamp, describe, type Board } from "@/modules/village/shared";
+import {
+  copy,
+  stamp,
+  relativeTime,
+  type Board,
+} from "@/modules/village/shared";
 import { language, messages, type Locale } from "@/i18n/locales";
 
 type Command = {
@@ -38,6 +47,7 @@ export default function Guest({
     const client = db.current;
     if (!client || lock.current) return;
     lock.current = true;
+    if (cmd.action === "done") doneFeedback();
     wait(true);
     try {
       const { data, error } = await client.rpc("caregiver_space", cmd);
@@ -181,7 +191,11 @@ export default function Guest({
   return (
     <main className="village guest" lang={lang}>
       <b className="brand">{m.brand}</b>
-      {(phase === "loading" || busy) && <p role="status">{m.working}</p>}
+      {phase === "loading" ? (
+        <Skeleton kind="guest" lang={lang} />
+      ) : (
+        busy && <Skeleton kind="inline" lang={lang} />
+      )}
       {phase === "consent" && (
         <section className="entry village">
           <h1>{t.consent}</h1>
@@ -251,12 +265,18 @@ export default function Guest({
             <h2>{t.tasks}</h2>
             {!board.tasks.length && <p>{t.empty}</p>}
             {board.tasks.map((a) => (
-              <div key={a.id}>
+              <div key={a.id} className="guestTask stitched">
+                <StitchStatus
+                  state={a.status}
+                  label={t.self + " · " + t[a.status]}
+                  name={t.self}
+                />
                 <strong>{a.public_title}</strong>
-                <p>{stamp(a.due_at, lang, true)}</p>
-                {a.status === "done" ? (
-                  t.done
-                ) : (
+                <small>
+                  {stamp(a.due_at, lang, true)}
+                  {a.status !== "done" && " · " + relativeTime(a.due_at, lang)}
+                </small>
+                {a.status !== "done" && (
                   <button
                     disabled={busy}
                     onClick={() =>
@@ -275,22 +295,20 @@ export default function Guest({
           <section className="entry village">
             <h2>{t.log}</h2>
             {!board.events.length && <p>{t.empty}</p>}
-            {board.events.map((e) => (
-              <div
-                className="flex justify-between items-center gap-2"
-                key={e.id}
-              >
-                <span>{describe(e, lang)}</span>
-                {e.mine && Date.now() - Date.parse(e.started_at) < 900000 && (
-                  <button
-                    disabled={busy}
-                    onClick={() => perform({ action: "undo", target: e.id })}
-                  >
-                    {t.undo}
-                  </button>
-                )}
-              </div>
-            ))}
+            <ol className="careThread">
+              {board.events.map((e) => (
+                <CareRow key={e.id} event={e} lang={lang}>
+                  {e.mine && Date.now() - Date.parse(e.started_at) < 900000 && (
+                    <button
+                      disabled={busy}
+                      onClick={() => perform({ action: "undo", target: e.id })}
+                    >
+                      {t.undo}
+                    </button>
+                  )}
+                </CareRow>
+              ))}
+            </ol>
           </section>
           <button disabled={busy} onClick={() => perform()}>
             {t.refresh}

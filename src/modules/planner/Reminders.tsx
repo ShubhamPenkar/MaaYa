@@ -1,5 +1,8 @@
 "use client";
-import { Hand } from "@/modules/village/Owner";
+import Skeleton from "@/components/Skeleton";
+import { doneFeedback } from "@/components/StitchStatus";
+import { relativeTime } from "@/modules/village/shared";
+import { Hand, ReminderMark, OnIt } from "@/modules/village/Owner";
 import Daybreak from "@/components/Daybreak";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
@@ -51,9 +54,9 @@ export default function Reminders({
     show("");
     const previous = rows;
     if (cmd.op === "delete") set(rows?.filter((x) => x.id !== cmd.id));
+    if (cmd.op === "done") doneFeedback();
     if (cmd.op === "done" && enabled) {
       tie(cmd.id);
-      navigator.vibrate?.(10);
     }
     if ((!enabled && cmd.op === "done") || cmd.op === "undo")
       set(
@@ -156,17 +159,7 @@ export default function Reminders({
   const next = sorted.find(
     (r) => !r.completed_at && Date.parse(r.due_at) >= now,
   );
-  const minutes = next ? Math.ceil((Date.parse(next.due_at) - now) / 60000) : 0;
-  const relative = new Intl.RelativeTimeFormat(lang + "-IN", {
-    style: "short",
-  }).format(
-    minutes < 60
-      ? minutes
-      : minutes < 1440
-        ? Math.round(minutes / 60)
-        : Math.round(minutes / 1440),
-    minutes < 60 ? "minute" : minutes < 1440 ? "hour" : "day",
-  );
+  const relative = next ? relativeTime(next.due_at, lang, now) : "";
   function card(r: Reminder) {
     const k = group(r, now);
     return (
@@ -206,10 +199,17 @@ export default function Reminders({
           {r.completed_at && <Check size={15} />}
         </span>
         <motion.div
-          className="threadCard"
+          className="threadCard stitched"
           layoutId={enabled ? "rem-" + r.id : undefined}
           transition={spring}
         >
+          <ReminderMark
+            lang={lang}
+            id={r.id}
+            due={r.due_at}
+            done={!!r.completed_at || knot === r.id}
+            now={now}
+          />
           <strong>
             <span>{r.title}</span>
             {k === "overdue" && <small>{t.overdue}</small>}
@@ -317,21 +317,26 @@ export default function Reminders({
             : ""
         }
         next={
-          !rows
-            ? busy
-              ? t.working
-              : ""
-            : next
-              ? t.nextUp +
-                " · " +
-                next.title +
-                " · " +
-                clock.format(Date.parse(next.due_at)) +
-                " · " +
-                relative
-              : t.calm
+          !rows ? (
+            busy ? (
+              <Skeleton lang={lang} kind="inline" />
+            ) : (
+              ""
+            )
+          ) : next ? (
+            t.nextUp +
+            " · " +
+            next.title +
+            " · " +
+            clock.format(Date.parse(next.due_at)) +
+            " · " +
+            relative
+          ) : (
+            t.calm
+          )
         }
       />
+      <OnIt lang={lang} />
       <div className="records planner" aria-busy={busy}>
         <h2 className="sr-only" ref={heading} tabIndex={-1}>
           {t.reminders}
@@ -341,7 +346,8 @@ export default function Reminders({
         )}
         <RecordStatus
           lang={lang}
-          busy={busy && !!rows}
+          kind="today"
+          busy={busy}
           error={draft ? "" : error}
           loaded={!!rows}
           retry={() => run({ op: "list" })}
@@ -438,20 +444,22 @@ export default function Reminders({
             </button>
           </div>
         )}
-        <div className="timeline">
-          <svg className="thread" aria-hidden>
-            <line
-              x1="2"
-              x2="2"
-              y1="0"
-              y2="100%"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeDasharray="5 5"
-            />
-          </svg>
-          {events.sort((a, b) => a.at - b.at).map((e) => e.node)}
-        </div>
+        {rows && (
+          <div className="timeline">
+            <svg className="thread" aria-hidden>
+              <line
+                x1="2"
+                x2="2"
+                y1="0"
+                y2="100%"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeDasharray="5 5"
+              />
+            </svg>
+            {events.sort((a, b) => a.at - b.at).map((e) => e.node)}
+          </div>
+        )}
         {rows && (
           <details>
             <summary>
