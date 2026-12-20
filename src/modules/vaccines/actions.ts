@@ -4,7 +4,7 @@ import { z } from "zod";
 import { client } from "@/lib/supabase/server";
 import { locales } from "@/i18n/locales";
 import { india } from "@/validation/reminders";
-import { at, tracker, validGiven, type RecordRow } from "./tracker";
+import { at, canMarkAll, tracker, validGiven, type RecordRow } from "./tracker";
 import { schedule, version } from "./schedules/in-uip-2026";
 import { copy } from "./copy";
 
@@ -77,7 +77,7 @@ export async function vaccines(child: string, locale: string, input: Command) {
     ]);
 
     const plan = plans.data[0];
-    const planId = plan?.id ?? child_id;
+    const planId = plan?.id ?? randomUUID();
     // Legacy plans used the birthday as anchor. Only visit-based plans have a
     // reliable tracking date. Never infer overdue history from the birthday.
     const template = version + ":visits";
@@ -110,6 +110,7 @@ export async function vaccines(child: string, locale: string, input: Command) {
       );
       if (
         visits.length !== selected.length ||
+        (cmd.op === "all" && !canMarkAll(visits[0], today)) ||
         (cmd.op === "catchup" && visits.some((v) => v.date >= today))
       )
         return null;

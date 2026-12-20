@@ -15,8 +15,10 @@ test("375px visits: catch up, all given, partly given, private reminder, doctor 
     tables.children.push({
       id: randomUUID(),
       display_name: "Kiah",
-      born_on: day(-62),
+      born_on: day(-63),
     });
+    const child = tables.children[0].id;
+    tables.care_plans.push({ id: child, child_id: child, kind: "other" });
     await page.goto("/sign-in");
     await page.getByLabel("Email", { exact: true }).fill(email);
     const click = (name: string) =>
@@ -85,16 +87,33 @@ test("375px visits: catch up, all given, partly given, private reminder, doctor 
         behavior: "instant",
       }),
     );
+    const thread = page.locator(".visitThread");
+    await expect(thread).not.toContainText("10 weeks");
+    const rows = thread.locator(".visitRow > summary");
+    await expect(rows).toHaveCount(6);
     await shot("03-thread");
+    await rows.first().click();
+    const future = card("14 weeks");
+    await expect(future).toBeVisible();
+    await expect(future.getByText("All given")).toHaveCount(0);
+    await future.getByText("View doses").click();
+    await future.getByRole("button", { name: /Oral polio/ }).click();
+    await expect(dialog.getByLabel("Given on")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await rows.first().click();
     await page.getByText(/^Later visits/).click();
     await click("Remind me");
     await expect(
       page.getByRole("status").filter({ hasText: "Reminder set" }),
     ).toBeVisible();
+    expect(tables.care_plans).toHaveLength(2);
+    expect(tables.care_plans[0]).toMatchObject({ kind: "other", id: child });
+    expect(tables.care_plans[1].id).not.toBe(child);
     expect(tables.reminders[0]).toMatchObject({
       source: "vaccination",
       template_key: "opv-2",
-      care_plan_id: tables.care_plans[0].id,
+      care_plan_id: tables.care_plans[1].id,
     });
     const id = tables.reminders[0].id;
     await card("10 weeks").getByText("All given").click();
@@ -103,6 +122,9 @@ test("375px visits: catch up, all given, partly given, private reminder, doctor 
     await click("Save");
     await page.getByText("Done (3)", { exact: true }).click();
     await expect(card("10 weeks")).toContainText("Done");
+    expect(tables.care_plans).toHaveLength(2);
+    expect(tables.care_plans[0]).toMatchObject({ kind: "other", id: child });
+    expect(tables.care_plans[1].id).not.toBe(child);
     expect(tables.reminders[0]).toMatchObject({ id, template_key: "opv-3" });
     const box = card("10 weeks").getByRole("checkbox", { name: /Oral polio/ });
     await expect(box).toBeChecked();

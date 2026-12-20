@@ -144,6 +144,44 @@
   display: block;
   margin-bottom: 12px;
 }
+.visitKnot:has(.visitRow) {
+  margin-bottom: 0;
+}
+.visitKnot:has(.visitRow)::before {
+  top: 16px;
+}
+.vaccines .visitRow > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 44px;
+  padding: 5px 0;
+  list-style: none;
+  border-bottom: var(--edge);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.visitRow > summary::-webkit-details-marker {
+  display: none;
+}
+.visitRow > summary strong {
+  color: var(--i);
+}
+.visitRow > summary svg {
+  flex: none;
+  margin: 0;
+  color: var(--i);
+}
+.visitRow[open] > summary svg {
+  transform: rotate(180deg);
+}
+@media (max-width: 420px) {
+  .vaccines .visitRow > summary {
+    font-size: 13px;
+  }
+}
 .visitKnot:before,
 .visitHere:before {
   content: "";

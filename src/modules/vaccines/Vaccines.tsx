@@ -13,7 +13,7 @@ import { messages, type Locale } from "@/i18n/locales";
 import { age } from "@/validation/children";
 import { copy } from "./copy";
 import { vaccines, type Command } from "./actions";
-import { at, defaultGiven, type Dose, type Visit } from "./tracker";
+import { at, canMarkAll, defaultGiven, type Dose, type Visit } from "./tracker";
 import "./vaccines.css";
 
 type Form =
@@ -89,6 +89,12 @@ export default function Vaccines({
     const label = (v: Visit) => t.labels[v.index];
     const count = (n: number) =>
       n === 1 ? t.one : t.count.replace("{n}", num(n));
+    const shortDate = new Intl.DateTimeFormat(lang + "-IN", {
+      day: "numeric",
+      month: "numeric",
+      year: "2-digit",
+      timeZone: "UTC",
+    });
     function customCard(d: Dose) {
       return (
         <button
@@ -155,7 +161,7 @@ export default function Vaccines({
               </button>
             ))}
           <div className="visitActions">
-            {!finished && (
+            {!finished && canMarkAll(v, today) && (
               <button
                 disabled={busy}
                 onClick={() => edit({ op: "all", visit: v })}
@@ -235,15 +241,29 @@ export default function Vaccines({
             <div className="visitThread">
               {visits.map((v) => (
                 <Fragment key={v.date}>
-                  <div className="visitKnot">
-                    {later.includes(v) ? (
-                      card(v)
-                    ) : (
-                      <small>
-                        {label(v)} · {t[v.status]}
-                      </small>
-                    )}
-                  </div>
+                  {v !== main && (
+                    <div className="visitKnot">
+                      {later.includes(v) ? (
+                        <details className="visitRow">
+                          <summary>
+                            <span>
+                              <strong>{label(v)}</strong> ·{" "}
+                              <time dateTime={v.when} title={date(v.when)}>
+                                {shortDate.format(new Date(v.when))}
+                              </time>{" "}
+                              · {count(v.items.length)} · {t[v.status]}
+                            </span>
+                            <ChevronDown size={14} aria-hidden />
+                          </summary>
+                          {card(v)}
+                        </details>
+                      ) : (
+                        <small>
+                          {label(v)} · {t[v.status]}
+                        </small>
+                      )}
+                    </div>
+                  )}
                   {v.index === marker && (
                     <strong className="visitHere">
                       {t.here.replace("{name}", name)}

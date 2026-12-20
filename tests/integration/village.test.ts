@@ -667,3 +667,18 @@ it("requires a nonblank custom label exclusively for custom doses", async () => 
     await db.exec("rollback to invalid");
   }
 });
+it("keeps a vaccination plan independent of another plan for the same child", async () => {
+  await mother();
+  const { rows } = await db.query<{
+    id: string;
+    kind: string;
+  }>(`insert into care_plans(child_id,kind)
+values ('${child}','vaccination'), ('${child}','wellbeing') returning id,kind`);
+  expect(new Set(rows.map((row) => row.id)).size).toBe(2);
+  expect(rows.every((row) => row.id !== child)).toBe(true);
+  expect(
+    await value(
+      `(select id from care_plans where user_id=auth.uid() and child_id='${child}' and kind='vaccination')`,
+    ),
+  ).toBe(rows.find((row) => row.kind === "vaccination")?.id);
+});

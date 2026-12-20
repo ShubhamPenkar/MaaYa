@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import {
   at,
+  canMarkAll,
   tracker,
   validGiven,
   type RecordRow,
@@ -12,6 +13,10 @@ import {
 const state = (code: string, today: string, rows: RecordRow[] = []) =>
   tracker("2024-01-31", today, rows, "en").doses.find((d) => d.code === code)
     ?.state;
+it("allows bulk completion through day seven across a month boundary", () => {
+  expect(canMarkAll({ when: "2028-03-01" }, "2028-02-23")).toBe(true);
+  expect(canMarkAll({ when: "2028-03-02" }, "2028-02-23")).toBe(false);
+});
 it("covers unique vaccine codes, with only JE district-specific", () => {
   expect(new Set(schedule.map((d) => d.code)).size).toBe(27);
   expect(schedule.filter((d) => d.endemicOnly).map((d) => d.code)).toEqual([

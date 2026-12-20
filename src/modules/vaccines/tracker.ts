@@ -116,6 +116,8 @@ export function tracker(
   return { doses, next, visits };
 }
 export type Visit = ReturnType<typeof tracker>["visits"][number];
+export const canMarkAll = (visit: Pick<Visit, "when">, today: string) =>
+  visit.when <= at(today, { days: 7 });
 export const defaultGiven = (due: string, today: string) =>
   due < today ? due : today;
 export const validGiven = (date: string, birth: string, today: string) =>
