@@ -117,7 +117,7 @@
   --rail-fill: white;
 }
 .stitchStatus[data-stitch="accepted"] {
-  --rail-fill: color-mix(in srgb, currentColor 8%, white);
+  --rail-fill: #f6e2c7;
 }
 .stitchStatus[data-stitch="done"] {
   --rail-fill: #eef5ef;
