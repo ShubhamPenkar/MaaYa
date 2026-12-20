@@ -65,6 +65,7 @@ export async function household(mode: "village" | "today" | "log") {
         ? db
             .from("reminders")
             .select("id,title,due_at")
+            .or("source.is.null,source.neq.vaccination")
             .eq("user_id", id)
             .is("completed_at", null)
             .is("deleted_at", null)
@@ -122,6 +123,15 @@ export async function change(input: z.input<typeof command>) {
         token_hash: createHash("sha256").update(token).digest("hex"),
       });
       return data && !error ? token : null;
+    }
+    if (c.op === "assign") {
+      const { data } = await db
+        .from("reminders")
+        .select("source")
+        .eq("user_id", ctx.id)
+        .eq("id", c.reminder)
+        .single();
+      if (!data || data.source === "vaccination") return null;
     }
     const r =
       c.op === "revoke"

@@ -16,6 +16,8 @@ export async function mockSession(simulateFailure = true) {
   const proofs: { otp?: string; verify?: string } = {};
   const tables: Record<string, Record<string, unknown>[]> = {
     reminders: [],
+    care_plans: [],
+    vaccination_records: [],
     children: [],
     caregivers: [],
     caregiver_invites: [],
@@ -144,6 +146,13 @@ export async function mockSession(simulateFailure = true) {
           const old = table.find((row) => row.entry_date === input.entry_date);
           if (old) return reply(Object.assign(old, input));
         }
+        const keys = url.searchParams.get("on_conflict")?.split(",");
+        if (keys) {
+          const match = table.find((row) =>
+            keys.every((k) => row[k] === input[k]),
+          );
+          if (match) return reply(Object.assign(match, input));
+        }
         const item = {
           created_at: new Date().toISOString(),
           id: crypto.randomUUID(),
@@ -160,10 +169,17 @@ export async function mockSession(simulateFailure = true) {
             ? table.filter(
                 (r) =>
                   !r.deleted_at &&
+                  (!url.searchParams.has("or") || r.source !== "vaccination") &&
                   (url.searchParams.get("completed_at") !== "is.null" ||
                     !r.completed_at),
               )
-            : table,
+            : table.filter((row) =>
+                ["child_id", "kind", "source", "care_plan_id"].every(
+                  (k) =>
+                    !url.searchParams.has(k) ||
+                    url.searchParams.get(k) === "eq." + row[k],
+                ),
+              ),
         );
       const idx = table.findIndex(
         (r) => "eq." + r.id === url.searchParams.get("id"),

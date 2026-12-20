@@ -1,0 +1,54 @@
+.childCard .vaccines {
+  width: 100%;
+  min-width: 0;
+  border-top: var(--edge);
+  margin-top: 12px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.vaccines summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 14px 4px;
+}
+.vaccines summary svg {
+  display: inline;
+  vertical-align: middle;
+  margin-inline-end: 8px;
+  color: var(--color-neem);
+}
+.vaccines details,
+.vaccines article {
+  border-top: var(--edge);
+}
+.vaccines article,
+.vaxNext {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+}
+.vaccines .vaxNext,
+.vaxLoading {
+  background: #eef5ef;
+  border-radius: 18px;
+  margin-bottom: 12px;
+  border-inline-start: 4px solid var(--color-neem);
+}
+.vaxLoading {
+  height: 100px;
+}
+.vaccines article > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vaccines small {
+  display: block;
+  margin-block: 6px;
+  line-height: 1.45;
+}
+.vaccines button {
+  max-width: 100%;
+  white-space: normal;
+  min-height: 44px;
+}

@@ -628,3 +628,42 @@ it.each(["another caregiver", "another owner"])(
     ).toBe(unrelated);
   },
 );
+it("keeps vaccination history private from other owners, guests and anon", async () => {
+  await mother();
+  await db.exec(
+    `insert into vaccination_records(child_id,schedule_version,item_code,custom_label) values ('${child}','custom','custom-${randomUUID()}','Private vaccine')`,
+  );
+  expect(
+    await value<number>("(select count(*)::int from vaccination_records)"),
+  ).toBe(1);
+  await bound();
+  expect(JSON.stringify(await call())).not.toContain("Private vaccine");
+  for (const actor of ["guest", "other", "anonymous owner", "anon"]) {
+    if (actor === "other") await login(other, false);
+    if (actor === "anonymous owner") await login(owner, true);
+    if (actor === "anon") await db.exec("reset role;set local role anon");
+    await denied("select * from vaccination_records");
+    await denied("update vaccination_records set completed_on=current_date");
+    await denied("delete from vaccination_records");
+    await denied(
+      `insert into vaccination_records(user_id,child_id,schedule_version,item_code) values ('${owner}','${child}','in-uip-2026','opv-1')`,
+    );
+  }
+});
+it("requires a nonblank custom label exclusively for custom doses", async () => {
+  await mother();
+  for (const pair of [
+    "'custom',null",
+    "'custom','   '",
+    "'custom',repeat('a',121)",
+    "'in-uip-2026','extra'",
+  ]) {
+    await db.exec("savepoint invalid");
+    await expect(
+      db.exec(
+        `insert into vaccination_records(child_id,item_code,schedule_version,custom_label) values ('${child}','abc',${pair})`,
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
+    await db.exec("rollback to invalid");
+  }
+});

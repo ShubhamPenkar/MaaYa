@@ -8,6 +8,7 @@ export type Reminder = {
   title: string;
   due_at: string;
   completed_at: string | null;
+  source?: string | null;
 };
 export type Command =
   | { op: "list" }
@@ -28,7 +29,7 @@ export async function reminders(
     if (id !== undefined && !z.uuid().safeParse(id).success) return fail;
     if (cmd.op === "list") {
       const { data, error } = await table
-        .select("id,title,due_at,completed_at")
+        .select("id,title,due_at,completed_at,source")
         .eq("user_id", owner)
         .is("deleted_at", null)
         .order("due_at");
@@ -43,7 +44,7 @@ export async function reminders(
       const { data, error } = await (
         deleting ? q.is("deleted_at", null) : q.not("deleted_at", "is", null)
       )
-        .select("id,title,due_at,completed_at")
+        .select("id,title,due_at,completed_at,source")
         .single();
       return error || !data ? fail : { rows: deleting ? [] : [data] };
     }
