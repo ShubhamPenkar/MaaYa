@@ -217,6 +217,7 @@ export default function Children({ lang }: { lang: Locale }) {
                   {t.remove}
                 </button>
                 <Vaccines
+                  name={k.display_name}
                   key={k.born_on}
                   child={k.id}
                   birth={k.born_on}

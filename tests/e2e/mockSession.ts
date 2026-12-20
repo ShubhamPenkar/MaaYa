@@ -132,6 +132,21 @@ export async function mockSession(simulateFailure = true) {
     if (table) {
       const owner = url.searchParams.get("user_id") === "eq." + user.id;
       if (req.method === "POST") {
+        if (Array.isArray(input) && table === tables.vaccination_records) {
+          if (input.some((row) => row.user_id !== user.id))
+            return reply({}, 403);
+          for (const row of input) {
+            const old = table.find(
+              (r) =>
+                r.child_id === row.child_id &&
+                r.item_code === row.item_code &&
+                r.schedule_version === row.schedule_version,
+            );
+            if (old) Object.assign(old, row);
+            else table.push({ ...row, id: crypto.randomUUID() });
+          }
+          return reply(null, 201);
+        }
         if (input.user_id !== user.id) return reply({}, 403);
         if (simulateFailure) {
           simulateFailure = false;
