@@ -238,7 +238,9 @@ export default function Reminders({
               <span className="sr-only">{t.remove}</span>
             </button>
           </div>
-          {!r.completed_at && <Hand lang={lang} id={r.id} due={r.due_at} />}
+          {!r.completed_at && r.source !== "vaccination" && (
+            <Hand lang={lang} id={r.id} due={r.due_at} />
+          )}
         </motion.div>
       </div>
     );

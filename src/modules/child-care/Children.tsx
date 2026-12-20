@@ -1,4 +1,5 @@
 "use client";
+import Vaccines from "@/modules/vaccines/Vaccines";
 import { Log } from "@/modules/village/Owner";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
@@ -215,6 +216,12 @@ export default function Children({ lang }: { lang: Locale }) {
                 >
                   {t.remove}
                 </button>
+                <Vaccines
+                  key={k.born_on}
+                  child={k.id}
+                  birth={k.born_on}
+                  lang={lang}
+                />
                 <Log lang={lang} child={k.id} />
               </motion.div>
             ))}{" "}
