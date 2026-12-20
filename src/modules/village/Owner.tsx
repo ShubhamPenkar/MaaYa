@@ -27,6 +27,7 @@ import {
   copy,
   relations,
   relativeTime,
+  recentDone,
   stamp,
   type Grant,
   type Person,
@@ -305,24 +306,17 @@ export default function Village({ lang }: Props) {
             if (!g) return null;
             return (
               <article
-                className="entry stitched helperCard"
+                className="entry helperCard"
                 key={p.id}
                 id={"helper-" + p.id}
                 tabIndex={-1}
               >
-                <StitchStatus
-                  state={
-                    state(g) === "active"
-                      ? "accepted"
-                      : state(g) === "pending"
-                        ? "waiting"
-                        : "ended"
-                  }
-                  tone={helperTone(p.id)}
-                  name={p.alias}
-                  label={t[state(g)] + " · " + m.names[p.locale]}
-                />
+                <span className="linkChip" data-link={state(g)}>
+                  {t[state(g)]}
+                </span>
+                <small className="helperLanguage">{m.names[p.locale]}</small>
                 <h3>
+                  <Initial name={p.alias} tone={helperTone(p.id)} />
                   {p.alias} · {t[p.relationship]}
                 </h3>
                 <p>
@@ -576,6 +570,7 @@ export function Hand({ lang, id, due }: Props & { id: string; due: string }) {
   const { busy, error, save } = useSave();
   if (!data) return null;
   const task = data.tasks.find((a) => a.reminder_id === id);
+  if (task?.status === "done") return null;
   const active = data.links.filter((g) => state(g) === "active");
   const label = task ? t.reassign : t.hand;
   return (
@@ -718,37 +713,64 @@ function HelperTasks({
   const tasks = data.tasks.filter(
     (a) => contact(data, a.invite_id)?.id === grant.caregiver_id,
   );
-  const reminder = data.open.find((r) => r.id === selected);
+  const completed = recentDone(tasks);
+  const finishedIds = new Set(
+    data.tasks.filter((t) => t.status === "done").map((t) => t.reminder_id),
+  );
+  const available = data.open.filter((r) => !finishedIds.has(r.id));
+  const reminder = available.find((r) => r.id === selected);
   const [created, setCreated] = useState<Data["open"][number]>();
   const source = created ?? reminder;
   return (
     <>
-      {tasks.map((a) => (
-        <div className="helperTask stitched" key={a.id}>
-          <div>
-            <TaskMark data={data} task={a} lang={lang} />
-            <strong>{a.public_title}</strong>
-            <small>
-              {stamp(a.due_at, lang, true)}
-              {a.status !== "done" && " · " + relativeTime(a.due_at, lang)}
-            </small>
-            {a.status === "accepted" && a.accepted_at && (
+      {tasks
+        .filter((a) => a.status !== "done")
+        .map((a) => (
+          <div className="helperTask stitched" key={a.id}>
+            <div>
+              <TaskMark data={data} task={a} lang={lang} />
+              <strong>{a.public_title}</strong>
               <small>
-                {relativeTime(a.accepted_at, lang, Date.now(), true)}
+                {stamp(a.due_at, lang, true)}
+                {" · " + relativeTime(a.due_at, lang)}
               </small>
-            )}
+              {a.status === "accepted" && a.accepted_at && (
+                <small>
+                  {relativeTime(a.accepted_at, lang, Date.now(), true)}
+                </small>
+              )}
+            </div>
+            <button
+              disabled={busy}
+              onClick={async () => {
+                if (await save({ op: "cancel", reminder: a.reminder_id }))
+                  await reload();
+              }}
+            >
+              {m.cancel}
+            </button>
           </div>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              if (await save({ op: "cancel", reminder: a.reminder_id }))
-                await reload();
-            }}
-          >
-            {m.cancel}
-          </button>
-        </div>
-      ))}
+        ))}
+      {completed.length > 0 && (
+        <details className="helperDone">
+          <summary>
+            {t.done} ({completed.length})
+          </summary>
+          {completed.map((a) => (
+            <div className="helperTask stitched" key={a.id}>
+              <div>
+                <TaskMark data={data} task={a} lang={lang} />
+                <strong>{a.public_title}</strong>
+                <small>
+                  <time dateTime={a.completed_at}>
+                    {stamp(a.completed_at, lang, true)}
+                  </time>
+                </small>
+              </div>
+            </div>
+          ))}
+        </details>
+      )}
       {!open && error && <p role="alert">{m.failed}</p>}
       {active && (
         <button
@@ -833,7 +855,7 @@ function HelperTasks({
                     }}
                   >
                     <option value="">{t.newTask}</option>
-                    {data.open.map((r) => (
+                    {available.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.title}
                       </option>

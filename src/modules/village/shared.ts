@@ -39,6 +39,7 @@ export type Care = {
 };
 export type Task = {
   id: string;
+  completed_at?: string | null;
   accepted_at?: string | null;
   public_title: string;
   due_at: string;
@@ -134,4 +135,14 @@ export function relativeTime(
     "{time}",
     text,
   );
+}
+export function recentDone<T extends Task>(tasks: T[], now = Date.now()) {
+  return tasks
+    .filter(
+      (task): task is T & { completed_at: string } =>
+        task.status === "done" &&
+        !!task.completed_at &&
+        Date.parse(task.completed_at) > now - 86400000,
+    )
+    .sort((a, b) => Date.parse(b.completed_at) - Date.parse(a.completed_at));
 }

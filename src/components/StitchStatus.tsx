@@ -1,4 +1,5 @@
 "use client";
+import { Check, Hourglass, Unlink } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { spring } from "./movement";
 import "./stitch-status.css";
@@ -6,7 +7,7 @@ import "./stitch-status.css";
 export type StitchState =
   "assigned" | "accepted" | "done" | "waiting" | "ended";
 export const tones = [
-  "#24305e",
+  "#35607b",
   "#306446",
   "#75520c",
   "#644684",
@@ -50,20 +51,37 @@ type Props = {
 export default function StitchStatus({
   state,
   label,
-  tone = "var(--i)",
+  tone = tones[0],
   name,
 }: Props) {
   const reduced = useReducedMotion();
   const fray = state === "waiting" || state === "ended";
   const length =
-    state === "done" ? 1 : state === "accepted" ? 0.5 : fray ? 0.62 : 0;
+    state === "done"
+      ? 1
+      : state === "accepted"
+        ? 0.5
+        : state === "waiting"
+          ? 0.62
+          : state === "ended"
+            ? 0.3
+            : 0;
   return (
     <span
       className="stitchStatus"
       data-stitch={state}
       role="img"
       aria-label={label}
-      style={{ color: tone }}
+      style={{
+        color:
+          state === "done"
+            ? "#28573d"
+            : state === "waiting"
+              ? "#75520c"
+              : state === "ended"
+                ? "#47536a"
+                : tone,
+      }}
     >
       <span aria-hidden className="stitchRail">
         <svg width="4" height="100%">
@@ -71,10 +89,10 @@ export default function StitchStatus({
             d="M2 1V3000"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="4"
             strokeDasharray="5 7"
             strokeLinecap="round"
-            opacity=".76"
+            opacity="1"
           />
         </svg>
         <motion.span
@@ -126,6 +144,15 @@ export default function StitchStatus({
         )}
       </span>
       {name && state !== "accepted" && <Initial name={name} tone={tone} />}
+      {state === "done" && (
+        <Check className="taskGlyph" aria-hidden size={18} strokeWidth={3} />
+      )}
+      {state === "waiting" && (
+        <Hourglass className="taskGlyph" aria-hidden size={17} />
+      )}
+      {state === "ended" && (
+        <Unlink className="taskGlyph" aria-hidden size={17} />
+      )}
       <span>{label}</span>
     </span>
   );

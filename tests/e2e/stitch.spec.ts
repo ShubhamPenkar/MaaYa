@@ -35,6 +35,7 @@ test("stitch cards, visible polling, notifications and helper navigation", async
     public_title: "Buy diapers",
     due_at: iso(125),
     accepted_at: null as string | null,
+    completed_at: null as string | null,
   };
   tables.children.push({ id: kid, display_name: "Tara", born_on: null });
   tables.reminders.push({
@@ -87,6 +88,7 @@ test("stitch cards, visible polling, notifications and helper navigation", async
       });
   }
   const card = page.locator(".helperCard");
+  const samples: Record<string, string> = {};
   async function check(state: string, label: string) {
     const status = card.locator(".helperTask [data-stitch=" + state + "]");
     await expect(status).toHaveAttribute("aria-label", label);
@@ -100,7 +102,9 @@ test("stitch cards, visible polling, notifications and helper navigation", async
           ? 0.5
           : state === "done"
             ? 1
-            : 0.62;
+            : state === "ended"
+              ? 0.3
+              : 0.62;
     await expect
       .poll(() =>
         status
@@ -110,7 +114,19 @@ test("stitch cards, visible polling, notifications and helper navigation", async
           ),
       )
       .toBeCloseTo(expected, 2);
+    await expect(card.locator(":scope > .stitchStatus")).toHaveCount(0);
+    await expect(card.locator(".linkChip")).toHaveText(
+      state === "waiting"
+        ? "Pending"
+        : state === "ended"
+          ? "Expired"
+          : "Active",
+    );
+    await expect(status.locator(".stitchRail")).toHaveCSS("width", "4px");
     await shot(state, card);
+    samples[state] = await status.evaluate(
+      (el) => el.closest(".helperTask")!.outerHTML,
+    );
   }
   try {
     await page.goto("/sign-in");
@@ -150,6 +166,7 @@ test("stitch cards, visible polling, notifications and helper navigation", async
       document.dispatchEvent(new Event("visibilitychange"));
     });
     task.status = "done";
+    task.completed_at = iso(0);
     const posts: string[] = [];
     page.on("request", (r) => {
       if (r.method() === "POST") posts.push(r.url());
@@ -168,8 +185,37 @@ test("stitch cards, visible polling, notifications and helper navigation", async
       "Sasha finished ‘Buy diapers’",
     );
 
+    const history = card.locator(".helperDone");
+    await expect(history.locator("summary")).toHaveText("Done (1)");
+    await expect(history.locator(".helperTask")).toBeHidden();
+    await shot("collapsed", card);
+    await history.locator("summary").click();
+    await expect(history.locator("button")).toHaveCount(0);
+    await expect(history.locator(".taskGlyph")).toBeVisible();
     await check("done", "Done");
     await expect(card.locator(".helperTask .threadKnot")).toBeVisible();
+    for (const [title, mins] of [
+      ["Oldest", -120],
+      ["Expired", -1441],
+      ["Middle", -60],
+    ] as const) {
+      tables.task_assignments.push({
+        ...task,
+        id: randomUUID(),
+        reminder_id: randomUUID(),
+        public_title: title,
+        completed_at: iso(mins),
+      });
+    }
+    await page.getByRole("button", { name: "Refresh" }).click();
+    await expect(history.locator("summary")).toHaveText("Done (3)");
+    await expect(history.locator("strong")).toHaveText([
+      "Buy diapers",
+      "Middle",
+      "Oldest",
+    ]);
+    expect(tables.task_assignments).toHaveLength(4);
+    tables.task_assignments.splice(1);
     await page.emulateMedia({ reducedMotion: "reduce" });
     tables.task_assignments[0] = {
       ...task,
@@ -189,6 +235,39 @@ test("stitch cards, visible polling, notifications and helper navigation", async
     tables.caregiver_invites[0].deadline = iso(-2);
     await page.getByRole("button", { name: "Refresh" }).click();
     await check("ended", "Link ended — reassign");
+    // Arrange copies of rendered task cards only in this isolated visual test.
+    await page.evaluate(
+      ({ samples, mobile }) => {
+        const grid = document.createElement("section");
+        grid.id = "state-grid";
+        grid.className = "village";
+        grid.style.cssText =
+          "display:grid;grid-template-columns:repeat(" +
+          (mobile ? 2 : 5) +
+          ", minmax(0,1fr));align-items:start;gap:10px;padding:10px;background:var(--paper);width:100%;";
+        for (const state of [
+          "assigned",
+          "accepted",
+          "waiting",
+          "ended",
+          "done",
+        ]) {
+          grid.insertAdjacentHTML("beforeend", samples[state]);
+        }
+        document.body.append(grid);
+      },
+      { samples, mobile },
+    );
+    const grid = page.locator("#state-grid");
+    await expect(grid.locator(".helperTask")).toHaveCount(5);
+    const fills = await grid
+      .locator(".stitchStatus")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => getComputedStyle(n, "::before").backgroundColor),
+      );
+    expect(new Set(fills).size).toBe(5);
+    await expect(grid).toHaveCSS("width", mobile ? "375px" : "1366px");
+    await shot("grid", grid);
     await page.goto("/my-little-one");
     await expect(page.locator(".careThread li")).toHaveCount(5);
     await expect(page.locator(".careThread")).toContainText("1 h 19 m");

@@ -46,7 +46,7 @@ export async function household(mode: "village" | "today" | "log") {
       db
         .from("task_assignments")
         .select(
-          "id,invite_id,reminder_id,status,due_at,public_title,accepted_at",
+          "id,invite_id,reminder_id,status,due_at,public_title,accepted_at,completed_at",
         )
         .eq("user_id", id)
         .neq("status", "cancelled")

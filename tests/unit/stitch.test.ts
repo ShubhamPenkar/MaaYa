@@ -5,9 +5,10 @@ import {
   helperTone,
   doneFeedback,
 } from "../../src/components/StitchStatus";
-import { relativeTime } from "../../src/modules/village/shared";
+import { relativeTime, recentDone } from "../../src/modules/village/shared";
 afterEach(() => vi.unstubAllGlobals());
 test("helper colours are stable with AA text contrast on white", () => {
+  expect(tones).not.toContain("#24305e");
   expect(new Set(tones).size).toBe(6);
   for (const tone of tones) {
     const [r, g, b] = tone
@@ -40,4 +41,25 @@ test("completion feedback is Android-only and respects reduced motion", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   doneFeedback();
   expect(vibrate).toHaveBeenCalledExactlyOnceWith(15);
+});
+test("helper history ends at exactly 24 h, keeps storage unchanged and sorts by completion", () => {
+  const now = Date.UTC(2026, 11, 20);
+  const items = [86400000, 86399999, 50, 1000].map((age) => ({
+    id: String(age),
+    completed_at: new Date(now - age).toISOString(),
+    public_title: "Test",
+    due_at: "",
+    status: "done" as const,
+  }));
+  expect(recentDone(items, now).map((task) => task.id)).toEqual([
+    "50",
+    "1000",
+    "86399999",
+  ]);
+  expect(items.map((task) => task.id)).toEqual([
+    "86400000",
+    "86399999",
+    "50",
+    "1000",
+  ]);
 });

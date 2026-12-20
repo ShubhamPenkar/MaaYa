@@ -4,6 +4,8 @@
   overflow-wrap: anywhere;
 }
 .stitched.stitched {
+  isolation: isolate;
+  background: white;
   padding-left: 38px;
 }
 .stitchStatus {
@@ -27,6 +29,7 @@
 .stitchRail > svg:first-child {
   position: absolute;
   inset: 0;
+  color: #73839b;
 }
 .sewn {
   position: absolute;
@@ -43,7 +46,7 @@
   position: absolute;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: white;
+  background: var(--rail-fill, white);
 }
 .stitchRail .needle {
   top: 50%;
@@ -109,4 +112,48 @@
 }
 .daybreak section small {
   color: inherit;
+}
+.stitchStatus {
+  --rail-fill: white;
+}
+.stitchStatus[data-stitch="accepted"] {
+  --rail-fill: color-mix(in srgb, currentColor 8%, white);
+}
+.stitchStatus[data-stitch="done"] {
+  --rail-fill: #eef5ef;
+}
+.stitchStatus[data-stitch="waiting"] {
+  --rail-fill: #fff4d9;
+}
+.stitchStatus[data-stitch="ended"] {
+  --rail-fill: #e7ebf3;
+}
+.stitchStatus[data-stitch="ended"] .fray {
+  top: 30%;
+}
+.stitchStatus::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: calc(var(--radius-card) - 1px);
+  background: var(--rail-fill);
+}
+.stitched.stitched:has([data-stitch="done"]) {
+  padding-block: 8px;
+  gap: 3px;
+}
+.stitchStatus .taskGlyph {
+  flex: none;
+}
+.stitchStatus[data-stitch="done"] .taskGlyph {
+  background: #28573d;
+  color: white;
+  border-radius: 50%;
+  padding: 2px;
+}
+.stitchStatus[data-stitch="done"] .stitchRail {
+  bottom: 10px;
+  top: 9px;
 }
