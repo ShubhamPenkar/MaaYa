@@ -22,10 +22,12 @@ export type RecordRow = {
   custom_label: string | null;
 };
 export type Dose = {
+  visit: string | null;
+  planned: string;
   code: string;
   title: string;
   date: string;
-  state: "due" | "overdue" | "upcoming" | "done" | "ask";
+  state: "unmarked" | "due" | "overdue" | "upcoming" | "done" | "ask";
   je: boolean;
   override: boolean;
 };
@@ -34,6 +36,7 @@ export function tracker(
   today: string,
   rows: RecordRow[],
   lang: Locale,
+  started = birth,
 ) {
   const doses = schedule.map((item): Dose => {
     const r = rows.find(
@@ -54,10 +57,14 @@ export function tracker(
         ? "ask"
         : today < date
           ? "upcoming"
-          : today < end
-            ? "due"
-            : "overdue";
+          : date < started && date < today
+            ? "unmarked"
+            : today < end
+              ? "due"
+              : "overdue";
     return {
+      visit: at(birth, item.due),
+      planned: date,
       code: item.code,
       title: item.name[lang] + " · " + item.doseLabel[lang],
       date: r?.completed_on ?? date,
@@ -67,23 +74,49 @@ export function tracker(
     };
   });
   for (const r of rows)
-    if (r.schedule_version === "custom" && r.custom_label && r.completed_on)
+    if (r.schedule_version === "custom" && r.custom_label)
       doses.push({
+        visit: null,
+        planned: r.due_on ?? today,
         code: r.item_code,
         title: r.custom_label,
-        date: r.completed_on,
-        state: "done",
+        date: r.completed_on ?? r.due_on ?? today,
+        state: r.completed_on ? "done" : "unmarked",
         je: false,
         override: false,
       });
-  doses.sort((a, b) => a.date.localeCompare(b.date));
-  // A district-only dose needs an explicit doctor date before auto-selection.
-  const eligible = doses.filter((d) => !d.je || d.override);
-  const next =
-    eligible.find((d) => d.state === "due") ??
-    eligible.find((d) => d.state === "upcoming") ??
-    eligible.find((d) => d.state === "overdue");
-  return { doses, next };
+
+  const dates = [...new Set(schedule.map((item) => at(birth, item.due)))];
+  const visits = dates.map((date, index) => {
+    const items = doses.filter((d) => d.visit === date);
+    const remaining = items
+      .filter((d) => d.state !== "done")
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const target = remaining.find(
+      (d) => d.state !== "ask" && (!d.je || d.override),
+    );
+    const status: Dose["state"] | "partial" = !remaining.length
+      ? "done"
+      : remaining.length < items.length
+        ? "partial"
+        : (target?.state ?? "ask");
+    return {
+      date,
+      index,
+      items,
+      target,
+      status,
+      when: target?.date ?? remaining[0]?.date ?? items[0].date,
+    };
+  });
+  const next = visits
+    .map((v) => v.target)
+    .filter((d): d is Dose => !!d)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  return { doses, next, visits };
 }
+export type Visit = ReturnType<typeof tracker>["visits"][number];
+export const defaultGiven = (due: string, today: string) =>
+  due < today ? due : today;
 export const validGiven = (date: string, birth: string, today: string) =>
   date >= birth && date <= today;

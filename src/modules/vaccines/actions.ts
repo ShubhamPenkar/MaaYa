@@ -4,12 +4,21 @@ import { z } from "zod";
 import { client } from "@/lib/supabase/server";
 import { locales } from "@/i18n/locales";
 import { india } from "@/validation/reminders";
-import { tracker, validGiven, type RecordRow } from "./tracker";
+import { at, tracker, validGiven, type RecordRow } from "./tracker";
 import { schedule, version } from "./schedules/in-uip-2026";
 import { copy } from "./copy";
 
+const code = z
+  .string()
+  .refine(
+    (c) =>
+      schedule.some((i) => i.code === c) || /^custom-[0-9a-f-]{36}$/.test(c),
+  );
 const command = z.discriminatedUnion("op", [
   z.object({ op: z.literal("list") }),
+  z.object({ op: z.literal("catchup"), visits: z.array(z.iso.date()).max(9) }),
+  z.object({ op: z.literal("all"), visit: z.iso.date(), date: z.iso.date() }),
+  z.object({ op: z.enum(["clear", "untick"]), code }),
   z.object({ op: z.literal("remind") }),
   z.object({
     op: z.literal("custom"),
@@ -18,7 +27,7 @@ const command = z.discriminatedUnion("op", [
   }),
   z.object({
     op: z.enum(["given", "override"]),
-    code: z.string().refine((code) => schedule.some((i) => i.code === code)),
+    code,
     date: z.iso.date(),
   }),
 ]);
@@ -43,39 +52,13 @@ export async function vaccines(child: string, locale: string, input: Command) {
     if (!birth) return null;
     const today = india().slice(0, 10);
     const base = { user_id, child_id };
-    if ("date" in cmd) {
-      if (
-        cmd.date < birth ||
-        (cmd.op !== "override" && !validGiven(cmd.date, birth, today))
-      )
-        return null;
-      const table = db.from("vaccination_records");
-      if (cmd.op === "custom") {
-        await table
-          .insert({
-            ...base,
-            schedule_version: "custom",
-            item_code: "custom-" + randomUUID(),
-            custom_label: cmd.label,
-            completed_on: cmd.date,
-          })
-          .throwOnError();
-      } else {
-        await table
-          .upsert(
-            {
-              ...base,
-              schedule_version: version,
-              item_code: cmd.code,
-              ...(cmd.op === "given"
-                ? { completed_on: cmd.date }
-                : { due_on: cmd.date }),
-            },
-            { onConflict: "child_id,schedule_version,item_code" },
-          )
-          .throwOnError();
-      }
-    }
+
+    if (
+      "date" in cmd &&
+      (cmd.date < birth ||
+        (cmd.op !== "override" && !validGiven(cmd.date, birth, today)))
+    )
+      return null;
     const [records, plans] = await Promise.all([
       db
         .from("vaccination_records")
@@ -86,34 +69,119 @@ export async function vaccines(child: string, locale: string, input: Command) {
         .throwOnError(),
       db
         .from("care_plans")
-        .select("id,paused_at")
+        .select("id,paused_at,anchor_date,template_version")
         .eq("user_id", user_id)
         .eq("child_id", child_id)
         .eq("kind", "vaccination")
         .throwOnError(),
     ]);
-    const view = tracker(birth, today, records.data, lang);
-    const next = view.next;
+
     const plan = plans.data[0];
-    const enable = cmd.op === "remind";
-    if (enable && !next) return null;
-    // Deterministic IDs keep simultaneous opt-ins on the same plan and reminder.
     const planId = plan?.id ?? child_id;
+    // Legacy plans used the birthday as anchor. Only visit-based plans have a
+    // reliable tracking date. Never infer overdue history from the birthday.
+    const template = version + ":visits";
+    const anchor =
+      plan?.template_version === template ? plan.anchor_date : null;
+    const started = anchor ?? today;
+    const offer =
+      !anchor &&
+      !records.data.length &&
+      today > at(birth, { weeks: 2 }) &&
+      cmd.op === "list";
+    const rows = records.data;
+    const table = db.from("vaccination_records");
+    const conflict = { onConflict: "child_id,schedule_version,item_code" };
+    if (cmd.op === "custom") {
+      const row = {
+        ...base,
+        schedule_version: "custom",
+        item_code: "custom-" + randomUUID(),
+        custom_label: cmd.label,
+        completed_on: cmd.date,
+        due_on: null,
+      };
+      await table.insert(row).throwOnError();
+      rows.push(row);
+    } else if (cmd.op === "catchup" || cmd.op === "all") {
+      const selected = cmd.op === "all" ? [cmd.visit] : cmd.visits;
+      const visits = tracker(birth, today, rows, lang, started).visits.filter(
+        (v) => selected.includes(v.date),
+      );
+      if (
+        visits.length !== selected.length ||
+        (cmd.op === "catchup" && visits.some((v) => v.date >= today))
+      )
+        return null;
+      // A single statement records missing doses without replacing a known date.
+      const updates = visits.flatMap((v) =>
+        v.items
+          .filter((d) => d.state !== "done")
+          .map((d) => ({
+            ...base,
+            schedule_version: version,
+            item_code: d.code,
+            completed_on: cmd.op === "all" ? cmd.date : v.date,
+          })),
+      );
+      if (updates.length) {
+        await table.upsert(updates, conflict).throwOnError();
+        for (const u of updates) {
+          const existing = rows.find(
+            (r) =>
+              r.item_code === u.item_code && r.schedule_version === version,
+          );
+          if (existing) existing.completed_on = u.completed_on;
+          else rows.push({ ...u, due_on: null, custom_label: null });
+        }
+      }
+    } else if ("code" in cmd) {
+      const custom = cmd.code.startsWith("custom-");
+      const schedule_version = custom ? "custom" : version;
+      const existing = rows.find(
+        (r) =>
+          r.item_code === cmd.code && r.schedule_version === schedule_version,
+      );
+      if (custom && !existing) return null;
+      const update: Partial<Pick<RecordRow, "completed_on" | "due_on">> =
+        cmd.op === "given"
+          ? { completed_on: cmd.date }
+          : cmd.op === "override"
+            ? { due_on: cmd.date }
+            : cmd.op === "untick"
+              ? { completed_on: null }
+              : { completed_on: null, due_on: null };
+      const row = {
+        ...base,
+        schedule_version,
+        item_code: cmd.code,
+        custom_label: existing?.custom_label ?? null,
+        ...update,
+      };
+      await table.upsert(row, conflict).throwOnError();
+      if (existing) Object.assign(existing, update);
+      else rows.push({ completed_on: null, due_on: null, ...row });
+    }
+    const enable = cmd.op === "remind";
+    if (!anchor && (offer || rows.length || cmd.op !== "list" || plan)) {
+      await db
+        .from("care_plans")
+        .upsert(
+          {
+            ...base,
+            id: planId,
+            kind: "vaccination",
+            template_version: template,
+            anchor_date: started,
+          },
+          { onConflict: "id", ignoreDuplicates: !plan },
+        )
+        .throwOnError();
+    }
+    const { visits, next, doses } = tracker(birth, today, rows, lang, started);
+    const view = { visits, next, custom: doses.filter((d) => !d.visit), offer };
+    if (enable && !next) return null;
     if (enable || plan) {
-      if (enable && !plan)
-        await db
-          .from("care_plans")
-          .upsert(
-            {
-              ...base,
-              id: planId,
-              kind: "vaccination",
-              template_version: version,
-              anchor_date: birth,
-            },
-            { onConflict: "id", ignoreDuplicates: true },
-          )
-          .throwOnError();
       const { data } = await db
         .from("reminders")
         .select("id,template_key,completed_at,deleted_at,due_at")

@@ -58,3 +58,55 @@ it("accepts only given dates from birth through today inclusive", () => {
     ["2024-02-28", "2024-02-29", "2024-03-02", "2024-03-03"].map(ok),
   ).toEqual([false, true, true, false]);
 });
+it("groups all scheduled doses by birth age and prioritizes incomplete history", () => {
+  const view = tracker("2026-01-01", "2026-03-04", [], "en", "2026-03-04");
+  expect(view.visits.map((v) => v.items.length)).toEqual([
+    3, 5, 3, 5, 4, 4, 1, 1, 1,
+  ]);
+  expect(view.next?.code).toBe("bcg-birth");
+  expect(view.visits[0].items.find((d) => d.code === "hepB-birth")?.state).toBe(
+    "ask",
+  );
+  expect(view.visits[1].status).toBe("unmarked");
+  expect(view.visits[2].status).toBe("upcoming");
+});
+it("distinguishes history from a missed target while tracking", () => {
+  const state = (start: string) =>
+    tracker("2026-01-01", "2026-03-04", [], "hi", start).visits[1].status;
+  expect(state("2026-02-11")).toBe("overdue");
+  expect(state("2026-02-13")).toBe("unmarked");
+});
+it("keeps doctor dates in the original visit and puts missing doses before future dates", () => {
+  const visit = tracker("2026-01-01", "2026-03-04", [], "mr").visits;
+  const rows = visit.slice(0, 2).flatMap((v) =>
+    v.items.map((d) => ({
+      schedule_version: version,
+      item_code: d.code,
+      completed_on: v.date,
+      due_on: null,
+      custom_label: null,
+    })),
+  );
+  const full = tracker("2026-01-01", "2026-03-04", rows, "mr", "2026-03-04");
+  expect(full.next?.code).toBe("opv-2");
+  const partial = tracker(
+    "2026-01-01",
+    "2026-03-04",
+    rows.slice(0, -1),
+    "mr",
+    "2026-03-04",
+  );
+  expect(partial.visits[1].status).toBe("partial");
+  expect(partial.next?.code).toBe("pcv-1");
+  const rescheduled = tracker(
+    "2026-01-01",
+    "2026-03-04",
+    [
+      ...rows.slice(0, -1),
+      { ...rows[7], completed_on: null, due_on: "2026-04-02" },
+    ],
+    "mr",
+  );
+  expect(rescheduled.visits[1].when).toBe("2026-04-02");
+  expect(rescheduled.next?.code).toBe("opv-2");
+});
