@@ -1,0 +1,53 @@
+.deviceSettings,
+.deviceBanner {
+  display: grid;
+  gap: 12px;
+  background: white;
+  color: var(--i);
+  border: var(--edge);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.deviceSettings {
+  scroll-margin-top: 90px;
+}
+.deviceSettings h2 {
+  font-size: 24px;
+}
+.deviceSettings fieldset {
+  display: grid;
+  gap: 10px;
+}
+.deviceSettings label {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+.deviceSettings input {
+  flex: none;
+}
+.deviceSettings button + button {
+  margin: 0;
+}
+.deviceSettings small {
+  font-size: 16px;
+  color: var(--muted);
+}
+:is(.deviceSettings, .deviceBanner) .stitched {
+  padding-block: 10px;
+}
+.deviceBanner[role="status"] {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 460px);
+  z-index: 30;
+  box-shadow: var(--shadow-sheet);
+  padding: 6px;
+}
+body:has(.babyLog[data-night="true"]) .deviceBanner {
+  filter: brightness(0.62) sepia(0.6);
+}

@@ -16,6 +16,7 @@ const request = z.discriminatedUnion("op", [
     op: z.enum(["stop", "undo"]),
     child: z.uuid(),
     id: z.uuid(),
+    byKey: z.boolean().optional(),
     at: z.iso.datetime(),
   }),
 ]);
@@ -46,7 +47,7 @@ export async function record(owner: string, input: Entry) {
         .from("care_events")
         .select("id,kind,started_at,logged_at,ended_at,voided_at,recorded_by")
         .eq("user_id", owner)
-        .eq("id", c.id)
+        .eq(c.byKey ? "idempotency_key" : "id", c.id)
         .eq("child_id", c.child)
         .single();
     const { data: r } = await match();
@@ -75,7 +76,7 @@ export async function record(owner: string, input: Entry) {
       )
       .eq("user_id", owner)
       .eq("child_id", c.child)
-      .eq("id", c.id)
+      .eq("id", r.id)
       .is("voided_at", null);
     if (c.op === "stop") query = query.is("ended_at", null);
     const { error } = await query.select("id").single();

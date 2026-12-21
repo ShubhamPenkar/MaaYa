@@ -118,3 +118,84 @@ test("owner logs, confirms voice, stops sleep, undoes and switches night mode", 
     server.close();
   }
 });
+test("offline owner queue replays once, push stays off, help is the only cached content", async ({
+  page,
+  context,
+}) => {
+  const { server, tables, email } = await mockSession(false);
+  try {
+    tables.children.push({
+      id: randomUUID(),
+      display_name: "Kiah",
+      born_on: "2025-01-01",
+    });
+    await enter(page, email);
+    const log = page.locator(".babyLog");
+    await expect(log).toBeVisible();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await context.setOffline(true);
+    await log.getByRole("button", { name: "Nappy", exact: true }).click();
+    await expect(page.getByText(/Saved on this phone/)).toBeVisible();
+    expect(tables.care_events).toHaveLength(0);
+    await log.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await snap(page, "offline-banner");
+    await context.setOffline(false);
+    await expect.poll(() => tables.care_events.length).toBe(1);
+    await expect(page.getByText(/Saved on this phone/)).toHaveCount(0);
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await page.goto("/today");
+    await expect
+      .poll(() =>
+        page.evaluate(() => Number(localStorage.getItem("maaya-today"))),
+      )
+      .toBe(1);
+    await page.evaluate(() =>
+      window.dispatchEvent(new Event("beforeinstallprompt")),
+    );
+    await expect(
+      page.getByRole("button", { name: "Install MaaYa" }),
+    ).toHaveCount(0);
+    await page.reload();
+    await expect
+      .poll(() =>
+        page.evaluate(() => Number(localStorage.getItem("maaya-today"))),
+      )
+      .toBe(2);
+    await page.evaluate(() =>
+      window.dispatchEvent(
+        Object.assign(new Event("beforeinstallprompt"), {
+          prompt: async () => {
+            document.body.dataset.install = "yes";
+          },
+        }),
+      ),
+    );
+    await page.getByRole("button", { name: "Install MaaYa" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-install", "yes");
+    await page.goto("/preferences?lang=en#notifications");
+    await expect(page.getByText(/Push is off/)).toBeVisible();
+    await page
+      .locator("#notifications")
+      .evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await snap(page, "push-settings");
+    expect(tables.care_events).toHaveLength(1);
+    const cached = await page.evaluate(async () => {
+      const lists = await Promise.all(
+        (await caches.keys()).map(async (k) =>
+          (await (await caches.open(k)).keys()).map(
+            (r) => new URL(r.url).pathname,
+          ),
+        ),
+      );
+      return lists.flat().sort();
+    });
+    expect(cached).toEqual(["/help-hi.html", "/help-mr.html", "/help.html"]);
+    expect((await page.request.post("/api/push/dispatch")).status()).toBe(404);
+  } finally {
+    await context.setOffline(false);
+    server.closeAllConnections();
+    server.close();
+  }
+});

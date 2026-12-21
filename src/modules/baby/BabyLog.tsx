@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { enqueue, pending, changed } from "../device/queue";
+import { copy as deviceCopy } from "../device/copy";
 import { Moon, Sun } from "lucide-react";
 import { copy as village, type Care } from "../village/shared";
 import { copy } from "./copy";
 import { messages, type Locale } from "@/i18n/locales";
 import type { Speech } from "./voice";
+import { useSampleMedia } from "../assist/MediaGate";
 import { MicButton } from "./MicButton";
 import { record, type Entry } from "./actions";
 import StitchStatus from "@/components/StitchStatus";
@@ -22,6 +25,7 @@ type Props = {
   reload: () => Promise<void>;
 };
 export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
+  const samples = useSampleMedia();
   const v = village[lang],
     t = copy[lang];
   const [night, toggle] = useState(false),
@@ -46,7 +50,34 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
     }
     return () => clearInterval(timer);
   }, []);
-  const sleep = events.find((e) => e.kind === "sleep" && !e.ended_at);
+  const [offlineSleep, track] = useState<string>();
+  useEffect(() => {
+    let active = true;
+    async function read() {
+      try {
+        let key: string | undefined;
+        for (const { entry } of await pending(owner)) {
+          if (entry.child !== child) continue;
+          if (entry.op === "log" && entry.kind === "sleep") key = entry.key;
+          if (entry.op === "stop") key = undefined;
+        }
+        if (active) track(key);
+      } catch {
+        /* online controls remain available */
+      }
+    }
+    void read();
+    window.addEventListener(changed, read);
+    window.addEventListener("maaya-synced", read);
+    return () => {
+      active = false;
+      window.removeEventListener(changed, read);
+      window.removeEventListener("maaya-synced", read);
+    };
+  }, [child, owner]);
+  const sleep = offlineSleep
+    ? { id: offlineSleep }
+    : events.find((e) => e.kind === "sleep" && !e.ended_at);
   const feed = events.find((e) => e.kind === "feed");
   function elapsed(minutes: number) {
     const n = new Intl.NumberFormat(lang + "-IN");
@@ -65,6 +96,13 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
     wait(true);
     say("");
     try {
+      if (!navigator.onLine) {
+        await enqueue(owner, entry);
+        offset("0");
+        receive(null);
+        say(deviceCopy[lang].offline);
+        return;
+      }
       const result = await record(owner, entry);
       if (result !== "ok") throw Error();
       receive(null);
@@ -73,7 +111,14 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
       tick(Date.now());
       await reload();
     } catch {
-      say(t.error);
+      if (!navigator.onLine) {
+        try {
+          await enqueue(owner, entry);
+          say(deviceCopy[lang].offline);
+        } catch {
+          say(t.error);
+        }
+      } else say(t.error);
     } finally {
       wait(false);
     }
@@ -94,7 +139,14 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
     }
     const at = new Date(Date.now() - minutes * 60000).toISOString();
     if (kind === "stop") {
-      if (sleep) void submit({ op: "stop", id: sleep.id, child, at });
+      if (sleep)
+        void submit({
+          op: "stop",
+          byKey: !!offlineSleep,
+          id: sleep.id,
+          child,
+          at,
+        });
       return;
     }
     void submit({ op: "log", kind, side, key: crypto.randomUUID(), child, at });
@@ -148,7 +200,7 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
             )
           : t.empty}
       </strong>
-      <MicButton lang={lang} receive={receive} disabled={busy} />
+      {samples && <MicButton lang={lang} receive={receive} disabled={busy} />}
       {speech &&
         (canSave ? (
           <button

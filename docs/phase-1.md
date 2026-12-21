@@ -19,3 +19,11 @@ The new time grant is limited to started_at. A trigger validates the owner clock
 The mic records a maximum of 12 seconds, with browser support required. Only use made-up demonstration phrases. A missing side, inconsistent sleep transition or confidence under 0.8 sends the user to the manual controls. Other parses require a separate save gesture. Language detection and the parse are fallible, including high confidence predictions.
 
 The [voice evaluation](../data-science/voice-log/results.md) uses script-generated eSpeak audio in memory. The first individual trials hit temporary service errors. All 60 clips were evaluated afresh in batches of five. The Marathi feed-side result was 0/9. Do not present this feature as ready for real care. The earlier intent pilot has no baby-log classes. Its transcript fallback rate is shown for context only.
+
+## Installation, offline logging and push
+
+The existing branded web manifest opens Today in standalone mode. The install offer appears on eligible browsers after the second Today visit. Browser eligibility and device support still apply. The service worker precaches only the three public Help documents. Authenticated pages and API responses never enter Cache Storage.
+
+Offline capture requires an already open owner log. A cold offline navigation still falls back to Help. The IndexedDB outbox contains only the owner identifier and structured entries including child identifiers, timestamps, event types, sides and retry keys. No names, notes, recordings or photos are queued. IndexedDB is device-local, not an encrypted vault. Avoid shared devices. Entries are scoped by owner and checked against the current server session on replay. Sync runs on reconnect or when that owner reopens the shell. A closed browser does not upload in the background. An entry outside the 48-hour limit needs manual review and removal. A saved queue item survives sign-out for the original owner. Avoid clearing site data while entries are pending.
+
+[Push setup](setup/push.md) is manual and disabled until all required settings exist. Notifications are opt-in per device. Test in production with synthetic accounts after review.

@@ -87,6 +87,7 @@ function useHome(mode: Mode, lang: Locale) {
   const request = useRef(0);
   const [toast, notify] = useState("");
   const reload = useCallback(async () => {
+    if (!navigator.onLine) return;
     const sequence = ++request.current;
     const next = await household(mode).catch(() => null);
     if (sequence !== request.current) return;
@@ -110,6 +111,7 @@ function useHome(mode: Mode, lang: Locale) {
       });
       if (changes.length) notify(changes.join(" · "));
     }
+    if (!next && !navigator.onLine) return;
     last.current = next;
     set(next);
   }, [lang, mode]);
@@ -124,8 +126,10 @@ function useHome(mode: Mode, lang: Locale) {
       }, 20000);
     }
     visible();
+    window.addEventListener("maaya-synced", reload);
     document.addEventListener("visibilitychange", visible);
     return () => {
+      window.removeEventListener("maaya-synced", reload);
       request.current++;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", visible);

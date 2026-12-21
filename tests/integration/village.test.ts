@@ -99,7 +99,7 @@ it("every table has RLS and a restrictive anonymous guard", async () => {
     await value(
       "(select count(distinct tablename)::int from pg_policies where schemaname='public' and permissive='RESTRICTIVE' and policyname='permanent_only')",
     ),
-  ).toBe(18);
+  ).toBe(20);
 });
 for (const [table, fields] of Object.entries({
   profiles: "(display_name) values('x')",
@@ -727,4 +727,38 @@ it("limits owner log time, isolates guests and deduplicates retry keys", async (
   ).toBe(1);
   await bound();
   await denied(insert("1 minute"));
+});
+it("claims each push occurrence once, honours opt-outs, isolates subscriptions and removes receipts", async () => {
+  await mother();
+  const endpoint = "https://fcm.googleapis.com/fcm/send/fictional";
+  await db.exec(`insert into push_subscriptions(endpoint,p256dh,auth_key,locale,vaccines) values('${endpoint}','demo','demo','en',false);
+ insert into care_plans(id,child_id,kind) values('${session}','${child}','vaccination');`);
+  await db.exec(
+    `insert into reminders(title,due_at,source,care_plan_id,template_key) values('Private',now(),'vaccination','${session}','opv-1')`,
+  );
+  await denied("select * from claim_push()");
+  await login(other, false);
+  await denied("select * from push_subscriptions");
+  await denied("delete from push_subscriptions");
+  await login();
+  await denied("select * from push_subscriptions");
+  await denied(
+    "insert into push_subscriptions(endpoint,p256dh,auth_key,locale) values('https://example.test/test','demo','demo','hi')",
+  );
+  await denied("select * from claim_push()");
+  await db.exec(
+    `reset role;insert into task_assignments(user_id,reminder_id,invite_id,public_title,due_at,status,accepted_at,completed_at) values('${owner}','${rem}','${link}','Private',now(),'done',now(),now())`,
+  );
+  const claimPush = async () =>
+    (await db.query<{ category: string }>("select * from claim_push()")).rows
+      .map((r) => r.category)
+      .sort();
+  expect(await claimPush()).toEqual(["reminders", "tasks", "tasks"]);
+  expect(await claimPush()).toEqual([]);
+  await mother();
+  await db.exec("update push_subscriptions set vaccines=true;reset role");
+  expect(await claimPush()).toEqual(["vaccines"]);
+  await mother();
+  await db.exec("delete from push_subscriptions");
+  expect(await value("(select count(*)::int from push_receipts)")).toBe(0);
 });

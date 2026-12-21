@@ -1,7 +1,8 @@
 {
   "name": "MaaYa",
   "short_name": "MaaYa",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/today",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#24305E",

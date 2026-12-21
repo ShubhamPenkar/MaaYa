@@ -1,6 +1,20 @@
 import { client } from "@/lib/supabase/server";
 import { generate } from "./gemini";
 import type { z } from "zod";
+function mock() {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:54321" &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === "mock-publishable-key"
+  );
+}
+export function samplesEnabled() {
+  return (
+    mock() ||
+    (!!process.env.GEMINI_API_KEY &&
+      (process.env.NODE_ENV === "development" ||
+        process.env.MAAYA_SAMPLE_AI === "1"))
+  );
+}
 export async function member() {
   const db = await client(true);
   if (!db) return null;
@@ -14,10 +28,8 @@ export async function readMedia<T>(
   demo: boolean,
 ) {
   if (!demo || file.size > 900000 || !file.size) throw Error();
-  const local =
-    process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:54321" &&
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY === "mock-publishable-key";
-  if (local)
+  if (!samplesEnabled()) throw Error();
+  if (mock())
     return schema.parse(
       await (
         await fetch("http://127.0.0.1:54321/mock/" + file.type.split("/")[0], {
@@ -25,11 +37,6 @@ export async function readMedia<T>(
         })
       ).json(),
     );
-  if (
-    process.env.NODE_ENV !== "development" &&
-    process.env.MAAYA_SAMPLE_AI !== "1"
-  )
-    throw Error();
   return generate(prompt, schema, [
     {
       mimeType: file.type.split(";")[0],

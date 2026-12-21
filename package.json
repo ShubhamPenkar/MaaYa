@@ -29,9 +29,11 @@
     "motion": "^15.0.3",
     "next": "16",
     "next-intl": "4",
+    "postgres": "^4.3.0",
     "react": "19",
     "react-dom": "19",
     "three": "^0.187.0",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,6 +46,7 @@
     "@types/react": "19",
     "@types/react-dom": "19",
     "@types/three": "^0.187.0",
+    "@types/web-push": "^3.6.4",
     "esbuild": "^0.28.2",
     "eslint": "10",
     "postcss": "8",

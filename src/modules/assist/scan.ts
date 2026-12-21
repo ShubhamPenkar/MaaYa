@@ -1,7 +1,7 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { member, readMedia } from "./server";
+import { member, readMedia, samplesEnabled } from "./server";
 import { cardPrompt, cardSchema } from "./gemini";
 import { schedule } from "../vaccines/schedules/in-uip-2026";
 import { match } from "./map";
@@ -10,6 +10,7 @@ export async function scan(file: File, demo: boolean) {
     const ctx = await member();
     if (
       !ctx ||
+      !samplesEnabled() ||
       demo !== true ||
       file.type !== "image/jpeg" ||
       file.size > 900000 ||
