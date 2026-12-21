@@ -1,5 +1,7 @@
 export const copy = {
   en: {
+    now: "Now",
+    other: "Other",
     log: "Baby log",
     night: "Night mode",
     day: "Day mode",
@@ -19,6 +21,8 @@ export const copy = {
     micError: "Microphone or voice service unavailable. Use the buttons.",
   },
   hi: {
+    now: "अभी",
+    other: "अन्य",
     log: "बच्चे का रिकॉर्ड",
     night: "रात का मोड",
     day: "दिन का मोड",
@@ -38,6 +42,8 @@ export const copy = {
     micError: "माइक्रोफ़ोन या आवाज़ सेवा उपलब्ध नहीं है। बटन इस्तेमाल करें।",
   },
   mr: {
+    now: "आत्ता",
+    other: "इतर",
     log: "बाळाची नोंद",
     night: "रात्र मोड",
     day: "दिवस मोड",

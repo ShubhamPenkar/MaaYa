@@ -155,7 +155,16 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
       return reply({
         locale: lang,
         alias: "Tara",
-        events: tables.care_events,
+        events: [
+          ...tables.care_events,
+          {
+            id: kid,
+            kind: "nappy",
+            started_at: new Date().toISOString(),
+            mine: false,
+            by_owner: true,
+          },
+        ],
         tasks: tasks.map(({ id, public_title, due_at, status }) => ({
           id,
           public_title,
@@ -173,6 +182,18 @@ test("separate Marathi claim, care log, delegation and instant revoke", async ({
     await button(p, copy[lang].continue).click();
     await expect(p).toHaveURL(baseURL + "/c");
     await expect(p.getByRole("heading", { name: "Tara" })).toBeVisible();
+    await expect(
+      p.locator(".careThread small").filter({ hasText: copy[lang].mother }),
+    ).toBeVisible();
+    if (lang === "mr" && info.project.name === "Mobile Chromium") {
+      await p.setViewportSize({ width: 375, height: 812 });
+      await p.locator(".careThread").scrollIntoViewIfNeeded();
+      await p.screenshot({
+        path: "docs/screenshots/phase-1/shared-log.png",
+        scale: "css",
+        animations: "disabled",
+      });
+    }
     return p;
   }
   try {

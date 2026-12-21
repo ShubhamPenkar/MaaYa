@@ -20,7 +20,13 @@ const mother = () => login(owner, false);
 const claim = () => value<boolean>(`claim_invite('${token}','v1')`);
 type Space = {
   alias: string;
-  events: { id: string; kind: string; mine: boolean; side: string }[];
+  events: {
+    id: string;
+    kind: string;
+    mine: boolean;
+    by_owner: boolean;
+    side: string;
+  }[];
   tasks: { id: string; status: string }[];
 };
 const call = (
@@ -176,10 +182,11 @@ it("feed, sleep start/stop, nappy and own undo work", async () => {
   expect(await call("stop", sleep.id)).toBeTruthy();
   const r = await call("nappy");
   expect(r.events).toHaveLength(3);
+  expect(r.events.every((e) => e.mine && !e.by_owner)).toBe(true);
   expect((await call("undo", sleep.id)).events).toHaveLength(2);
   expect(await call("undo", sleep.id)).toBeNull();
 });
-it("one child and 24 hours only, no void of another recorder", async () => {
+it("shares owner entries for one child within 24 hours without granting undo or stop", async () => {
   await mother();
   await db.exec(`insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid()),('${baby}','sleep',gen_random_uuid());
  reset role;update care_events set started_at=now()-interval '25 hours' where kind='nappy';`);
@@ -187,11 +194,19 @@ it("one child and 24 hours only, no void of another recorder", async () => {
   expect((await call()).events).toEqual([]);
   await mother();
   await db.exec(
-    `insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid())`,
+    `insert into care_events(child_id,kind,idempotency_key) values('${child}','sleep',gen_random_uuid())`,
   );
   await login();
   const r = await call();
-  expect(r.events).toHaveLength(0);
+  expect(r.events).toHaveLength(1);
+  expect(r.events[0]).toMatchObject({
+    kind: "sleep",
+    by_owner: true,
+    mine: false,
+  });
+  for (const action of ["stop", "undo"])
+    expect(await call(action, r.events[0].id)).toBeNull();
+  expect((await call()).events).toEqual(r.events);
   // The legacy projection still includes entries that predate owner logging.
   await db.exec(
     `reset role; update care_events set logged_at=null where user_id='${owner}'`,

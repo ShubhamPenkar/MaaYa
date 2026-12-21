@@ -14,7 +14,7 @@ The [scan evaluation](../data-science/card-scan/results.md) measures the synthet
 
 ## Owner care log and voice
 
-The new time grant is limited to started_at. A trigger validates the owner clock. The undo timer uses logged_at, so backdating a feed does not consume the 15 minutes to correct it. Owner writes use the session client and the existing per-recorder idempotency key. Guests continue to see legacy and helper entries through their existing projection. The migration excludes new owner logs there. The owner's timeline combines both sources. Only the last 48 hours are fetched. Overnight mode offers the toggle at 22:00–06:00 device time and remembers the preference locally.
+The new time grant is limited to started_at. A trigger validates the owner clock. The undo timer uses logged_at, so backdating a feed does not consume the 15 minutes to correct it. Owner writes use the session client and the existing per-recorder idempotency key. Granted helpers see the shared 24-hour child log. Mother entries have a translated label. Helpers can only stop or undo their own entries. The owner's timeline combines both sources. Only the last 48 hours are fetched. Overnight mode offers the toggle at 22:00–06:00 device time and remembers the preference locally.
 
 The mic records a maximum of 12 seconds, with browser support required. Only use made-up demonstration phrases. A missing side, inconsistent sleep transition or confidence under 0.8 sends the user to the manual controls. Other parses require a separate save gesture. Language detection and the parse are fallible, including high confidence predictions.
 

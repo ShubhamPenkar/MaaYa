@@ -124,3 +124,29 @@ body:has(.babyLog[data-night="true"]) .village h3 {
   --rail-fill: #332722;
   color: #efc894 !important;
 }
+
+.babyLog .timeChips {
+  grid-template-columns: 1.25fr repeat(3, 1fr) 1.35fr;
+  gap: 4px;
+}
+.babyLog .timeChips label {
+  grid-column: 1/-1;
+}
+.babyLog .timeChips.timeChips button {
+  min-height: 48px;
+  min-width: 0;
+  padding: 4px 1px;
+  font-size: 15px;
+  border-radius: 24px;
+}
+.babyLog .timeChips button[aria-pressed="true"]:not(.primary) {
+  background: var(--i);
+  color: white;
+  font-weight: 700;
+}
+.babyLog[data-night="true"]
+  .timeChips
+  button[aria-pressed="true"]:not(.primary) {
+  background: #e2b382;
+  color: #22191a;
+}

@@ -32,6 +32,7 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
     [offer, suggest] = useState(false),
     [now, tick] = useState(0);
   const [earlier, offset] = useState("0"),
+    [custom, setCustom] = useState(false),
     [speech, receive] = useState<Speech | null>(null);
   const [busy, wait] = useState(false),
     [message, say] = useState("");
@@ -99,6 +100,7 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
       if (!navigator.onLine) {
         await enqueue(owner, entry);
         offset("0");
+        setCustom(false);
         receive(null);
         say(deviceCopy[lang].offline);
         return;
@@ -107,6 +109,7 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
       if (result !== "ok") throw Error();
       receive(null);
       offset("0");
+      setCustom(false);
       say(t.saved);
       tick(Date.now());
       await reload();
@@ -114,6 +117,9 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
       if (!navigator.onLine) {
         try {
           await enqueue(owner, entry);
+          offset("0");
+          setCustom(false);
+          receive(null);
           say(deviceCopy[lang].offline);
         } catch {
           say(t.error);
@@ -126,7 +132,7 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
   function log(
     kind: Speech["kind"],
     side: Speech["side"],
-    minutes = Number(earlier),
+    minutes = earlier.trim() ? Number(earlier) : NaN,
   ) {
     if (
       kind === "unknown" ||
@@ -231,16 +237,51 @@ export function BabyLog({ owner, child, events, lang, name, reload }: Props) {
       {speech && (
         <button onClick={() => receive(null)}>{messages[lang].cancel}</button>
       )}
-      <label>
-        {t.earlier}
-        <input
-          type="number"
-          min={0}
-          max={2880}
-          value={earlier}
-          onChange={(e) => offset(e.target.value)}
-        />
-      </label>
+      <fieldset className="timeChips" disabled={busy}>
+        <legend>{t.earlier}</legend>
+        {["0", "10", "20", "30"].map((value) => (
+          <button
+            type="button"
+            key={value}
+            aria-label={value === "0" ? t.now : elapsed(Number(value))}
+            aria-pressed={!custom && earlier === value}
+            onClick={() => {
+              setCustom(false);
+              offset(value);
+              say("");
+            }}
+          >
+            {value === "0"
+              ? t.now
+              : new Intl.NumberFormat(lang + "-IN").format(Number(value))}
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-pressed={custom}
+          onClick={() => {
+            if (!custom) offset("");
+            setCustom(true);
+            say("");
+          }}
+        >
+          {t.other}
+        </button>
+        {custom && (
+          <label>
+            {t.earlier}
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={2880}
+              required
+              value={earlier}
+              onChange={(e) => offset(e.target.value)}
+            />
+          </label>
+        )}
+      </fieldset>
       <fieldset disabled={busy}>
         <legend>{v.feed}</legend>
         {(["left", "right", "bottle"] as const).map((s) => (

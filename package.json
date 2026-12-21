@@ -29,7 +29,6 @@
     "motion": "^15.0.3",
     "next": "16",
     "next-intl": "4",
-    "postgres": "^4.3.0",
     "react": "19",
     "react-dom": "19",
     "three": "^0.187.0",

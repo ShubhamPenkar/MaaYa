@@ -28,8 +28,7 @@ export function enabled() {
     process.env.VAPID_PUBLIC_KEY &&
     process.env.VAPID_PRIVATE_KEY &&
     process.env.VAPID_SUBJECT &&
-    process.env.PUSH_DISPATCH_SECRET &&
-    process.env.PUSH_DATABASE_URL
+    process.env.PUSH_DISPATCH_SECRET
   );
 }
 export async function send(input: unknown, category: string) {

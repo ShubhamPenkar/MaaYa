@@ -54,7 +54,7 @@ grant execute on function public.reserve_scan(), public.save_card(uuid,jsonb) to
 
 ## [20261223000100_care_event_time.sql](../supabase/migrations/20261223000100_care_event_time.sql)
 
-Adds logged_at to separate the undo clock from the event time. Grants authenticated inserts of started_at under existing care event RLS. The trigger limits owner times to the last 48 hours through five minutes ahead. Clients have no direct trigger function execution. The existing guest RPC keeps its grants and filters out new owner logs.
+Adds logged_at to separate the undo clock from the event time. Grants authenticated inserts of started_at under existing care event RLS. The trigger limits owner times to the last 48 hours through five minutes ahead. Clients have no direct trigger function execution. The existing guest RPC keeps its grants and shows owner entries with Mother attribution while denying guest stop and undo on those entries.
 
 ```sql
 -- Prior rows use started_at for the undo clock.
@@ -73,7 +73,7 @@ revoke all on function public.check_care_event_time() from public,anon,authentic
 create trigger care_event_time before insert on public.care_events
  for each row execute function public.check_care_event_time();
 
--- Exclude new private owner logs from the existing guest projection.
+-- Share the last day of care with attribution, without exposing recorder IDs.
 create or replace function public.caregiver_space(action text default 'read', target uuid default null,
  side_value text default null, event_key uuid default null) returns jsonb
 language plpgsql security definer set search_path='' as $$
@@ -103,9 +103,9 @@ begin
  update public.caregiver_invites set last_activity=now() where id=i.id;
  select jsonb_build_object('alias',i.child_alias,'locale',c.locale,
  'events',coalesce((select jsonb_agg(jsonb_build_object('id',e.id,'kind',kind,'side',side,'started_at',started_at,
- 'ended_at',ended_at,'mine',coalesce(e.invite_id=i.id and recorded_by=u,false)) order by started_at desc)
+ 'ended_at',ended_at,'by_owner',coalesce(e.recorded_by=e.user_id,false),'mine',coalesce(e.invite_id=i.id and recorded_by=u,false)) order by started_at desc)
  from public.care_events e where e.user_id=i.user_id and e.child_id=i.child_id and voided_at is null
- and (e.recorded_by<>e.user_id or e.logged_at is null) and started_at between now()-interval '24 hours' and now()),'[]'::jsonb),
+ and started_at between now()-interval '24 hours' and now()),'[]'::jsonb),
  'tasks',coalesce((select jsonb_agg(jsonb_build_object('id',t.id,'public_title',public_title,'due_at',due_at,'status',status) order by due_at)
  from public.task_assignments t where t.invite_id=i.id and status<>'cancelled'),'[]'::jsonb))
  into result from public.caregivers c where c.id=i.caregiver_id;
@@ -115,7 +115,7 @@ end $$;
 
 ## [20261224000100_push_subscriptions.sql](../supabase/migrations/20261224000100_push_subscriptions.sql)
 
-Adds per-device subscriptions and unique occurrence receipts. Both use owner_only and restrictive permanent_only with RLS. Authenticated owners can read both, delete subscriptions and insert or update only listed subscription fields. No client receipt writes. The security definer claim function has no public, anon or authenticated execution grant. Grant execution only to a dedicated dispatcher after review.
+Adds per-device subscriptions and unique occurrence receipts. Both use owner_only and restrictive permanent_only with RLS. Authenticated owners can read both, delete subscriptions and insert or update only listed subscription fields. No client receipt writes. The security definer claim function has no public, anon or authenticated execution grant. The database cron job claims rows before posting them to the dispatch route.
 
 ```sql
 create table public.push_subscriptions (
