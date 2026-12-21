@@ -6,6 +6,8 @@ import StitchStatus, {
   type StitchState,
 } from "@/components/StitchStatus";
 import Skeleton from "@/components/Skeleton";
+import { BabyLog } from "../baby/BabyLog";
+import { copy as babyCopy } from "../baby/copy";
 import CareRow from "./CareRow";
 import Link from "next/link";
 import { path } from "@/i18n/routes";
@@ -85,6 +87,7 @@ function useHome(mode: Mode, lang: Locale) {
   const request = useRef(0);
   const [toast, notify] = useState("");
   const reload = useCallback(async () => {
+    if (!navigator.onLine) return;
     const sequence = ++request.current;
     const next = await household(mode).catch(() => null);
     if (sequence !== request.current) return;
@@ -108,6 +111,7 @@ function useHome(mode: Mode, lang: Locale) {
       });
       if (changes.length) notify(changes.join(" · "));
     }
+    if (!next && !navigator.onLine) return;
     last.current = next;
     set(next);
   }, [lang, mode]);
@@ -122,8 +126,10 @@ function useHome(mode: Mode, lang: Locale) {
       }, 20000);
     }
     visible();
+    window.addEventListener("maaya-synced", reload);
     document.addEventListener("visibilitychange", visible);
     return () => {
+      window.removeEventListener("maaya-synced", reload);
       request.current++;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", visible);
@@ -500,7 +506,26 @@ export function OnIt({ lang }: Props) {
     </section>
   );
 }
-export function Log({ lang, child }: Props & { child: string }) {
+export function TodayLogs({ lang }: Props) {
+  const home = useContext(Home);
+  return (
+    <>
+      {home?.data?.kids.map((k) => (
+        <details key={k.id} className="todayLogs">
+          <summary>
+            {babyCopy[lang].log} · {k.display_name}
+          </summary>
+          <Log lang={lang} child={k.id} name={k.display_name} />
+        </details>
+      ))}
+    </>
+  );
+}
+export function Log({
+  lang,
+  child,
+  name,
+}: Props & { child: string; name: string }) {
   const home = useContext(Home),
     data = home?.data,
     t = copy[lang];
@@ -508,13 +533,27 @@ export function Log({ lang, child }: Props & { child: string }) {
     return home?.data === undefined ? (
       <Skeleton lang={lang} kind="log" />
     ) : null;
-  const events = data.events.filter((e) => e.child_id === child);
+  const events = data.events
+    .filter((e) => e.child_id === child)
+    .sort((a, b) => b.started_at.localeCompare(a.started_at));
+  const recent = events.filter(
+    (e) => Date.parse(e.started_at) >= Date.now() - 86400000,
+  );
+  const earlier = events.filter((e) => !recent.includes(e));
   return (
     <section className="village col-span-full">
+      <BabyLog
+        owner={data.owner}
+        name={name}
+        lang={lang}
+        events={events}
+        child={child}
+        reload={home.reload}
+      />
       <h3>{t.log}</h3>
-      {!events.length && <small>{t.empty}</small>}
+      {!recent.length && <small>{t.empty}</small>}
       <ol className="careThread">
-        {events.map((e) => {
+        {recent.map((e) => {
           const person = e.invite_id && contact(data, e.invite_id);
           return (
             <CareRow event={e} key={e.id} lang={lang}>
@@ -528,6 +567,16 @@ export function Log({ lang, child }: Props & { child: string }) {
           );
         })}
       </ol>
+      {!!earlier.length && (
+        <details>
+          <summary>{babyCopy[lang].earlierLog}</summary>
+          <ol className="careThread">
+            {earlier.map((e) => (
+              <CareRow key={e.id} event={e} lang={lang} />
+            ))}
+          </ol>
+        </details>
+      )}
       <button onClick={home.reload}>{t.refresh}</button>
     </section>
   );

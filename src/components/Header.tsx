@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { copy as deviceCopy } from "@/modules/device/copy";
 import { Sheet } from "./Sheet";
 import Help from "./Help";
 import { Flower2, Globe2 } from "lucide-react";
@@ -112,6 +113,9 @@ export default function Header({
           <div>
             <a href={"/preferences?lang=" + lang}>
               {hasProfile ? m.edit : m.profile}
+            </a>
+            <a href={"/preferences?lang=" + lang + "#notifications"}>
+              {deviceCopy[lang].settings}
             </a>
             <form action={logout}>
               <input type="hidden" name="lang" value={lang} />

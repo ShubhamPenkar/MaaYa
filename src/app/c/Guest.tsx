@@ -298,6 +298,7 @@ export default function Guest({
             <ol className="careThread">
               {board.events.map((e) => (
                 <CareRow key={e.id} event={e} lang={lang}>
+                  {e.by_owner && <small> · {t.mother}</small>}
                   {e.mine && Date.now() - Date.parse(e.started_at) < 900000 && (
                     <button
                       disabled={busy}

@@ -2,7 +2,7 @@
 import Skeleton from "@/components/Skeleton";
 import { doneFeedback } from "@/components/StitchStatus";
 import { relativeTime } from "@/modules/village/shared";
-import { Hand, ReminderMark, OnIt } from "@/modules/village/Owner";
+import { Hand, ReminderMark, OnIt, TodayLogs } from "@/modules/village/Owner";
 import Daybreak from "@/components/Daybreak";
 import { motion } from "motion/react";
 import { useMovement, spring } from "@/components/movement";
@@ -339,6 +339,7 @@ export default function Reminders({
         }
       />
       <OnIt lang={lang} />
+      <TodayLogs lang={lang} />
       <div className="records planner" aria-busy={busy}>
         <h2 className="sr-only" ref={heading} tabIndex={-1}>
           {t.reminders}

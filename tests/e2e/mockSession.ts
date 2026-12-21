@@ -46,6 +46,38 @@ export async function mockSession(simulateFailure = true) {
       res.statusCode = status;
       res.end(JSON.stringify(value));
     };
+    if (req.url === "/mock/audio")
+      return reply({
+        kind: "feed",
+        side: "left",
+        minutes_ago: 20,
+        transcript: "twenty minutes ago left feed",
+        confidence: 0.94,
+      });
+    if (req.url === "/mock/image")
+      return reply([
+        {
+          raw_text: "BCG",
+          vaccine_guess: "BCG",
+          dose_guess: "birth",
+          date_given: "2025-01-10",
+          confidence: 0.99,
+        },
+        {
+          raw_text: "OPV 1",
+          vaccine_guess: "OPV",
+          dose_guess: "1",
+          date_given: "2025-03-11",
+          confidence: 0.67,
+        },
+        {
+          raw_text: "Sample X",
+          vaccine_guess: "Sample X",
+          dose_guess: "",
+          date_given: "2025-01-11",
+          confidence: 0.9,
+        },
+      ]);
     if (req.headers.apikey !== "mock-publishable-key") return reply({}, 401);
     const url = new URL(req.url || "/", "http://localhost");
     let body = "";
@@ -85,6 +117,18 @@ export async function mockSession(simulateFailure = true) {
     if (url.pathname === "/auth/v1/user") return reply(user);
     if (url.pathname === "/auth/v1/logout") return reply({}, 204);
     const rpc = url.pathname.split("/").pop();
+    if (rpc === "reserve_scan") return reply(true);
+    if (rpc === "save_card") {
+      for (const s of input.selections)
+        tables.vaccination_records.push({
+          item_code: s.code,
+          completed_on: s.given,
+          child_id: input.kid,
+          schedule_version: s.label ? "custom" : "in-uip-2026",
+          custom_label: s.label,
+        });
+      return reply(true);
+    }
     if (rpc === "village_invite") {
       const id = crypto.randomUUID(),
         caregiver_id = input.contact || crypto.randomUUID();
@@ -147,6 +191,15 @@ export async function mockSession(simulateFailure = true) {
           }
           return reply(null, 201);
         }
+        if (table === tables.care_events) {
+          if (table.some((r) => r.idempotency_key === input.idempotency_key))
+            return reply({ code: "23505" }, 409);
+          Object.assign(input, {
+            recorded_by: user.id,
+            user_id: user.id,
+            logged_at: new Date().toISOString(),
+          });
+        }
         if (input.user_id !== user.id) return reply({}, 403);
         if (simulateFailure) {
           simulateFailure = false;
@@ -188,13 +241,15 @@ export async function mockSession(simulateFailure = true) {
                   (url.searchParams.get("completed_at") !== "is.null" ||
                     !r.completed_at),
               )
-            : table.filter((row) =>
-                ["child_id", "kind", "source", "care_plan_id"].every(
-                  (k) =>
-                    !url.searchParams.has(k) ||
-                    url.searchParams.get(k) === "eq." + row[k],
+            : table
+                .filter((row) => !row.voided_at)
+                .filter((row) =>
+                  ["child_id", "kind", "source", "care_plan_id"].every(
+                    (k) =>
+                      !url.searchParams.has(k) ||
+                      url.searchParams.get(k) === "eq." + row[k],
+                  ),
                 ),
-              ),
         );
       const idx = table.findIndex(
         (r) => "eq." + r.id === url.searchParams.get("id"),

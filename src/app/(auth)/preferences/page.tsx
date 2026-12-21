@@ -1,3 +1,5 @@
+import Push from "@/modules/device/PushSettings";
+import { enabled } from "@/modules/device/push";
 import { viewer } from "@/lib/supabase/viewer";
 import { cookies } from "next/headers";
 import { path } from "@/i18n/routes";
@@ -113,6 +115,12 @@ export default async function Page({
           </Link>
         )}
       </form>
+      {user && (
+        <Push
+          lang={locale}
+          publicKey={enabled() ? process.env.VAPID_PUBLIC_KEY! : null}
+        />
+      )}
     </main>
   );
 }

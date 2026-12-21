@@ -36,6 +36,7 @@ export type Care = {
   started_at: string;
   ended_at: string | null;
   mine: boolean;
+  by_owner?: boolean;
 };
 export type Task = {
   id: string;

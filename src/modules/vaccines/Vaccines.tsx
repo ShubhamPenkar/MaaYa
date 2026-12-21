@@ -7,6 +7,8 @@ import {
   Bell,
   Plus,
 } from "lucide-react";
+import { useSampleMedia } from "../assist/MediaGate";
+import { Scan } from "../assist/CardScan";
 import { Sheet } from "@/components/Sheet";
 import StitchStatus from "@/components/StitchStatus";
 import { messages, type Locale } from "@/i18n/locales";
@@ -33,6 +35,7 @@ export default function Vaccines({
   lang: Locale;
   name: string;
 }) {
+  const samples = useSampleMedia();
   const t = copy[lang],
     common = messages[lang];
   const [data, set] = useState<Data>();
@@ -217,6 +220,16 @@ export default function Vaccines({
     }
     return (
       <>
+        {samples && (
+          <Scan
+            lang={lang}
+            visits={visits}
+            today={today}
+            birth={birth}
+            child={child}
+            reload={() => void run({ op: "list" })}
+          />
+        )}
         <div className="visitTop">
           {main && <strong>{t.next}</strong>}
           {past.length > 0 && (

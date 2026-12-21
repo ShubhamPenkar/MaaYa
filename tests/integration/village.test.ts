@@ -20,7 +20,13 @@ const mother = () => login(owner, false);
 const claim = () => value<boolean>(`claim_invite('${token}','v1')`);
 type Space = {
   alias: string;
-  events: { id: string; kind: string; mine: boolean; side: string }[];
+  events: {
+    id: string;
+    kind: string;
+    mine: boolean;
+    by_owner: boolean;
+    side: string;
+  }[];
   tasks: { id: string; status: string }[];
 };
 const call = (
@@ -99,7 +105,7 @@ it("every table has RLS and a restrictive anonymous guard", async () => {
     await value(
       "(select count(distinct tablename)::int from pg_policies where schemaname='public' and permissive='RESTRICTIVE' and policyname='permanent_only')",
     ),
-  ).toBe(17);
+  ).toBe(20);
 });
 for (const [table, fields] of Object.entries({
   profiles: "(display_name) values('x')",
@@ -176,10 +182,11 @@ it("feed, sleep start/stop, nappy and own undo work", async () => {
   expect(await call("stop", sleep.id)).toBeTruthy();
   const r = await call("nappy");
   expect(r.events).toHaveLength(3);
+  expect(r.events.every((e) => e.mine && !e.by_owner)).toBe(true);
   expect((await call("undo", sleep.id)).events).toHaveLength(2);
   expect(await call("undo", sleep.id)).toBeNull();
 });
-it("one child and 24 hours only, no void of another recorder", async () => {
+it("shares owner entries for one child within 24 hours without granting undo or stop", async () => {
   await mother();
   await db.exec(`insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid()),('${baby}','sleep',gen_random_uuid());
  reset role;update care_events set started_at=now()-interval '25 hours' where kind='nappy';`);
@@ -187,12 +194,27 @@ it("one child and 24 hours only, no void of another recorder", async () => {
   expect((await call()).events).toEqual([]);
   await mother();
   await db.exec(
-    `insert into care_events(child_id,kind,idempotency_key) values('${child}','nappy',gen_random_uuid())`,
+    `insert into care_events(child_id,kind,idempotency_key) values('${child}','sleep',gen_random_uuid())`,
   );
   await login();
   const r = await call();
   expect(r.events).toHaveLength(1);
-  expect(await call("undo", r.events[0].id)).toBeNull();
+  expect(r.events[0]).toMatchObject({
+    kind: "sleep",
+    by_owner: true,
+    mine: false,
+  });
+  for (const action of ["stop", "undo"])
+    expect(await call(action, r.events[0].id)).toBeNull();
+  expect((await call()).events).toEqual(r.events);
+  // The legacy projection still includes entries that predate owner logging.
+  await db.exec(
+    `reset role; update care_events set logged_at=null where user_id='${owner}'`,
+  );
+  await login();
+  const legacy = await call();
+  expect(legacy.events).toHaveLength(1);
+  expect(await call("undo", legacy.events[0].id)).toBeNull();
 });
 it("cannot target child B, another household or disallowed kind", async () => {
   await bound();
@@ -681,4 +703,77 @@ values ('${child}','vaccination'), ('${child}','wellbeing') returning id,kind`);
       `(select id from care_plans where user_id=auth.uid() and child_id='${child}' and kind='vaccination')`,
     ),
   ).toBe(rows.find((row) => row.kind === "vaccination")?.id);
+});
+it("limits scans per permanent owner and atomically rejects stale dates", async () => {
+  await mother();
+  await db.exec(`update children set born_on='2024-01-01' where id='${child}'`);
+  for (let i = 0; i < 11; i++)
+    expect(await value("reserve_scan()")).toBe(i < 10);
+  const save = `select save_card('${child}','[{"code":"bcg-birth","given":"2024-01-01"}]')`;
+  await db.exec(save);
+  await db.exec("savepoint scan");
+  await expect(db.exec(save)).rejects.toThrow("Review again");
+  await db.exec("rollback to scan");
+  await login(other, false);
+  await denied("select * from card_scans");
+  expect(await value("reserve_scan()")).toBe(true);
+  await login();
+  await denied("select * from card_scans");
+  await denied("select reserve_scan()");
+});
+it("limits owner log time, isolates guests and deduplicates retry keys", async () => {
+  await mother();
+  const key = randomUUID();
+  const insert = (interval: string) =>
+    `insert into care_events(child_id,kind,idempotency_key,started_at) values('${child}','nappy','${key}',now()+interval '${interval}')`;
+  for (const delta of ["-49 hours", "6 minutes"]) {
+    await db.exec("savepoint badtime");
+    await expect(db.exec(insert(delta))).rejects.toMatchObject({
+      code: "22023",
+    });
+    await db.exec("rollback to badtime");
+  }
+  await db.exec(insert("-20 minutes"));
+  await denied(insert("-20 minutes"));
+  expect(
+    await value(
+      "(select count(*)::int from care_events where logged_at=now())",
+    ),
+  ).toBe(1);
+  await bound();
+  await denied(insert("1 minute"));
+});
+it("claims each push occurrence once, honours opt-outs, isolates subscriptions and removes receipts", async () => {
+  await mother();
+  const endpoint = "https://fcm.googleapis.com/fcm/send/fictional";
+  await db.exec(`insert into push_subscriptions(endpoint,p256dh,auth_key,locale,vaccines) values('${endpoint}','demo','demo','en',false);
+ insert into care_plans(id,child_id,kind) values('${session}','${child}','vaccination');`);
+  await db.exec(
+    `insert into reminders(title,due_at,source,care_plan_id,template_key) values('Private',now(),'vaccination','${session}','opv-1')`,
+  );
+  await denied("select * from claim_push()");
+  await login(other, false);
+  await denied("select * from push_subscriptions");
+  await denied("delete from push_subscriptions");
+  await login();
+  await denied("select * from push_subscriptions");
+  await denied(
+    "insert into push_subscriptions(endpoint,p256dh,auth_key,locale) values('https://example.test/test','demo','demo','hi')",
+  );
+  await denied("select * from claim_push()");
+  await db.exec(
+    `reset role;insert into task_assignments(user_id,reminder_id,invite_id,public_title,due_at,status,accepted_at,completed_at) values('${owner}','${rem}','${link}','Private',now(),'done',now(),now())`,
+  );
+  const claimPush = async () =>
+    (await db.query<{ category: string }>("select * from claim_push()")).rows
+      .map((r) => r.category)
+      .sort();
+  expect(await claimPush()).toEqual(["reminders", "tasks", "tasks"]);
+  expect(await claimPush()).toEqual([]);
+  await mother();
+  await db.exec("update push_subscriptions set vaccines=true;reset role");
+  expect(await claimPush()).toEqual(["vaccines"]);
+  await mother();
+  await db.exec("delete from push_subscriptions");
+  expect(await value("(select count(*)::int from push_receipts)")).toBe(0);
 });

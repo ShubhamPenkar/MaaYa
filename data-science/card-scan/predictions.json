@@ -1,0 +1,512 @@
+{
+  "card-01.jpg": [
+    {
+      "raw_text": "BCG · Birth",
+      "vaccine_guess": "BCG",
+      "dose_guess": "birth",
+      "date_given": "2025-01-10",
+      "confidence": 1,
+      "code": "bcg-birth"
+    },
+    {
+      "raw_text": "Hepatitis B · Birth",
+      "vaccine_guess": "HepB",
+      "dose_guess": "birth",
+      "date_given": "2025-01-11",
+      "confidence": 1,
+      "code": "hepB-birth"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · 0",
+      "vaccine_guess": "OPV",
+      "dose_guess": "0",
+      "date_given": "2025-01-12",
+      "confidence": 1,
+      "code": "opv-0"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · 1",
+      "vaccine_guess": "OPV",
+      "dose_guess": "1",
+      "date_given": "2025-01-13",
+      "confidence": 1,
+      "code": "opv-1"
+    }
+  ],
+  "card-02.jpg": [
+    {
+      "raw_text": "पेंटावैलेंट · 1",
+      "vaccine_guess": "Penta",
+      "dose_guess": "1",
+      "date_given": "2025-02-11",
+      "confidence": 1,
+      "code": "penta-1"
+    },
+    {
+      "raw_text": "फ्रैक्शनल आईपीवी · 1",
+      "vaccine_guess": "IPV",
+      "dose_guess": "1",
+      "date_given": "2025-02-12",
+      "confidence": 1,
+      "code": "ipv-1"
+    },
+    {
+      "raw_text": "रोटावायरस · 1",
+      "vaccine_guess": "RVV",
+      "dose_guess": "1",
+      "date_given": "2025-02-13",
+      "confidence": 1,
+      "code": "rvv-1"
+    },
+    {
+      "raw_text": "न्यूमोकोकल (पीसीवी) · 1",
+      "vaccine_guess": "PCV",
+      "dose_guess": "1",
+      "date_given": "2025-02-14",
+      "confidence": 1,
+      "code": "pcv-1"
+    }
+  ],
+  "card-03.jpg": [
+    {
+      "raw_text": "Oral polio (bOPV) · 2",
+      "vaccine_guess": "OPV",
+      "dose_guess": "2",
+      "date_given": "2025-03-12",
+      "confidence": 1,
+      "code": "opv-2"
+    },
+    {
+      "raw_text": "Pentavalent · 2",
+      "vaccine_guess": "Penta",
+      "dose_guess": "2",
+      "date_given": "2025-03-13",
+      "confidence": 1,
+      "code": "penta-2"
+    },
+    {
+      "raw_text": "Rotavirus · 2",
+      "vaccine_guess": "RVV",
+      "dose_guess": "2",
+      "date_given": "2025-03-14",
+      "confidence": 1,
+      "code": "rvv-2"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · 3",
+      "vaccine_guess": "OPV",
+      "dose_guess": "3",
+      "date_given": "2025-03-15",
+      "confidence": 1,
+      "code": "opv-3"
+    }
+  ],
+  "card-04.jpg": [
+    {
+      "raw_text": "पेंटावेलेंट - 3",
+      "vaccine_guess": "Penta",
+      "dose_guess": "3",
+      "date_given": "2025-04-13",
+      "confidence": 1,
+      "code": "penta-3"
+    },
+    {
+      "raw_text": "फ्रैक्शनल आईपीवी - 2",
+      "vaccine_guess": "IPV",
+      "dose_guess": "2",
+      "date_given": "2025-04-14",
+      "confidence": 1,
+      "code": "ipv-2"
+    },
+    {
+      "raw_text": "रोटावायरस - 3",
+      "vaccine_guess": "RVV",
+      "dose_guess": "3",
+      "date_given": "2025-04-15",
+      "confidence": 1,
+      "code": "rvv-3"
+    },
+    {
+      "raw_text": "न्यूमोकोकल (पीसीवी) - 2",
+      "vaccine_guess": "PCV",
+      "dose_guess": "2",
+      "date_given": "2025-04-16",
+      "confidence": 1,
+      "code": "pcv-2"
+    }
+  ],
+  "card-05.jpg": [
+    {
+      "raw_text": "Measles & rubella · 1",
+      "vaccine_guess": "MR",
+      "dose_guess": "1",
+      "date_given": "2025-05-14",
+      "confidence": 1,
+      "code": "mr-1"
+    },
+    {
+      "raw_text": "Japanese encephalitis · 1",
+      "vaccine_guess": "JE",
+      "dose_guess": "1",
+      "date_given": "2025-05-15",
+      "confidence": 1,
+      "code": "je-1"
+    },
+    {
+      "raw_text": "Pneumococcal (PCV) · Booster",
+      "vaccine_guess": "PCV",
+      "dose_guess": "B",
+      "date_given": "2025-05-16",
+      "confidence": 1,
+      "code": "pcv-b"
+    },
+    {
+      "raw_text": "Fractional IPV · 3",
+      "vaccine_guess": "IPV",
+      "dose_guess": "3",
+      "date_given": "2025-05-17",
+      "confidence": 1,
+      "code": "ipv-3"
+    }
+  ],
+  "card-06.jpg": [
+    {
+      "raw_text": "खसरा और रूबेला · २",
+      "vaccine_guess": "MR",
+      "dose_guess": "2",
+      "date_given": "2025-06-15",
+      "confidence": 0.95,
+      "code": "mr-2"
+    },
+    {
+      "raw_text": "जापानी इंसेफलाइटिस · २",
+      "vaccine_guess": "JE",
+      "dose_guess": "2",
+      "date_given": "2025-06-16",
+      "confidence": 0.95,
+      "code": "je-2"
+    },
+    {
+      "raw_text": "डीपीटी · बूस्टर १",
+      "vaccine_guess": "DPT",
+      "dose_guess": "B1",
+      "date_given": "2025-06-17",
+      "confidence": 0.95,
+      "code": "dpt-b1"
+    },
+    {
+      "raw_text": "पोलियो (बीओपीवी) · बूस्टर",
+      "vaccine_guess": "OPV",
+      "dose_guess": "B",
+      "date_given": "2025-06-18",
+      "confidence": 0.9,
+      "code": "opv-b"
+    }
+  ],
+  "card-07.jpg": [
+    {
+      "raw_text": "DPT · Booster 2",
+      "vaccine_guess": "DPT",
+      "dose_guess": "B2",
+      "date_given": "2025-07-17",
+      "confidence": 1,
+      "code": "dpt-b2"
+    },
+    {
+      "raw_text": "Tetanus & diphtheria · 10 years",
+      "vaccine_guess": "Td",
+      "dose_guess": "Y10",
+      "date_given": "2025-07-18",
+      "confidence": 1,
+      "code": "td-y10"
+    },
+    {
+      "raw_text": "Tetanus & diphtheria · 16 years",
+      "vaccine_guess": "Td",
+      "dose_guess": "Y16",
+      "date_given": "2025-07-19",
+      "confidence": 1,
+      "code": "td-y16"
+    },
+    {
+      "raw_text": "BCG · Birth",
+      "vaccine_guess": "BCG",
+      "dose_guess": "birth",
+      "date_given": null,
+      "confidence": 0.9,
+      "code": "bcg-birth"
+    }
+  ],
+  "card-08.jpg": [
+    {
+      "raw_text": "हेपेटाइटिस बी · जन्म",
+      "vaccine_guess": "HepB",
+      "dose_guess": "birth",
+      "date_given": "2025-08-17",
+      "confidence": 1,
+      "code": "hepB-birth"
+    },
+    {
+      "raw_text": "पोलियो (बीओपीवी) · ०",
+      "vaccine_guess": "OPV",
+      "dose_guess": "0",
+      "date_given": "2025-08-18",
+      "confidence": 1,
+      "code": "opv-0"
+    },
+    {
+      "raw_text": "पोलियो (बीओपीवी) · १",
+      "vaccine_guess": "OPV",
+      "dose_guess": "1",
+      "date_given": "2025-08-19",
+      "confidence": 1,
+      "code": "opv-1"
+    },
+    {
+      "raw_text": "पेंटावैलेंट · १",
+      "vaccine_guess": "Penta",
+      "dose_guess": "1",
+      "date_given": "2025-08-20",
+      "confidence": 1,
+      "code": "penta-1"
+    }
+  ],
+  "card-09.jpg": [
+    {
+      "raw_text": "Fractional IPV · 1",
+      "vaccine_guess": "IPV",
+      "dose_guess": "1",
+      "date_given": "2025-09-18",
+      "confidence": 1,
+      "code": "ipv-1"
+    },
+    {
+      "raw_text": "Rotavirus · 1",
+      "vaccine_guess": "RVV",
+      "dose_guess": "1",
+      "date_given": "2025-09-19",
+      "confidence": 1,
+      "code": "rvv-1"
+    },
+    {
+      "raw_text": "Pneumococcal (PCV) · 1",
+      "vaccine_guess": "PCV",
+      "dose_guess": "1",
+      "date_given": "2025-09-20",
+      "confidence": 1,
+      "code": "pcv-1"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · 2",
+      "vaccine_guess": "OPV",
+      "dose_guess": "2",
+      "date_given": "2025-09-21",
+      "confidence": 1,
+      "code": "opv-2"
+    }
+  ],
+  "card-10.jpg": [
+    {
+      "raw_text": "पेंटावैलेंट · २",
+      "vaccine_guess": "Penta",
+      "dose_guess": "2",
+      "date_given": "2025-01-19",
+      "confidence": 1,
+      "code": "penta-2"
+    },
+    {
+      "raw_text": "रोटावायरस · २",
+      "vaccine_guess": "RVV",
+      "dose_guess": "2",
+      "date_given": "2025-01-20",
+      "confidence": 1,
+      "code": "rvv-2"
+    },
+    {
+      "raw_text": "पोलियो (बीओपीवी) · ३",
+      "vaccine_guess": "OPV",
+      "dose_guess": "3",
+      "date_given": "2025-01-21",
+      "confidence": 1,
+      "code": "opv-3"
+    },
+    {
+      "raw_text": "पेंटावैलेंट · ३",
+      "vaccine_guess": "Penta",
+      "dose_guess": "3",
+      "date_given": "2025-01-22",
+      "confidence": 1,
+      "code": "penta-3"
+    }
+  ],
+  "card-11.jpg": [
+    {
+      "raw_text": "Fractional IPV · 2",
+      "vaccine_guess": "IPV",
+      "dose_guess": "2",
+      "date_given": "2025-02-10",
+      "confidence": 1,
+      "code": "ipv-2"
+    },
+    {
+      "raw_text": "Rotavirus · 3",
+      "vaccine_guess": "RVV",
+      "dose_guess": "3",
+      "date_given": "2025-02-11",
+      "confidence": 1,
+      "code": "rvv-3"
+    },
+    {
+      "raw_text": "Pneumococcal (PCV) · 2",
+      "vaccine_guess": "PCV",
+      "dose_guess": "2",
+      "date_given": "2025-02-12",
+      "confidence": 1,
+      "code": "pcv-2"
+    },
+    {
+      "raw_text": "Measles & rubella · 1",
+      "vaccine_guess": "MR",
+      "dose_guess": "1",
+      "date_given": "2025-02-13",
+      "confidence": 1,
+      "code": "mr-1"
+    }
+  ],
+  "card-12.jpg": [
+    {
+      "raw_text": "जापानी इंसेफेलाइटिस · १",
+      "vaccine_guess": "JE",
+      "dose_guess": "1",
+      "date_given": "2025-03-11",
+      "confidence": 0.95,
+      "code": "je-1"
+    },
+    {
+      "raw_text": "न्यूमोकोकल (पीसीवी) · बूस्टर",
+      "vaccine_guess": "PCV",
+      "dose_guess": "B",
+      "date_given": "2025-03-12",
+      "confidence": 0.95,
+      "code": "pcv-b"
+    },
+    {
+      "raw_text": "फ्रैक्शनल आईपीवी · ३",
+      "vaccine_guess": "IPV",
+      "dose_guess": "3",
+      "date_given": "2025-03-13",
+      "confidence": 0.95,
+      "code": "ipv-3"
+    },
+    {
+      "raw_text": "खसरा और रूबेला · २",
+      "vaccine_guess": "MR",
+      "dose_guess": "2",
+      "date_given": "2025-03-14",
+      "confidence": 0.95,
+      "code": "mr-2"
+    }
+  ],
+  "card-13.jpg": [
+    {
+      "raw_text": "Japanese encephalitis · 2",
+      "vaccine_guess": "JE",
+      "dose_guess": "2",
+      "date_given": "2025-04-12",
+      "confidence": 1,
+      "code": "je-2"
+    },
+    {
+      "raw_text": "DPT · Booster 1",
+      "vaccine_guess": "DPT",
+      "dose_guess": "B1",
+      "date_given": "2025-04-13",
+      "confidence": 1,
+      "code": "dpt-b1"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · Booster",
+      "vaccine_guess": "OPV",
+      "dose_guess": "B",
+      "date_given": "2025-04-14",
+      "confidence": 0.9,
+      "code": "opv-b"
+    },
+    {
+      "raw_text": "DPT · Booster 2",
+      "vaccine_guess": "DPT",
+      "dose_guess": "B2",
+      "date_given": "2025-04-15",
+      "confidence": 1,
+      "code": "dpt-b2"
+    }
+  ],
+  "card-14.jpg": [
+    {
+      "raw_text": "टिटनेस और डिप्थीरिया · १० वर्ष",
+      "vaccine_guess": "Td",
+      "dose_guess": "Y10",
+      "date_given": "2025-05-13",
+      "confidence": 1,
+      "code": "td-y10"
+    },
+    {
+      "raw_text": "टिटनेस और डिप्थीरिया · १६ वर्ष",
+      "vaccine_guess": "Td",
+      "dose_guess": "Y16",
+      "date_given": "2025-05-14",
+      "confidence": 1,
+      "code": "td-y16"
+    },
+    {
+      "raw_text": "बीसीजी · जन्म",
+      "vaccine_guess": "BCG",
+      "dose_guess": "birth",
+      "date_given": "2025-05-15",
+      "confidence": 1,
+      "code": "bcg-birth"
+    },
+    {
+      "raw_text": "हेपेटाइटिस बी · जन्म",
+      "vaccine_guess": "HepB",
+      "dose_guess": "birth",
+      "date_given": "2025-05-16",
+      "confidence": 1,
+      "code": "hepB-birth"
+    }
+  ],
+  "card-15.jpg": [
+    {
+      "raw_text": "Oral polio (bOPV) · 0",
+      "vaccine_guess": "OPV",
+      "dose_guess": "0",
+      "date_given": "2025-06-14",
+      "confidence": 1,
+      "code": "opv-0"
+    },
+    {
+      "raw_text": "Oral polio (bOPV) · 1",
+      "vaccine_guess": "OPV",
+      "dose_guess": "1",
+      "date_given": "2025-06-15",
+      "confidence": 1,
+      "code": "opv-1"
+    },
+    {
+      "raw_text": "Pentavalent · 1",
+      "vaccine_guess": "Penta",
+      "dose_guess": "1",
+      "date_given": "2025-06-16",
+      "confidence": 1,
+      "code": "penta-1"
+    },
+    {
+      "raw_text": "Fractional IPV · 1",
+      "vaccine_guess": "IPV",
+      "dose_guess": "1",
+      "date_given": "2025-06-17",
+      "confidence": 1,
+      "code": "ipv-1"
+    }
+  ]
+}

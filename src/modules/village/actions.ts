@@ -36,7 +36,7 @@ export async function household(mode: "village" | "today" | "log") {
         .eq("user_id", id)
         .order("created_at", { ascending: false })
         .returns<Grant[]>(),
-      mode === "village"
+      mode !== "log"
         ? db
             .from("children")
             .select("id,display_name")
@@ -51,15 +51,24 @@ export async function household(mode: "village" | "today" | "log") {
         .eq("user_id", id)
         .neq("status", "cancelled")
         .returns<(Task & { invite_id: string; reminder_id: string })[]>(),
-      mode === "log"
+      mode !== "village"
         ? db
             .from("care_events")
-            .select("id,invite_id,child_id,started_at,ended_at,kind,side")
+            .select(
+              "id,invite_id,child_id,started_at,ended_at,kind,side,logged_at,recorded_by",
+            )
             .eq("user_id", id)
             .is("voided_at", null)
-            .gte("started_at", new Date(Date.now() - 86400000).toISOString())
+            .gte("started_at", new Date(Date.now() - 172800000).toISOString())
             .order("started_at", { ascending: false })
-            .returns<(Care & { invite_id: string; child_id: string })[]>()
+            .returns<
+              (Care & {
+                recorded_by: string;
+                logged_at: string | null;
+                invite_id: string;
+                child_id: string;
+              })[]
+            >()
         : null,
       mode === "village"
         ? db
@@ -76,6 +85,7 @@ export async function household(mode: "village" | "today" | "log") {
     if ([people, links, kids, tasks, events, open].some((r) => r?.error))
       return null;
     return {
+      owner: id,
       open: open?.data ?? [],
       people: people.data ?? [],
       links: links.data ?? [],

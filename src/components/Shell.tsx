@@ -1,4 +1,7 @@
 import Village, { Sharing, TaskUpdates } from "@/modules/village/Owner";
+import { MediaGate } from "@/modules/assist/MediaGate";
+import { samplesEnabled } from "@/modules/assist/server";
+import Device from "@/modules/device/Device";
 import Touch from "./Touch";
 
 import { Clapperboard } from "lucide-react";
@@ -48,36 +51,44 @@ export default async function Shell({
         i={i}
       />
       <main>
+        <Device
+          key={member.user.id}
+          owner={member.user.id}
+          lang={lang}
+          today={i === 0}
+        />
         {(i === 1 || i === 3) && <TaskUpdates lang={lang} />}
         {i === 0 && <Toast text={t("saved")} />}
         <h1 className="sr-only">{t("nav." + i)}</h1>
-        {member && i === 1 ? (
-          <ForMe lang={lang} key={lang} />
-        ) : member && i === 2 ? (
-          <Sharing lang={lang} mode="log">
-            <Children lang={lang} />
-          </Sharing>
-        ) : member && i === 0 ? (
-          <Sharing lang={lang} mode="today">
-            <Reminders
-              first={member.first}
-              hour={hour}
-              initialTime={initialTime}
-              lang={lang}
-              suggestions={cards(member.profile?.stages).map((k) => t(k))}
-            />
-          </Sharing>
-        ) : i === 4 ? (
-          <Village lang={lang} />
-        ) : (
-          <article className="empty waiting">
-            <div className="hoop">
-              <Clapperboard size={68} strokeWidth={1.3} />
-            </div>
-            <h2>{t("soon")}</h2>
-            <p>{t("desc." + i)}</p>
-          </article>
-        )}
+        <MediaGate enabled={samplesEnabled()}>
+          {member && i === 1 ? (
+            <ForMe lang={lang} key={lang} />
+          ) : member && i === 2 ? (
+            <Sharing lang={lang} mode="log">
+              <Children lang={lang} />
+            </Sharing>
+          ) : member && i === 0 ? (
+            <Sharing lang={lang} mode="today">
+              <Reminders
+                first={member.first}
+                hour={hour}
+                initialTime={initialTime}
+                lang={lang}
+                suggestions={cards(member.profile?.stages).map((k) => t(k))}
+              />
+            </Sharing>
+          ) : i === 4 ? (
+            <Village lang={lang} />
+          ) : (
+            <article className="empty waiting">
+              <div className="hoop">
+                <Clapperboard size={68} strokeWidth={1.3} />
+              </div>
+              <h2>{t("soon")}</h2>
+              <p>{t("desc." + i)}</p>
+            </article>
+          )}
+        </MediaGate>
       </main>
       <Tabs lang={lang} i={i} />
     </div>
