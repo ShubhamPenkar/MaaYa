@@ -191,8 +191,15 @@ it("one child and 24 hours only, no void of another recorder", async () => {
   );
   await login();
   const r = await call();
-  expect(r.events).toHaveLength(1);
-  expect(await call("undo", r.events[0].id)).toBeNull();
+  expect(r.events).toHaveLength(0);
+  // The legacy projection still includes entries that predate owner logging.
+  await db.exec(
+    `reset role; update care_events set logged_at=null where user_id='${owner}'`,
+  );
+  await login();
+  const legacy = await call();
+  expect(legacy.events).toHaveLength(1);
+  expect(await call("undo", legacy.events[0].id)).toBeNull();
 });
 it("cannot target child B, another household or disallowed kind", async () => {
   await bound();
@@ -698,4 +705,26 @@ it("limits scans per permanent owner and atomically rejects stale dates", async 
   await login();
   await denied("select * from card_scans");
   await denied("select reserve_scan()");
+});
+it("limits owner log time, isolates guests and deduplicates retry keys", async () => {
+  await mother();
+  const key = randomUUID();
+  const insert = (interval: string) =>
+    `insert into care_events(child_id,kind,idempotency_key,started_at) values('${child}','nappy','${key}',now()+interval '${interval}')`;
+  for (const delta of ["-49 hours", "6 minutes"]) {
+    await db.exec("savepoint badtime");
+    await expect(db.exec(insert(delta))).rejects.toMatchObject({
+      code: "22023",
+    });
+    await db.exec("rollback to badtime");
+  }
+  await db.exec(insert("-20 minutes"));
+  await denied(insert("-20 minutes"));
+  expect(
+    await value(
+      "(select count(*)::int from care_events where logged_at=now())",
+    ),
+  ).toBe(1);
+  await bound();
+  await denied(insert("1 minute"));
 });

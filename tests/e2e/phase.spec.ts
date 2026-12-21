@@ -53,3 +53,68 @@ test("sample scan requires review and saves selected rows only", async ({
     server.close();
   }
 });
+test("owner logs, confirms voice, stops sleep, undoes and switches night mode", async ({
+  page,
+}) => {
+  const { server, tables, email } = await mockSession(false);
+  try {
+    tables.children.push({
+      id: randomUUID(),
+      display_name: "Kiah",
+      born_on: "2025-01-01",
+    });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: { getUserMedia: async () => ({ getTracks: () => [] }) },
+      });
+      class FakeRecorder {
+        mimeType = "audio/webm";
+        state = "inactive";
+        stream = { getTracks: () => [] };
+        ondataavailable?: (e: { data: Blob }) => void;
+        onstop?: () => void;
+        start() {
+          this.state = "recording";
+        }
+        stop() {
+          this.state = "inactive";
+          this.ondataavailable?.({ data: new Blob(["sample"]) });
+          this.onstop?.();
+        }
+      }
+      Object.defineProperty(window, "MediaRecorder", { value: FakeRecorder });
+    });
+    await enter(page, email);
+    const log = page.locator(".babyLog");
+    const button = (name: RegExp) => log.getByRole("button", { name });
+    const mic = button(/Hold to talk/);
+    await mic.focus();
+    await page.keyboard.down("Space");
+    await expect(button(/Listening/)).toBeVisible();
+    await page.keyboard.up("Space");
+    await expect(button(/Save\?/)).toBeVisible();
+    expect(tables.care_events).toHaveLength(0);
+    await log.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await snap(page, "voice-confirm");
+    await button(/Save\?/).click();
+    await expect(log.locator(".lastFeed")).toContainText("Left side");
+    expect(tables.care_events).toHaveLength(1);
+    await button(/night mode/i).click();
+    await log.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await snap(page, "night-mode");
+    await button(/Start sleep/).click();
+    await button(/Stop sleep/).click();
+    await expect(button(/Start sleep/)).toBeVisible();
+    await log.getByRole("spinbutton").fill("20");
+    await button(/^Nappy$/).click();
+    await button(/Undo · Nappy/).click();
+    await expect(button(/Undo · Nappy/)).toHaveCount(0);
+    await page.goto("/today");
+    await page.getByText("Baby log · Kiah", { exact: true }).first().click();
+    await expect(log).toHaveAttribute("data-night", "true");
+    await expect(log.locator(".lastFeed")).toContainText("Left side");
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});

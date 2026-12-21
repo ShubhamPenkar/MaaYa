@@ -223,7 +223,7 @@ export default function Children({ lang }: { lang: Locale }) {
                   birth={k.born_on}
                   lang={lang}
                 />
-                <Log lang={lang} child={k.id} />
+                <Log name={k.display_name} lang={lang} child={k.id} />
               </motion.div>
             ))}{" "}
             <button

@@ -11,3 +11,11 @@ JPEG, PNG and HEIC input is limited to 8 MiB. The browser decodes locally, draws
 Date-only history stays under explicit user control. Unknown codes become custom suggestions. Existing completion dates are unchecked even for confident matches. A single transaction checks the owner’s current birth date and the previously reviewed dates. Stale updates roll back. The rolling reminder refreshes after save through the existing tracker.
 
 The [scan evaluation](../data-science/card-scan/results.md) measures the synthetic fixture set only. Test images use styled text, not human handwriting. Review the four date errors before considering any broader use.
+
+## Owner care log and voice
+
+The new time grant is limited to started_at. A trigger validates the owner clock. The undo timer uses logged_at, so backdating a feed does not consume the 15 minutes to correct it. Owner writes use the session client and the existing per-recorder idempotency key. Guests continue to see legacy and helper entries through their existing projection. The migration excludes new owner logs there. The owner's timeline combines both sources. Only the last 48 hours are fetched. Overnight mode offers the toggle at 22:00–06:00 device time and remembers the preference locally.
+
+The mic records a maximum of 12 seconds, with browser support required. Only use made-up demonstration phrases. A missing side, inconsistent sleep transition or confidence under 0.8 sends the user to the manual controls. Other parses require a separate save gesture. Language detection and the parse are fallible, including high confidence predictions.
+
+The [voice evaluation](../data-science/voice-log/results.md) uses script-generated eSpeak audio in memory. The first individual trials hit temporary service errors. All 60 clips were evaluated afresh in batches of five. The Marathi feed-side result was 0/9. Do not present this feature as ready for real care. The earlier intent pilot has no baby-log classes. Its transcript fallback rate is shown for context only.
