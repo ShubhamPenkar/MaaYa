@@ -1,0 +1,53 @@
+.vaccines button.sampleScan,
+.sampleIntake {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sampleScan {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.sampleIntake {
+  flex-direction: column;
+  align-items: stretch;
+}
+.sampleIntake b {
+  background: #fff4d9;
+  border-radius: 12px;
+  padding: 10px;
+}
+.sampleIntake input[type="file"],
+.sampleReview input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.sampleReview fieldset {
+  min-width: 0;
+}
+.sampleRow.stitched {
+  display: grid;
+  gap: 6px;
+  border-radius: 16px;
+  padding: 12px 12px 12px 38px;
+  border: var(--edge);
+  margin: 6px 0;
+}
+.sampleReview legend {
+  font-size: 22px;
+}
+.sampleRow button {
+  margin: 0;
+  font-size: 15px;
+  justify-self: start;
+}
+.sampleRow small {
+  color: var(--muted);
+}
+.sampleReview .primary {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}

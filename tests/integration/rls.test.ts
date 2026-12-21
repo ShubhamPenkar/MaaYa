@@ -28,7 +28,7 @@ grant usage on schema auth to authenticated;`);
     const r = await db.query(
       "select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and relrowsecurity",
     );
-    expect(r.rows).toHaveLength(17);
+    expect(r.rows).toHaveLength(18);
     await db.exec(
       readFileSync("supabase/tests/database/isolation.test.sql", "utf8").split(
         "-- pgTAP",

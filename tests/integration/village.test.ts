@@ -99,7 +99,7 @@ it("every table has RLS and a restrictive anonymous guard", async () => {
     await value(
       "(select count(distinct tablename)::int from pg_policies where schemaname='public' and permissive='RESTRICTIVE' and policyname='permanent_only')",
     ),
-  ).toBe(17);
+  ).toBe(18);
 });
 for (const [table, fields] of Object.entries({
   profiles: "(display_name) values('x')",
@@ -681,4 +681,21 @@ values ('${child}','vaccination'), ('${child}','wellbeing') returning id,kind`);
       `(select id from care_plans where user_id=auth.uid() and child_id='${child}' and kind='vaccination')`,
     ),
   ).toBe(rows.find((row) => row.kind === "vaccination")?.id);
+});
+it("limits scans per permanent owner and atomically rejects stale dates", async () => {
+  await mother();
+  await db.exec(`update children set born_on='2024-01-01' where id='${child}'`);
+  for (let i = 0; i < 11; i++)
+    expect(await value("reserve_scan()")).toBe(i < 10);
+  const save = `select save_card('${child}','[{"code":"bcg-birth","given":"2024-01-01"}]')`;
+  await db.exec(save);
+  await db.exec("savepoint scan");
+  await expect(db.exec(save)).rejects.toThrow("Review again");
+  await db.exec("rollback to scan");
+  await login(other, false);
+  await denied("select * from card_scans");
+  expect(await value("reserve_scan()")).toBe(true);
+  await login();
+  await denied("select * from card_scans");
+  await denied("select reserve_scan()");
 });
